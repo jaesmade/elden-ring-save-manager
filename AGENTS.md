@@ -11,6 +11,13 @@ These instructions apply to the entire ERSM repository.
 - Verify each commit with `git log -1 --oneline` and `git status --short`. If a check or commit fails, resolve the issue or report the blocker. Do not bypass hooks.
 - Keep commits local unless the user requests a push.
 
+## Maintain the change history
+
+- Update [CHANGELOG.md](CHANGELOG.md) in the same commit as each completed feature, fix or milestone. Put the newest dated entry first under **Unreleased**. Group related changes under one milestone heading.
+- Describe what changed, how it was verified and any limits that matter to players or developers. Call out changes to save compatibility, backup retention or recovery. Keep future work in [PLAN.md](PLAN.md).
+- Reference existing commits when useful. A new entry does not need its own commit hash.
+- When publishing a release, move its entries under the actual version and release date. Leave **Unreleased** at the top for the next changes.
+
 ## Commit messages
 
 Use exactly `initial commit` for the first commit in repository history. Do not repeat it on new branches or in new sessions.

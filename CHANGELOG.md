@@ -1,0 +1,28 @@
+# ERSM · Change history
+
+This is the master record of completed changes to Elden Ring Save Manager. See the [usage guide](README.md) for current controls and the [implementation plan](PLAN.md) for upcoming work.
+
+## Unreleased
+
+### 2026-12-13 · Read-only character dashboard
+
+**Added**
+
+- ERSM discovers Windows Steam profiles and reads all ten slots in game order. It checks the save layout, account and twelve entry checksums, and ignores leftover data in inactive slots. (`669277f`)
+- The desktop dashboard shows character names, levels, playtime, empty slots and game status. Players can switch profiles, inspect local saves and backups with Ctrl+O, and refresh with F5. (`79388f3`)
+
+**Fixed**
+
+- Opening a save for inspection now allows the game and Steam to write or replace the file while ERSM reads it. Added a regression test for shared access. (`9135e78`)
+
+**Verification and limits**
+
+- All 14 automated tests passed. Local checks on save formats 251 and 260 matched the stored roster summaries and left both file hashes unchanged.
+- In-game verification is pending. This build can inspect existing backups. Creating backups, restoring characters and editing saves remain planned.
+
+**Documentation**
+
+- Established the project plan and AI commit conventions. (`804199e`)
+- Documented the dashboard controls and Windows build steps. (`73ab0ee`)
+- Defined the implementation order and acceptance checks for backups, character management and advanced editing. (`6ed68c5`)
+- Added this change history and made updating it part of the milestone workflow.

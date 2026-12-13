@@ -28,4 +28,4 @@ To create the local framework-dependent build, run the following command.
 dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
 
-The automated tests create temporary synthetic saves. See [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
+The automated tests create temporary synthetic saves. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
