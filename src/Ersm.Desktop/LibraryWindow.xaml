@@ -1,0 +1,77 @@
+<Window x:Class="Ersm.Desktop.LibraryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ERSM  •  Character library" Width="990" Height="610" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="Details">
+                <StackPanel Margin="18,14">
+                    <TextBlock Text="{Binding Slot.Name}" FontFamily="Georgia" FontSize="24" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Slot.Name}" Foreground="{StaticResource Gold}"/>
+                    <TextBlock Text="{Binding Stats}" Margin="0,6,0,18" FontWeight="SemiBold"/>
+                    <TextBlock Text="CHECKPOINT" Style="{StaticResource Label}"/>
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Margin="0,4"/>
+                    <TextBlock Text="{Binding Created}" Foreground="{StaticResource Muted}" FontSize="13"/>
+                    <TextBlock Text="SOURCE" Style="{StaticResource Label}" Margin="0,18,0,4"/>
+                    <TextBlock Text="{Binding Source}"/>
+                    <TextBlock Text="{Binding Account}" Margin="0,4" FontSize="13"/>
+                    <TextBlock Text="{Binding Modified}" Foreground="{StaticResource Muted}" FontSize="13"/>
+                    <TextBlock Text="{Binding Identity}" ToolTip="{Binding Record.Id}" Foreground="{StaticResource Muted}"
+                               FontFamily="Consolas" FontSize="12" Margin="0,6,0,0"/>
+                    <TextBlock Text="NOTES" Style="{StaticResource Label}" Margin="0,18,0,4"/>
+                    <TextBlock Text="{Binding Notes}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Background="#111617" Margin="24,22">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button x:Name="Compare" DockPanel.Dock="Right" Click="ToggleComparison" Content="Compare versions"
+                    Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Gold}"/>
+            <TextBlock FontFamily="Georgia" FontSize="28" Text="Character library"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Width="230" Margin="16,0,0,0">
+                <TextBlock Text="STEAM ACCOUNT" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                <ComboBox x:Name="Accounts" Padding="8,6" Background="#202727" Foreground="{StaticResource Light}"
+                          AutomationProperties.Name="Steam account"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="SEARCH BY NAME, LABEL OR NOTES" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                <TextBox x:Name="Search" Style="{StaticResource Field}" AutomationProperties.Name="Search checkpoints"/>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button IsCancel="True" Content="Close" DockPanel.Dock="Right"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="Warning" Foreground="#EBA790" TextWrapping="Wrap"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="Entries" Background="Transparent" BorderThickness="0" Margin="0,0,12,0"
+                     AutomationProperties.Name="Checkpoints" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ItemContainerStyle="{StaticResource ProfileItem}"/>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Background="#171D1E">
+                <UniformGrid Rows="1">
+                    <Border Visibility="{Binding Visibility, ElementName=Reference}"
+                            BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                        <ContentControl x:Name="Reference" Visibility="Collapsed" ContentTemplate="{StaticResource Details}"/>
+                    </Border>
+                    <ContentControl x:Name="Selection" ContentTemplate="{StaticResource Details}"/>
+                </UniformGrid>
+            </ScrollViewer>
+            <TextBlock x:Name="Empty" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{StaticResource Muted}" FontSize="15" TextAlignment="Center" TextWrapping="Wrap"/>
+        </Grid>
+    </DockPanel>
+</Window>

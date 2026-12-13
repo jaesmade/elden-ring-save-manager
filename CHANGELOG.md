@@ -6,9 +6,11 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ### 2026-12-13 · 2.1 Character library
 
+- Added **Save checkpoint** to occupied slots and verified backups. **Open save** can provide an older version without enabling automatic backups for that file. The library supports account filters, search and side-by-side comparison.
 - Added checkpoint storage and search in Ersm.Core. Each checkpoint keeps a verified full snapshot, one occupied slot, its load-screen details, a label and optional notes. Identical snapshots share disk space.
 - Checkpoints survive automatic cleanup and leave the latest scheduled backup unchanged. Existing backup records remain readable. Older builds may report checkpoint records as unreadable and suspend cleanup.
 - The Release build and 41 synthetic tests cover restart, duplicate names, Unicode, more than ten archived characters, account filters, stale selections, damaged data and retention. No game files are written.
+- Offscreen WPF checks exercised checkpoint creation from local files and backup history, slot selection, search, account filtering and comparison. Character restore and duplication remain disabled.
 
 ### 2026-12-13 · 1.3 Whole-save recovery preview and disposable undo
 

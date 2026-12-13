@@ -25,7 +25,8 @@ public sealed record Dashboard(IReadOnlyList<SaveView> Sources, string? Discover
     }
 }
 
-public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, SaveRoster? Roster, string? Error)
+public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, SaveRoster? Roster, string? Error,
+    string? Sha256 = null)
 {
     public bool IsLocal => FolderId == null;
     public bool CanBackUp => FolderId.HasValue;
@@ -52,10 +53,10 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
         try
         {
             var modified = File.GetLastWriteTime(path);
-            var roster = SaveReader.Read(path, folderId);
+            var roster = SaveReader.ReadWithHash(path, out string hash, folderId);
             if (File.GetLastWriteTime(path) != modified)
                 return Failed("The save changed while loading. Refresh to read it again.");
-            return new SaveView(path, folderId, modified, roster, null);
+            return new SaveView(path, folderId, modified, roster, null, hash);
         }
         catch (InvalidDataException ex) { return Failed(ex.Message); }
         catch (UnauthorizedAccessException) { return Failed("Access denied. Choose a readable copy of this save."); }
@@ -72,6 +73,7 @@ public sealed record SlotView(SaveSlot Slot)
     public bool Empty => Slot.Character == null;
     public string Name => Slot.Character?.Name ?? "Empty slot";
     public string Level => Slot.Character?.Level.ToString() ?? "—";
+    public string Summary => $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
     public string Playtime => Slot.Character?.Playtime is TimeSpan time
         ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
 }

@@ -1,4 +1,6 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -34,6 +36,7 @@ public partial class MainWindow : Window
         if (_loading) return;
         _loading = true;
         Actions.IsEnabled = Profiles.IsEnabled = false;
+        LoadingMessage.Text = "Reading saves…";
         Loading.Visibility = Visibility.Visible;
         try
         {
@@ -95,6 +98,45 @@ public partial class MainWindow : Window
     private void BackUp(object sender, RoutedEventArgs e) => OpenHistory(capture: true);
 
     private void ShowBackups(object sender, RoutedEventArgs e) => OpenHistory(capture: false);
+
+    private async void SaveCheckpoint(object sender, RoutedEventArgs e)
+    {
+        if (_loading || e.OriginalSource is not Button { DataContext: SlotView { Empty: false } slot }
+            || Profiles.SelectedItem is not SaveView { Roster: { } roster, Sha256: not null } view) return;
+        var store = new BackupStore(new SteamProfile(roster.SteamId, view.Path));
+        var dialog = new CheckpointWindow(store, view, slot.Slot.Number) { Owner = this };
+        dialog.ShowDialog();
+        if (dialog.Saved != null) await OpenLibraryAsync(dialog.Saved.Id);
+    }
+
+    private async void ShowLibrary(object sender, RoutedEventArgs e) => await OpenLibraryAsync();
+
+    private async Task OpenLibraryAsync(Guid? selected = null)
+    {
+        if (_loading) return;
+        _loading = true;
+        LoadingMessage.Text = "Verifying checkpoints…";
+        Loading.Visibility = Visibility.Visible;
+        IsEnabled = false;
+        CharacterLibrary library;
+        try
+        {
+            library = await Task.Run(() => CharacterLibrary.Load(
+                SteamProfile.WithHistory().Select(profile => new BackupStore(profile))));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Cannot open character library", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        finally
+        {
+            IsEnabled = true;
+            Loading.Visibility = Visibility.Collapsed;
+            _loading = false;
+        }
+        if (IsLoaded) new LibraryWindow(library, selected) { Owner = this }.ShowDialog();
+    }
 
     private void OpenHistory(bool capture)
     {

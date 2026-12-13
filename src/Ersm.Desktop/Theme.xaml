@@ -4,6 +4,12 @@
     <SolidColorBrush x:Key="Light" Color="#F1ECE1" />
     <SolidColorBrush x:Key="Muted" Color="#A4A9A8" />
     <SolidColorBrush x:Key="Line" Color="#303535" />
+    <Style x:Key="Field" TargetType="TextBox">
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Foreground" Value="{StaticResource Light}"/>
+        <Setter Property="Background" Value="#202727"/>
+        <Setter Property="BorderBrush" Value="#474C4B"/>
+    </Style>
     <Style x:Key="Label" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -94,20 +100,24 @@
         <Border x:Name="Row" MinHeight="47" BorderThickness="0,0,0,1" BorderBrush="#2A3030" Background="#171D1E">
             <Grid Margin="20,0" VerticalAlignment="Center" TextElement.Foreground="#D9DBD5">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="50"/>
                     <ColumnDefinition/>
-                    <ColumnDefinition Width="100"/>
-                    <ColumnDefinition Width="116"/>
+                    <ColumnDefinition Width="55"/>
+                    <ColumnDefinition Width="90"/>
+                    <ColumnDefinition Width="146"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="Index" Text="{Binding Number}" Foreground="{StaticResource Gold}" FontFamily="Consolas" VerticalAlignment="Center"/>
                 <Grid Grid.Column="1">
                     <Path x:Name="Gem" Data="M 6,0 L 11,7 6,14 1,7 Z M 6,3 L 8.5,7 6,11 3.5,7 Z"
                           Fill="{StaticResource Gold}" VerticalAlignment="Center"/>
                     <TextBlock x:Name="Name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"
-                               Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" Margin="25,0,12,0"/>
+                               Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="25,0,12,0"/>
                 </Grid>
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
+                <Button x:Name="Checkpoint" Grid.Column="4" HorizontalAlignment="Right" Padding="10,5"
+                        Content="Save checkpoint" Foreground="{StaticResource Gold}" FontSize="13"
+                        AutomationProperties.Name="{Binding Summary, StringFormat=Save checkpoint for slot {0}}"/>
             </Grid>
         </Border>
         <DataTemplate.Triggers>
@@ -115,8 +125,10 @@
                 <Setter TargetName="Row" Property="Background" Value="#212726"/>
             </Trigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
+                <Setter TargetName="Checkpoint" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
                 <Setter TargetName="Name" Property="FontWeight" Value="Normal"/>
+                <Setter TargetName="Name" Property="FontSize" Value="13"/>
                 <Setter TargetName="Name" Property="Foreground" Value="#8E9694"/>
                 <Setter TargetName="Index" Property="Foreground" Value="#8E9694"/>
             </DataTrigger>

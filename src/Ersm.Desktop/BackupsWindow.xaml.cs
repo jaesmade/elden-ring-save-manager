@@ -95,6 +95,14 @@ public partial class BackupsWindow : Window
         finally { Panel.IsEnabled = true; }
     }
 
+    private void SaveCheckpoint(object sender, RoutedEventArgs e)
+    {
+        if (History.SelectedItem is not HistoryRow { HasCharacters: true } row) return;
+        var dialog = new CheckpointWindow(_store, row.Entry) { Owner = this };
+        dialog.ShowDialog();
+        if (dialog.Saved != null) Status.Text = "Checkpoint saved to the character library.";
+    }
+
     private async void Preview(object sender, RoutedEventArgs e)
     {
         if (History.SelectedItem is not HistoryRow { Verified: true } row) return;
@@ -141,6 +149,7 @@ public partial class BackupsWindow : Window
         public string Title => $"{Entry.Record.CapturedUtc.ToLocalTime():G}   ·   {Entry.Record.Trigger}   ·   v{Entry.Record.SaveVersion}";
         public string Hash => Entry.Record.Sha256;
         public bool Verified => Entry.Roster != null;
+        public bool HasCharacters => Entry.Roster?.Slots.Any(s => s.Character != null) == true;
         public string State => Verified ? "Verified" : "Verification failed";
         public string Preview => Entry.Error ?? string.Join("   ·   ", Entry.Roster!.Slots
             .Where(s => s.Character != null).Select(s => $"{s.Number:D2}  {s.Character!.Name}  Lv. {s.Character.Level}")

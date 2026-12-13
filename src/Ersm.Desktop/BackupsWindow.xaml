@@ -39,6 +39,8 @@
             <TextBlock x:Name="RecoveryNotice" Foreground="{StaticResource Gold}" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{StaticResource Gold}"
+                       AutomationProperties.LiveSetting="Polite" Margin="0,6,0,0"/>
             <TextBlock Text="A local copy cannot protect against drive failure. Export to another drive for extra protection."
                        TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,12,0,16"/>
             <DockPanel>
@@ -47,8 +49,8 @@
                         Foreground="#211D15" Background="{StaticResource Gold}"/>
                 <Button DockPanel.Dock="Right" Click="Preview" Content="Preview recovery" Margin="10,0,0,0"
                         IsEnabled="{Binding SelectedItem.Verified, ElementName=History, FallbackValue=False}"/>
-                <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Gold}"
-                           AutomationProperties.LiveSetting="Polite"/>
+                <Button Click="SaveCheckpoint" Content="Save checkpoint" HorizontalAlignment="Left"
+                        IsEnabled="{Binding SelectedItem.HasCharacters, ElementName=History, FallbackValue=False}"/>
             </DockPanel>
         </StackPanel>
         <ListBox x:Name="History" Background="#171D1E" BorderThickness="0" Padding="6"

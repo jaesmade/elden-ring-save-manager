@@ -1,6 +1,6 @@
 # ERSM · Elden Ring Save Manager
 
-ERSM shows all ten character slots and creates verified backups for the Windows Steam edition of Elden Ring. It leaves live saves and the game's own backups unchanged.
+ERSM shows all ten character slots, creates verified backups and archives character checkpoints for the Windows Steam edition of Elden Ring. It leaves live saves and the game's own backups unchanged.
 
 ## Using the dashboard
 
@@ -14,9 +14,17 @@ Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the executable
 
 ## Verified backups
 
-Select a Steam profile and choose **Back up now**. ERSM verifies the account, checksums and SHA-256 before saving a full copy under `%LOCALAPPDATA%\ERSM\<SteamID>\`. Repeated manual backups create separate history entries and share identical snapshot data. Files opened through **Open save** are for inspection only.
+Select a Steam profile and choose **Back up now**. ERSM verifies the account, checksums and SHA-256 before saving a full copy under `%LOCALAPPDATA%\ERSM\<SteamID>\`. Repeated manual backups create separate history entries and share identical snapshot data. Files opened through **Open save** can supply checkpoints and are never enrolled in automatic backups.
 
 Choose **Backups** to check the stored copies, see the roster and disk use, or **Export copy** to a new file outside the game folder. Export verifies the bytes again and never replaces an existing file. Use another drive for protection against drive failure. A verified backup does not prove in-game compatibility.
+
+## Character library
+
+Choose **Save checkpoint** beside an occupied slot. Enter a label and optional notes. To archive an older version, use **Open save** with a compatible PC save or select a verified entry in **Backups** and choose **Save checkpoint**. Check the Steam ID and slot before saving. If the source changed, refresh and select it again.
+
+Open **Character library** to search names, labels and notes or filter by Steam account. Select a checkpoint and choose **Compare versions** to keep it on the left while you select another on the right. Each checkpoint has its own ID, even when names and labels repeat.
+
+The library can hold more than ten characters. Each checkpoint retains the **entire save** under its original account, including other characters. Identical snapshots share storage. Checkpoints do not expire with automatic backups. Labels and notes stay in the library. Restoring or duplicating a character is unavailable in this build.
 
 ## Automatic backups
 
