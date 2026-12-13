@@ -115,7 +115,7 @@ public static class SaveReader
         return new SaveRoster(steamId, version, Array.AsReadOnly(slots));
     }
 
-    private static Character ReadCharacter(ReadOnlySpan<byte> profile)
+    internal static Character ReadCharacter(ReadOnlySpan<byte> profile)
     {
         int length = 0;
         while (length < 32 && ReadUInt16LittleEndian(profile[length..]) != 0)

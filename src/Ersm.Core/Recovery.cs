@@ -136,8 +136,10 @@ public sealed partial class BackupStore
     private abstract record SaveChange(BackupRecord? Source, string Reason);
     private sealed record WholeSave(BackupRecord Record, bool Undo)
         : SaveChange(Record, Undo ? "Before undo" : "Before recovery");
-    private sealed record CharacterChange(BackupRecord Record, int Slot)
+    private abstract record SlotChange(BackupRecord? Record, int Slot)
         : SaveChange(Record, $"Before character copy to slot {Slot:D2}");
+    private sealed record CharacterChange(BackupRecord Checkpoint, int Target) : SlotChange(Checkpoint, Target);
+    private sealed record ImportChange(CharacterPayload Payload, int Target) : SlotChange(null, Target);
     private sealed record SwapChange(SwapPreview Preview)
         : SaveChange(null, $"Before swapping slots {Preview.First.Number:D2} and {Preview.Second.Number:D2}");
 
@@ -172,12 +174,13 @@ public sealed partial class BackupStore
                 after = CharacterCopy.StageSwap(guard.Name, current, swap.Preview, temp);
                 if (before == after) throw new InvalidDataException("Swapping these slots makes no change.");
             }
-            else if (change is CharacterChange transfer)
+            else if (change is SlotChange transfer)
             {
                 int target = transfer.Slot;
-                after = CharacterCopy.Stage(sourceGuard!.Name, transfer.Record, guard.Name, target, temp);
+                var payload = transfer is ImportChange import ? import.Payload : CharacterCopy.Extract(sourceGuard!, source!);
+                after = CharacterCopy.Stage(payload, SteamId, guard.Name, target, temp);
                 if (before == after)
-                    throw new InvalidDataException("This slot already contains that checkpoint. Select another slot.");
+                    throw new InvalidDataException("This slot already contains that character version. Select another slot.");
                 if (current.Slots[target - 1].Character is { } outgoing)
                 {
                     archive = ArchiveLocked(protection, current, target,

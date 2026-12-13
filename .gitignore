@@ -9,6 +9,7 @@ TestResults/
 *.suo
 
 # Player data
+*.[eE][rR][sS][mM][cC][hH][aA][rR]
 *.[sS][lL]2
 *.co2
 *.bak

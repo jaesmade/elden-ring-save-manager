@@ -69,18 +69,38 @@ public partial class TransferWindow : Window
         Source.Text = $"Steam ID {store.SteamId}   ·   SL2 v{preview.Current.Version}   ·   Checkpoint {preview.Source.CapturedUtc.ToLocalTime():g}";
         Source.ToolTip = preview.Destination;
         IncomingTitle.Text = $"INCOMING CHECKPOINT   ·   SLOT {incoming.Number}";
+        CheckpointLabel.Text = preview.Source.Label;
+        ConfigureTransfer(incoming, preview.Current, preview.SuggestedSlot,
+            (slot, path) => store.ExportCharacter(preview, slot, path, confirmed: true));
+    }
+
+    public TransferWindow(BackupStore store, PackagePreview preview) : this()
+    {
+        Title = "ERSM  •  Import character";
+        Heading.Text = "Import a character on a copy";
+        Source.Text = $"Steam ID {store.SteamId}   ·   SL2 v{preview.Current.Version}   ·   ERSM package v1";
+        Source.ToolTip = preview.Destination;
+        var incoming = new SlotView(preview.Incoming);
+        IncomingTitle.Text = $"IMPORTED CHARACTER   ·   SLOT {incoming.Number}";
+        CheckpointLabel.Text = Path.GetFileName(preview.PackagePath);
+        CheckpointLabel.ToolTip = preview.PackagePath;
+        ConfigureTransfer(incoming, preview.Current, preview.SuggestedSlot,
+            (slot, path) => store.ExportCharacter(preview, slot, path, confirmed: true));
+    }
+
+    private void ConfigureTransfer(SlotView incoming, SaveRoster current, int? suggested, Action<int, string> write)
+    {
         IncomingName.Text = incoming.Name;
         IncomingStats.Text = Stats(incoming);
-        CheckpointLabel.Text = preview.Source.Label;
-        Targets.ItemsSource = preview.Current.Slots.Select(s => new SlotView(s));
-        Targets.SelectedIndex = (preview.SuggestedSlot ?? 0) - 1;
-        Targets.SelectionChanged += (_, _) => UpdatePreview(store, preview);
-        UpdatePreview(store, preview);
+        Targets.ItemsSource = current.Slots.Select(s => new SlotView(s));
+        Targets.SelectedIndex = (suggested ?? 0) - 1;
+        Targets.SelectionChanged += (_, _) => UpdatePreview(write);
+        UpdatePreview(write);
     }
 
     private static string Stats(SlotView slot) => $"Level {slot.Level}   ·   {slot.Playtime}";
 
-    private void UpdatePreview(BackupStore store, CharacterPreview preview)
+    private void UpdatePreview(Action<int, string> write)
     {
         _export = null;
         Confirm.IsChecked = false;
@@ -95,11 +115,11 @@ public partial class TransferWindow : Window
         }
         CurrentTitle.Text = $"CURRENT SLOT {slot.Number}";
         _fileLabel = $"slot-{slot.Number}";
-        _export = path => store.ExportCharacter(preview, slot.Slot.Number, path, confirmed: true);
+        _export = path => write(slot.Slot.Number, path);
         CurrentName.Text = slot.Name;
         CurrentStats.Text = slot.Empty ? "—" : Stats(slot);
         Archive.Text = slot.Empty ? "No character to archive" : "Archive in the library before export";
-        Status.Text = slot.Empty ? $"Add the checkpoint to empty slot {slot.Number} in the copy."
+        Status.Text = slot.Empty ? $"Add the character to empty slot {slot.Number} in the copy."
             : $"Replace {slot.Name} in slot {slot.Number} of the copy.";
     }
 

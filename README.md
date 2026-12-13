@@ -43,6 +43,14 @@ Select a version 260 Steam save on the dashboard and choose **Swap slots**. Pick
 
 ERSM protects the current file with one full backup. The new copy exchanges the two complete entries, including an existing empty slot if selected. No character is deleted. Use **Save checkpoint** to archive a character without changing the roster.
 
+## Export or import one character
+
+In **Character library**, select a version 260 checkpoint and choose **Export character**. The new `.ersmchar` file contains that character's full slot, load-screen profile, Steam ID, source slot number and format metadata. It excludes other slots, global settings, regulation data, checkpoint labels and notes. Treat the file as private.
+
+To bring the character back, select a version 260 Steam save for the **same account** on the dashboard. Open **Character library** and choose **Import character**. You can import into an empty library without the original backup history. Review the destination slot and follow the same confirmation and **Export new save** steps as a checkpoint restore. An occupied destination is archived first. Import creates a separate full save and leaves the original unchanged.
+
+ERSM accepts its own version 1 packages. It checks the file size, format, account, slot version, slot checksum and package SHA-256. These checks detect corruption but cannot authenticate the author. Use packages you trust. In-game and DLC compatibility remain unverified.
+
 ## Automatic backups
 
 Open **Backups**, select **Auto backups** and choose **Apply** for each Steam account you want to monitor. Leave ERSM open. It checks for changed content on enable and startup, every five minutes while playing, and twice after a confirmed game exit. Closing ERSM stops monitoring. Use **Retry** after a failure.

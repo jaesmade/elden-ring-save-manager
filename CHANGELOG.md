@@ -6,6 +6,8 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ### 2026-12-14 · 2.3 Slot swaps and character portability
 
+- Added **Export character** and **Import character** in the library. A version 1 `.ersmchar` package holds one version 260 character, its profile and its original Steam ID. Imports use the existing same-account destination preview, full backup and outgoing checkpoint procedure. Only a new save copy is produced.
+- The Release build passed all 55 synthetic tests, including a package round trip into a free slot without the original history. Tests reject truncation, trailing data, malformed headers, damaged checksums, mismatched accounts and changed packages. Offscreen WPF checks covered import preview and confirmation. A separate export check produced byte-identical results for package import and direct checkpoint restore.
 - Added **Swap slots** with a two-slot preview and one protected backup. Version 260 copies exchange complete entries, load-screen profiles and active flags. Swaps preserve existing inactive data and leave the original unchanged.
 - Synthetic checks cover duplicate names, reversing a swap byte for byte, undoing both slots together on disposable files, invalid pairs, stale previews and new-file export. Offscreen WPF checks covered both sides of the preview and resetting confirmation.
 - **Archive and free slot** remains disabled pending in-game validation of the empty-slot representation. Saving a checkpoint still leaves the roster intact.

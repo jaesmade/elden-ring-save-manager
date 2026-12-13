@@ -1,6 +1,6 @@
 # ERSM · Implementation plan
 
-**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Milestone 2.2 supports same-account restore and duplication in new version 260 copies. Save formats 251 and 260 have been read locally. Neither has been approved for live replacement.
+**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Milestones 2.2 and 2.3 support same-account restore, duplication, slot swaps and character packages on version 260 copies. Save formats 251 and 260 have been read locally. Neither has been approved for live replacement.
 
 **Remaining Phase 1 release gate** — Validate full recovery and undo in game on disposable same-account saves. Record game build, save version and DLC configuration before enabling any confirmed live replacement.
 
@@ -82,6 +82,8 @@ Offer an empty slot first. With a full roster, require an explicit destination. 
 **Acceptance** — Checkpoint Mira, advance Rowan, restore Mira to slot 03 and recover Mira's outgoing version. Compare the other nine slots and unrelated bytes exactly. Also duplicate into an empty slot, cancel a full-roster replacement and reject an incompatible source. Enable live actions only after the in-game checks pass.
 
 ### 2.3 Expand slot operations and portability
+
+**Status** — Slot swaps and single-character packages are implemented for new files. Non-destructive archiving uses **Save checkpoint**. Before enabling **Archive and free slot**, verify a newly emptied slot in game on disposable saves and confirm the archived character can return. Swapping an existing inactive slot does not validate creating one.
 
 - Add **Swap slots** as one operation with a two-slot preview and one undo record. Test both directions and identical names.
 - Add **Archive and free slot** only after the archive is verified and the empty-slot representation has passed in-game testing. Keep **Archive** alone non-destructive.

@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using Ersm.Core;
+using Microsoft.Win32;
 
 namespace Ersm.Desktop;
 
@@ -51,6 +52,8 @@ public partial class LibraryWindow : Window
     {
         Selection.Content = Entries.SelectedItem;
         Transfer.IsEnabled = false;
+        ImportPackage.IsEnabled = _destination != null && Reference.Content == null;
+        ExportPackage.IsEnabled = Reference.Content == null && Entries.SelectedItem is Row { Record.SaveVersion: 260 };
         if (Reference.Content != null) return;
         string count = Entries.Items.Count == 1 ? "1 verified checkpoint" : $"{Entries.Items.Count} verified checkpoints";
         if (Entries.SelectedItem is not Row row) { Status.Text = count; return; }
@@ -65,22 +68,75 @@ public partial class LibraryWindow : Window
         }
     }
 
+    private const string PackageFilter = "ERSM character (*.ersmchar)|*.ersmchar";
+
+    private async void SavePackage(object sender, RoutedEventArgs e)
+    {
+        if (Entries.SelectedItem is not Row row) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export one character including its Steam ID",
+            Filter = PackageFilter, OverwritePrompt = false,
+            FileName = $"ERSM-slot-{row.Slot.Number}-{row.Record.CapturedUtc:yyyyMMdd-HHmmss}Z.ersmchar"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        string path = dialog.FileName;
+        IsEnabled = false;
+        Status.Text = "Verifying and exporting the character…";
+        try
+        {
+            await Task.Run(() =>
+            {
+                var store = _destination;
+                if (store?.SteamId != row.Record.SteamId)
+                {
+                    var profile = SteamProfile.WithHistory().FirstOrDefault(p => p.SteamId == row.Record.SteamId)
+                        ?? throw new InvalidDataException("Reopen the library to refresh this account.");
+                    store = new BackupStore(profile);
+                }
+                store.ExportPackage(row.Record, path);
+            });
+            Status.Text = $"Character exported to {path}";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+        {
+            Status.Text = $"Cannot export character. {ex.Message}";
+        }
+        finally { IsEnabled = true; }
+    }
+
+    private async void OpenPackage(object sender, RoutedEventArgs e)
+    {
+        if (_destination == null) return;
+        var dialog = new OpenFileDialog { Title = "Import an ERSM character", Filter = PackageFilter };
+        if (dialog.ShowDialog(this) != true) return;
+        string path = dialog.FileName;
+        await PreviewAsync(async () => new TransferWindow(_destination,
+            await Task.Run(() => _destination.PreviewPackage(path))), Guid.Empty);
+    }
+
     private async void PreviewTransfer(object sender, RoutedEventArgs e)
     {
         if (_destination == null || Entries.SelectedItem is not Row row) return;
+        await PreviewAsync(async () => new TransferWindow(_destination,
+            await Task.Run(() => _destination.PreviewCharacter(row.Record))), row.Record.Id);
+    }
+
+    private async Task PreviewAsync(Func<Task<TransferWindow>> load, Guid selection)
+    {
         IsEnabled = false;
-        Status.Text = "Verifying the checkpoint and current Steam save…";
+        Status.Text = "Verifying the character and current Steam save…";
         try
         {
-            var preview = await Task.Run(() => _destination.PreviewCharacter(row.Record));
+            var dialog = await load();
             if (!IsLoaded) return;
             IsEnabled = true;
             UpdateSelection();
-            var dialog = new TransferWindow(_destination, preview) { Owner = this };
+            dialog.Owner = this;
             dialog.ShowDialog();
             if (dialog.Exported)
             {
-                Exported = row.Record.Id;
+                Exported = selection;
                 Close();
             }
         }

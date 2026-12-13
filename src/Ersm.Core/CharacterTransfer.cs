@@ -58,7 +58,7 @@ internal static class CharacterCopy
     // The tail moves with the variable-length sections. For copies we only accept
     // the observed v260 BaseVersion tuple and a consistent embedded Steam owner.
     // Never patch a match or use it as an offset for writing character fields.
-    private static void ValidateSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied)
+    internal static void ValidateSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied)
     {
         var data = entry[16..];
         uint version = ReadUInt32LittleEndian(data);
@@ -84,27 +84,31 @@ internal static class CharacterCopy
     internal static void ValidateSource(string path, BackupRecord source)
     {
         using var input = File.OpenRead(path);
+        Extract(input, source);
+    }
+
+    internal static CharacterPayload Extract(FileStream input, BackupRecord source)
+    {
         input.Position = Entry(source.Checkpoint!.Slot.Number);
         byte[] entry = new byte[CharacterSize];
         input.ReadExactly(entry);
         ValidateSlot(entry, source.SteamId, true);
+        input.Position = Profile(source.Checkpoint.Slot.Number);
+        byte[] profile = new byte[ProfileSize];
+        input.ReadExactly(profile);
+        return new(source.Checkpoint.Slot, entry, profile);
     }
 
-    internal static string Stage(string source, BackupRecord record, string baseline, int slot, string temp)
+    internal static string Stage(CharacterPayload payload, ulong steamId, string baseline, int slot, string temp)
     {
-        int from = record.Checkpoint!.Slot.Number;
         byte[] bytes = File.ReadAllBytes(baseline);
         var destination = bytes.AsSpan(Entry(slot), CharacterSize);
-        ValidateSlot(destination, record.SteamId, bytes[Flag(slot)] == 1);
-        using var input = File.OpenRead(source);
-        input.Position = Entry(from);
-        input.ReadExactly(destination);
-        ValidateSlot(destination, record.SteamId, true);
-        input.Position = Profile(from);
-        input.ReadExactly(bytes.AsSpan(Profile(slot), ProfileSize));
+        ValidateSlot(destination, steamId, bytes[Flag(slot)] == 1);
+        payload.Entry.CopyTo(destination);
+        payload.Profile.CopyTo(bytes.AsSpan(Profile(slot), ProfileSize));
         bytes[Flag(slot)] = 1;
         MD5.HashData(destination[16..], destination[..16]);
-        return Finish(bytes, baseline, temp, record.SteamId, new SaveSlot(slot, record.Checkpoint.Slot.Character));
+        return Finish(bytes, baseline, temp, steamId, new SaveSlot(slot, payload.Slot.Character));
     }
 
     internal static string StageSwap(string baseline, SaveRoster current, SwapPreview preview, string temp)
