@@ -20,6 +20,7 @@ public sealed partial class BackupStore
 {
     private readonly SteamProfile _profile;
     public ulong SteamId => _profile.SteamId;
+    public string SaveFileName => Path.GetFileName(_profile.FilePath);
     private readonly string _folder;
     private string Snapshots => Path.Combine(_folder, "snapshots");
     private string Records => Path.Combine(_folder, "records");

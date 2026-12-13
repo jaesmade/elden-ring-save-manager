@@ -9,11 +9,12 @@ namespace Ersm.Desktop;
 public partial class TransferWindow : Window
 {
     private Action<string>? _export;
-    private string _fileLabel = "";
+    private readonly string _saveFileName;
     public bool Exported { get; private set; }
 
-    private TransferWindow()
+    private TransferWindow(BackupStore store)
     {
+        _saveFileName = store.SaveFileName;
         InitializeComponent();
         Confirm.Checked += (_, _) => Export.IsEnabled = _export != null && ReplacementConfirmed;
         Replace.Checked += (_, _) => Export.IsEnabled = _export != null && Confirm.IsChecked == true;
@@ -27,7 +28,7 @@ public partial class TransferWindow : Window
     public TransferWindow(BackupStore store, SaveView view) : this(store, view,
         view.Roster!.Slots.First(s => s.Character != null).Number, null) { }
 
-    public TransferWindow(BackupStore store, SaveView view, int first, int? second) : this()
+    public TransferWindow(BackupStore store, SaveView view, int first, int? second) : this(store)
     {
         Title = "ERSM  •  Swap slots";
         Heading.Text = "Swap slots on a copy";
@@ -66,12 +67,11 @@ public partial class TransferWindow : Window
         Archive.Text = $"From slot {b.Number}";
         CheckpointLabel.Text = $"From slot {a.Number}";
         Status.Text = "Both slots will move together. The other eight slots stay unchanged.";
-        _fileLabel = $"swap-{a.Number}-{b.Number}";
         _export = path => store.ExportSwap(swap, path, confirmed: true);
         Confirm.IsEnabled = true;
     }
 
-    public TransferWindow(BackupStore store, CharacterPreview preview) : this()
+    public TransferWindow(BackupStore store, CharacterPreview preview) : this(store)
     {
         var incoming = new SlotView(preview.Source.Checkpoint!.Slot);
         Source.Text = $"Steam ID {store.SteamId}   ·   SL2 v{preview.Current.Version}   ·   Checkpoint {preview.Source.CapturedUtc.ToLocalTime():g}";
@@ -82,7 +82,7 @@ public partial class TransferWindow : Window
             (slot, path) => store.ExportCharacter(preview, slot, path, confirmed: true));
     }
 
-    public TransferWindow(BackupStore store, PackagePreview preview) : this()
+    public TransferWindow(BackupStore store, PackagePreview preview) : this(store)
     {
         Title = "ERSM  •  Import character";
         Heading.Text = "Import a character on a copy";
@@ -122,7 +122,6 @@ public partial class TransferWindow : Window
             return;
         }
         CurrentTitle.Text = $"CURRENT SLOT {slot.Number}";
-        _fileLabel = $"slot-{slot.Number}";
         _export = path => write(slot.Slot.Number, path);
         CurrentName.Text = slot.Name;
         CurrentStats.Text = slot.Empty ? "—" : Stats(slot);
@@ -138,7 +137,7 @@ public partial class TransferWindow : Window
         {
             Title = "Export a new save outside EldenRing and the backup store",
             OverwritePrompt = false, // Core requires a new file, even if the name was taken after selection.
-            FileName = $"ERSM-{_fileLabel}-{DateTime.Now:yyyyMMdd-HHmmss}.sl2",
+            FileName = _saveFileName,
             Filter = "Elden Ring save (*.sl2)|*.sl2"
         };
         if (dialog.ShowDialog(this) != true) return;

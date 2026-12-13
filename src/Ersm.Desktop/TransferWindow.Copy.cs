@@ -11,7 +11,7 @@ public partial class TransferWindow
 {
     private CopyPreview? _copy;
 
-    public TransferWindow(BackupStore store, CopyPreview current, SlotView clicked) : this()
+    public TransferWindow(BackupStore store, CopyPreview current, SlotView clicked) : this(store)
     {
         Title = "ERSM  •  Copy character";
         Heading.Text = "Copy character";
@@ -119,7 +119,6 @@ public partial class TransferWindow
         Status.Text = _copy.SameSave
             ? $"Copy {from.Name} to slot {to.Number}. The original stays in slot {from.Number}."
             : $"Copy {from.Name} from slot {from.Number} to slot {to.Number}. Both input files stay unchanged.";
-        _fileLabel = $"copy-{from.Number}-to-{to.Number}";
         _export = path => store.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter);
         Confirm.IsEnabled = true;
     }

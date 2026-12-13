@@ -126,7 +126,8 @@ public partial class BackupsWindow : Window
         var dialog = new SaveFileDialog
         {
             Title = "Export to a new file outside EldenRing",
-            FileName = $"ERSM-{row.Entry.Record.CapturedUtc:yyyyMMdd-HHmmss}Z.sl2",
+            OverwritePrompt = false, // Existing files are always rejected by the store.
+            FileName = _store.SaveFileName,
             Filter = "Elden Ring save (*.sl2)|*.sl2"
         };
         if (dialog.ShowDialog(this) != true) return;

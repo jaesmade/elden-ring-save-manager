@@ -4,6 +4,11 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · Preserve the save filename on export
+
+- Full-save exports now suggest the selected Steam save's filename, usually `ER0000.sl2`, including when copying from another file. Character packages retain their `.ersmchar` names. Existing files remain protected and backup retention is unchanged.
+- The Release build and all 62 tests passed. An offscreen desktop check copied from a differently named backup, exported under the original filename in a separate folder and confirmed that a second export could not overwrite it.
+
 ### 2026-12-14 · 2.4.1 Direct character copies
 
 - Added **Copy character** and **Copy here** to the Steam dashboard. Choose **This save** or open another `.sl2` or `.bak` read-only. Review all ten slots side by side and confirm any replacement separately. A full roster starts with no destination selected.

@@ -29,6 +29,14 @@ public abstract class BackupFixture : IDisposable
 public sealed class BackupStoreTests : BackupFixture
 {
     [Fact]
+    public void ExportNameUsesOnlyTheSelectedSaveFileName()
+    {
+        Assert.Equal("ER0000.sl2", Store.SaveFileName);
+        var profile = Profile with { FilePath = Path.Combine(Root.FullName, "Mira 01.SL2") };
+        Assert.Equal("Mira 01.SL2", new BackupStore(profile, Storage).SaveFileName);
+    }
+
+    [Fact]
     public void ReusesContentAcrossRestartAndExportsWithoutTouchingGameFiles()
     {
         File.WriteAllText(Profile.FilePath + ".bak", "untouched");

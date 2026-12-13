@@ -12,6 +12,8 @@ Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the executable
 
 **Checksums valid** means all twelve PC save entries match their stored checksums. This does not guarantee the game can load a character. The parser reads the load-screen summaries described in the [community save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/). Modded and console formats are outside the current scope.
 
+Full-save exports suggest the selected Steam save's filename, usually `ER0000.sl2`. Choose a separate folder outside the game and ERSM storage folders. If that filename already exists there, choose another folder or edit the name. ERSM never overwrites an existing file.
+
 ## Verified backups
 
 Select a Steam profile and choose **Back up now**. ERSM verifies the account, checksums and SHA-256 before saving a full copy under `%LOCALAPPDATA%\ERSM\<SteamID>\`. Repeated manual backups create separate history entries and share identical snapshot data. Files opened through **Open save** can supply checkpoints and are never enrolled in automatic backups.
