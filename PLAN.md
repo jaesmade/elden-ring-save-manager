@@ -1,6 +1,6 @@
 # ERSM · Implementation plan
 
-**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Milestones 2.2 and 2.3 support same-account restore, duplication, slot swaps and character packages on version 260 copies. Save formats 251 and 260 have been read locally. Neither has been approved for live replacement.
+**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Milestones 2.2 and 2.3 support same-account restore, duplication, slot swaps and character packages on version 260 copies. Milestone 2.4.1 adds direct copying within a save or from another same-account save. Save formats 251 and 260 have been read locally. Neither has been approved for live replacement.
 
 **Remaining Phase 1 release gate** — Validate full recovery and undo in game on disposable same-account saves. Record game build, save version and DLC configuration before enabling any confirmed live replacement.
 
@@ -92,7 +92,7 @@ Offer an empty slot first. With a full roster, require an explicit destination. 
 
 ### 2.4 Delete, copy and create characters
 
-**Status** — Planned. Start with version 260 Windows Steam saves and export each result to a new file. Keep live replacement disabled. Implement and test the three actions independently in the order below.
+**Status** — In progress. Direct copying (2.4.1) is implemented for version 260 Windows Steam saves with new-file export and synthetic verification. In-game checks are pending. Deletion and creation remain unavailable until their respective in-game comparisons and validation pass. Keep live replacement disabled.
 
 Use the selected Steam roster as the destination. Offer **Copy character** and **Delete character** on occupied rows, **Create character** and **Copy here** on empty rows. Keep drag-and-drop for swaps. Preview the affected slots and the roster before and after the change. Identify each selection by file path, save hash and slot number so duplicate names stay distinct.
 

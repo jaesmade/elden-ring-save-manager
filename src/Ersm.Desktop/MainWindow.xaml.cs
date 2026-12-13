@@ -112,14 +112,42 @@ public partial class MainWindow : Window
         new TransferWindow(_monitors[id].Store, view) { Owner = this }.ShowDialog();
     }
 
-    private async void SaveCheckpoint(object sender, RoutedEventArgs e)
+    private async void SlotAction(object sender, RoutedEventArgs e)
     {
-        if (_loading || e.OriginalSource is not Button { DataContext: SlotView { Empty: false } slot }
+        if (_loading || e.OriginalSource is not Button { DataContext: SlotView slot } button
             || Profiles.SelectedItem is not SaveView { Roster: { } roster, Sha256: not null } view) return;
+        if (button.Name == "Copy" && view.CanCopy && view.FolderId is ulong id)
+        {
+            await OpenCopyAsync(_monitors[id].Store, view.Sha256, slot);
+            return;
+        }
+        if (button.Name != "Checkpoint" || slot.Empty) return;
         var store = new BackupStore(new SteamProfile(roster.SteamId, view.Path));
         var dialog = new CheckpointWindow(store, view, slot.Slot.Number) { Owner = this };
         dialog.ShowDialog();
         if (dialog.Saved != null) await OpenLibraryAsync(dialog.Saved.Id);
+    }
+
+    private async Task OpenCopyAsync(BackupStore store, string hash, SlotView slot)
+    {
+        _loading = true;
+        LoadingMessage.Text = "Verifying the selected save…";
+        Loading.Visibility = Visibility.Visible;
+        Actions.IsEnabled = Profiles.IsEnabled = false;
+        CopyPreview preview;
+        try { preview = await Task.Run(() => store.PreviewCopy(hash)); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            if (IsLoaded) MessageBox.Show(this, ex.Message, "Cannot copy character", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        finally
+        {
+            Loading.Visibility = Visibility.Collapsed;
+            Actions.IsEnabled = Profiles.IsEnabled = true;
+            _loading = false;
+        }
+        if (IsLoaded) new TransferWindow(store, preview, slot) { Owner = this }.ShowDialog();
     }
 
     private async void ShowLibrary(object sender, RoutedEventArgs e) => await OpenLibraryAsync();

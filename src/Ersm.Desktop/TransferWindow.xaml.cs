@@ -15,10 +15,14 @@ public partial class TransferWindow : Window
     private TransferWindow()
     {
         InitializeComponent();
-        Confirm.Checked += (_, _) => Export.IsEnabled = _export != null;
+        Confirm.Checked += (_, _) => Export.IsEnabled = _export != null && ReplacementConfirmed;
+        Replace.Checked += (_, _) => Export.IsEnabled = _export != null && Confirm.IsChecked == true;
+        Replace.Unchecked += (_, _) => Export.IsEnabled = false;
         Confirm.Unchecked += (_, _) => Export.IsEnabled = false;
         Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
     }
+
+    private bool ReplacementConfirmed => Replace.Visibility == Visibility.Collapsed || Replace.IsChecked == true;
 
     public TransferWindow(BackupStore store, SaveView view) : this(store, view,
         view.Roster!.Slots.First(s => s.Character != null).Number, null) { }
@@ -129,7 +133,7 @@ public partial class TransferWindow : Window
 
     private async void CreateCopy(object sender, RoutedEventArgs e)
     {
-        if (_export is not { } export || Confirm.IsChecked != true) return;
+        if (_export is not { } export || Confirm.IsChecked != true || !ReplacementConfirmed) return;
         var dialog = new SaveFileDialog
         {
             Title = "Export a new save outside EldenRing and the backup store",
@@ -145,6 +149,7 @@ public partial class TransferWindow : Window
             string path = dialog.FileName;
             await Task.Run(() => export(path));
             Exported = true;
+            CopySourcePanel.IsEnabled = Replace.IsEnabled = false;
             FirstSlot.IsEnabled = Targets.IsEnabled = Confirm.IsEnabled = Export.IsEnabled = false;
             Cancel.Content = "Close";
             Status.Text = $"Verified copy saved to {path}";

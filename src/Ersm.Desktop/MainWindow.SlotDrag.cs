@@ -20,7 +20,7 @@ public partial class MainWindow
         return ItemsControl.ContainerFromElement(RosterRows, hit.VisualHit) as ContentPresenter;
     }
 
-    // Let the checkpoint button handle its own clicks before the event reaches the roster.
+    // Let the row buttons handle clicks before the event reaches the roster.
     private void StartSlotDrag(object sender, MouseButtonEventArgs e)
     {
         if (_loading || Profiles.SelectedItem is not SaveView { CanSwap: true }) return;
@@ -73,8 +73,10 @@ public partial class MainWindow
 
     private void ScrollDuringDrag(Point point)
     {
-        if (!new Rect(RosterScroll.RenderSize).Contains(point)) return;
-        int step = point.Y < 24 ? -12 : point.Y > RosterScroll.ActualHeight - 24 ? 12 : 0;
+        if (_dragSource == null || !new Rect(RosterScroll.RenderSize).Contains(point)) return;
+        // Keep the same rows per second when the action buttons wrap on narrow windows.
+        double distance = _dragSource.ActualHeight / 4;
+        double step = point.Y < 24 ? -distance : point.Y > RosterScroll.ActualHeight - 24 ? distance : 0;
         double offset = Math.Clamp(RosterScroll.VerticalOffset + step, 0, RosterScroll.ScrollableHeight);
         if (offset == RosterScroll.VerticalOffset) return;
         RosterScroll.ScrollToVerticalOffset(offset);

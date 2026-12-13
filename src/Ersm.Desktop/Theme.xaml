@@ -105,7 +105,7 @@
                     <ColumnDefinition/>
                     <ColumnDefinition Width="55"/>
                     <ColumnDefinition Width="90"/>
-                    <ColumnDefinition Width="146"/>
+                    <ColumnDefinition Width="1.2*" MinWidth="146" MaxWidth="254"/>
                 </Grid.ColumnDefinitions>
                 <Path x:Name="Grip" Visibility="Collapsed" Fill="{StaticResource Muted}" Margin="-14,0,0,0"
                       HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Drag to swap slots"
@@ -114,14 +114,19 @@
                 <Grid Grid.Column="1">
                     <Path x:Name="Gem" Data="M 6,0 L 11,7 6,14 1,7 Z M 6,3 L 8.5,7 6,11 3.5,7 Z"
                           Fill="{StaticResource Gold}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="Name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"
+                    <TextBlock x:Name="Name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"
                                Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="25,0,12,0"/>
                 </Grid>
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
-                <Button x:Name="Checkpoint" Grid.Column="4" HorizontalAlignment="Right" Padding="10,5"
-                        Content="Save checkpoint" Foreground="{StaticResource Gold}" FontSize="13"
-                        AutomationProperties.Name="{Binding Summary, StringFormat=Save checkpoint for slot {0}}"/>
+                <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="6,0,0,0">
+                    <Button x:Name="Copy" Padding="8,5" Margin="3,2" FontSize="13" Content="Copy character"
+                            Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"
+                            AutomationProperties.Name="{Binding Summary, StringFormat=Copy character · Slot {0}}"/>
+                    <Button x:Name="Checkpoint" Padding="8,5" Margin="3,2"
+                            Content="Save checkpoint" Foreground="{StaticResource Gold}" FontSize="13"
+                            AutomationProperties.Name="{Binding Summary, StringFormat=Save checkpoint for slot {0}}"/>
+                </WrapPanel>
             </Grid>
         </Border>
         <DataTemplate.Triggers>
@@ -145,6 +150,7 @@
                 <Setter TargetName="Row" Property="BorderThickness" Value="1"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
+                <Setter TargetName="Copy" Property="Content" Value="Copy here"/>
                 <Setter TargetName="Checkpoint" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
                 <Setter TargetName="Name" Property="FontWeight" Value="Normal"/>

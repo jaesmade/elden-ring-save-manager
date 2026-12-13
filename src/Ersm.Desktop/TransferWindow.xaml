@@ -5,7 +5,18 @@
         WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
-        <ResourceDictionary Source="Theme.xaml"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="CopySourceSlot" TargetType="ComboBoxItem">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Empty}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <DockPanel x:Name="Panel" Background="#111617">
         <StackPanel DockPanel.Dock="Bottom" Margin="26,8,26,22">
@@ -20,10 +31,18 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="26,22,26,4">
                 <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="28" Text="Restore or duplicate on a copy"/>
-                <TextBlock x:Name="Source" Margin="0,6,0,18" Foreground="{StaticResource Muted}"/>
+                <TextBlock x:Name="Source" Margin="0,6,0,16" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                <DockPanel x:Name="CopySourcePanel" Visibility="Collapsed" Margin="0,0,0,16">
+                    <Button x:Name="ThisSave" Content="This save" Padding="12,6"/>
+                    <Button x:Name="OtherSave" Content="Other save…" Margin="8,0,12,0" Padding="12,6"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="CopyPath" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="CopyDetails" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
                 <UniformGrid Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
-                        <TextBlock Style="{StaticResource Label}" Text="FIRST SLOT"/>
+                        <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>
                         <ComboBox x:Name="FirstSlot" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
                                   Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="First slot"/>
                     </StackPanel>
@@ -33,7 +52,7 @@
                                   Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="Destination slot"/>
                     </StackPanel>
                 </UniformGrid>
-                <Grid Background="#171D1E">
+                <Grid x:Name="SlotCards" Background="#171D1E">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
                         <ColumnDefinition/>
@@ -54,8 +73,38 @@
                         <TextBlock x:Name="CheckpointLabel" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
+                <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
+                    <UniformGrid Rows="1" Background="#202727">
+                        <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT STEAM SAVE"/>
+                        <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="EXPORTED SAVE"/>
+                    </UniformGrid>
+                    <ItemsControl x:Name="CopyRows" Background="#171D1E">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <UniformGrid Rows="1" TextElement.FontSize="13">
+                                    <UniformGrid.Style>
+                                        <Style TargetType="UniformGrid">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Changed}" Value="True">
+                                                    <Setter Property="Background" Value="#393229"/>
+                                                    <Setter Property="TextElement.Foreground" Value="{StaticResource Gold}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </UniformGrid.Style>
+                                    <TextBlock Margin="12,4" Text="{Binding Before}" TextWrapping="Wrap"/>
+                                    <TextBlock Margin="12,4" Text="{Binding After}" TextWrapping="Wrap"/>
+                                </UniformGrid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
                 <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,16,0,14"
                            Text="ERSM backs up the current save and exports a separate full save. The original and the other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
+                <CheckBox x:Name="Replace" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
+                          Visibility="Collapsed" Margin="0,0,0,10">
+                    <TextBlock x:Name="ReplaceLabel" TextWrapping="Wrap"/>
+                </CheckBox>
                 <CheckBox x:Name="Confirm" Foreground="{StaticResource Light}" VerticalContentAlignment="Center"
                           Content="I reviewed this slot, closed the game and waited for Steam Cloud to finish."/>
             </StackPanel>

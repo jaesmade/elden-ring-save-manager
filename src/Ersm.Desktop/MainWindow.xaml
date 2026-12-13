@@ -189,7 +189,7 @@
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="55"/>
                                 <ColumnDefinition Width="90"/>
-                                <ColumnDefinition Width="146"/>
+                                <ColumnDefinition Width="1.2*" MinWidth="146" MaxWidth="254"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource Label}" Text="SLOT"/>
                             <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="CHARACTER"/>
@@ -201,7 +201,7 @@
                         <ItemsControl x:Name="RosterRows" ItemsSource="{Binding Slots}" ItemTemplate="{StaticResource SlotRow}"
                                       MouseLeftButtonDown="StartSlotDrag" MouseMove="MoveSlotDrag"
                                       MouseLeftButtonUp="DropSlot" LostMouseCapture="SlotCaptureLost"
-                                      Button.Click="SaveCheckpoint">
+                                      Button.Click="SlotAction">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>

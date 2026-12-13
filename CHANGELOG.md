@@ -6,6 +6,8 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ### 2026-12-14 · 2.4.1 Direct character copies
 
+- Added **Copy character** and **Copy here** to the Steam dashboard. Choose **This save** or open another `.sl2` or `.bak` read-only. Review all ten slots side by side and confirm any replacement separately. A full roster starts with no destination selected.
+- Offscreen WPF checks on synthetic saves covered row actions, source changes, confirmation resets, full rosters and a cross-save export with a verified outgoing checkpoint. Drag scrolling now accounts for taller rows on narrow windows. Swap, checkpoint and package regression checks passed.
 - Added same-save and cross-save copy previews and exports in Ersm.Core. Both inputs must be version 260 saves from the same Steam account. ERSM rechecks both hashes before publishing a new file. Live saves and backup retention stay unchanged.
 - Copying needs no incoming checkpoint. An occupied destination requires explicit replacement confirmation and a verified outgoing checkpoint. The full backup and any outgoing checkpoint can remain after an interrupted export.
 - The Release build and 61 synthetic tests passed. New checks cover slot 03 to 07, same-number copies between saves, duplicate names, full rosters, cancellation, stale and incompatible inputs, interrupted staging, byte isolation and exact recovery of the displaced character. In-game and DLC compatibility remain unverified.
