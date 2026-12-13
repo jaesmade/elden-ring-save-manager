@@ -1,0 +1,109 @@
+using System.Buffers;
+using System.Security.Cryptography;
+using System.Text;
+using static System.Buffers.Binary.BinaryPrimitives;
+
+namespace Ersm.Core;
+
+public sealed record Character(string Name, uint Level, TimeSpan Playtime);
+public sealed record SaveSlot(int Number, Character? Character);
+public sealed record SaveRoster(ulong SteamId, uint Version, IReadOnlyList<SaveSlot> Slots);
+
+/// <summary>Reads the PC game's load-screen profiles without opening a save for writing.</summary>
+public static class SaveReader
+{
+    // PC BND4 layout, including the 16-byte MD5 at the start of each entry.
+    // https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/
+    private const int SlotCount = 10;
+    private const int HeaderSize = 0x300;
+    private const int CharacterSize = 0x280010;
+    private const int GlobalSize = 0x60010;
+    private const int RegulationSize = 0x240020;
+    private const int FileSize = HeaderSize + SlotCount * CharacterSize + GlobalSize + RegulationSize;
+    private const int EntryCount = SlotCount + 2;
+    private const int SummaryOffset = 0x1964;
+    private const int ProfileSize = 0x24C;
+
+    public static SaveRoster Read(string path, ulong? expectedSteamId = null)
+    {
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 4096, FileOptions.SequentialScan);
+        if (file.Length != FileSize)
+            throw new InvalidDataException("Unexpected save size. Select a complete Elden Ring PC save.");
+
+        Span<byte> header = stackalloc byte[HeaderSize];
+        file.ReadExactly(header);
+        if (!header[..4].SequenceEqual("BND4"u8) || ReadUInt32LittleEndian(header[0xC..]) != EntryCount
+            || ReadUInt64LittleEndian(header[0x10..]) != 0x40 || ReadUInt64LittleEndian(header[0x20..]) != 0x20
+            || ReadUInt64LittleEndian(header[0x28..]) != HeaderSize)
+            throw new InvalidDataException("Unrecognized save header. Choose a standard PC .sl2 file.");
+
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(CharacterSize);
+        try
+        {
+            SaveRoster? roster = null;
+            for (int i = 0; i < EntryCount; i++)
+            {
+                int size = i switch
+                {
+                    < SlotCount => CharacterSize,
+                    SlotCount => GlobalSize,
+                    _ => RegulationSize
+                };
+                var descriptor = header.Slice(0x40 + i * 0x20, 0x20);
+                if (ReadUInt64LittleEndian(descriptor[8..]) != (ulong)size
+                    || ReadUInt32LittleEndian(descriptor[16..]) != file.Position)
+                    throw new InvalidDataException($"Unexpected layout for save entry {i}. This format is unsupported.");
+
+                var entry = buffer.AsSpan(0, size);
+                file.ReadExactly(entry);
+                // MD5 is the game's on-disk checksum, not a guarantee of authenticity.
+                if (!entry[..16].SequenceEqual(MD5.HashData(entry[16..])))
+                    throw new InvalidDataException($"Checksum mismatch in save entry {i}. Refresh or try another copy.");
+                if (i == SlotCount)
+                    roster = ReadGlobal(entry, expectedSteamId);
+            }
+            return roster!;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
+    }
+
+    private static SaveRoster ReadGlobal(ReadOnlySpan<byte> entry, ulong? expectedSteamId)
+    {
+        var version = ReadUInt32LittleEndian(entry[0x10..]);
+        var steamId = ReadUInt64LittleEndian(entry[0x14..]);
+        if (version == 0 || steamId == 0)
+            throw new InvalidDataException("The save has no valid PC version or account information.");
+        if (expectedSteamId.HasValue && expectedSteamId != steamId)
+            throw new InvalidDataException("The account in this save differs from its Steam folder. Open the file separately to inspect it.");
+
+        var summary = entry[SummaryOffset..];
+        var slots = new SaveSlot[SlotCount];
+        for (int i = 0; i < SlotCount; i++)
+        {
+            // Deleted characters may still have names and stats in the profile table.
+            var profile = summary.Slice(SlotCount + i * ProfileSize, ProfileSize);
+            slots[i] = new SaveSlot(i + 1, summary[i] switch
+            {
+                0 => null,
+                1 => ReadCharacter(profile),
+                _ => throw new InvalidDataException($"Invalid occupancy flag in slot {i + 1}.")
+            });
+        }
+        return new SaveRoster(steamId, version, Array.AsReadOnly(slots));
+    }
+
+    private static Character ReadCharacter(ReadOnlySpan<byte> profile)
+    {
+        int length = 0;
+        while (length < 32 && ReadUInt16LittleEndian(profile[length..]) != 0)
+            length += 2;
+        string name = Encoding.Unicode.GetString(profile[..length]);
+        uint level = ReadUInt32LittleEndian(profile[0x22..]);
+        uint seconds = ReadUInt32LittleEndian(profile[0x26..]);
+        return new Character(name, level, TimeSpan.FromSeconds(seconds));
+    }
+}

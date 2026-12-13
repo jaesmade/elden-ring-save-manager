@@ -1,0 +1,16 @@
+# Local development
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+
+# Player data
+*.[sS][lL]2
+*.co2
+*.bak
+*.dmp
+*.log
