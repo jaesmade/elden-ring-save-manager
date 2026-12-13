@@ -87,16 +87,19 @@ internal static class CharacterCopy
         Extract(input, source);
     }
 
-    internal static CharacterPayload Extract(FileStream input, BackupRecord source)
+    internal static CharacterPayload Extract(FileStream input, BackupRecord source) =>
+        Extract(input, source.Checkpoint!.Slot, source.SteamId);
+
+    internal static CharacterPayload Extract(FileStream input, SaveSlot slot, ulong steamId)
     {
-        input.Position = Entry(source.Checkpoint!.Slot.Number);
+        input.Position = Entry(slot.Number);
         byte[] entry = new byte[CharacterSize];
         input.ReadExactly(entry);
-        ValidateSlot(entry, source.SteamId, true);
-        input.Position = Profile(source.Checkpoint.Slot.Number);
+        ValidateSlot(entry, steamId, true);
+        input.Position = Profile(slot.Number);
         byte[] profile = new byte[ProfileSize];
         input.ReadExactly(profile);
-        return new(source.Checkpoint.Slot, entry, profile);
+        return new(slot, entry, profile);
     }
 
     internal static string Stage(CharacterPayload payload, ulong steamId, string baseline, int slot, string temp)

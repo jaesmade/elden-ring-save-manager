@@ -4,6 +4,12 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · 2.4.1 Direct character copies
+
+- Added same-save and cross-save copy previews and exports in Ersm.Core. Both inputs must be version 260 saves from the same Steam account. ERSM rechecks both hashes before publishing a new file. Live saves and backup retention stay unchanged.
+- Copying needs no incoming checkpoint. An occupied destination requires explicit replacement confirmation and a verified outgoing checkpoint. The full backup and any outgoing checkpoint can remain after an interrupted export.
+- The Release build and 61 synthetic tests passed. New checks cover slot 03 to 07, same-number copies between saves, duplicate names, full rosters, cancellation, stale and incompatible inputs, interrupted staging, byte isolation and exact recovery of the displaced character. In-game and DLC compatibility remain unverified.
+
 ### 2026-12-14 · Milestone 2.4 roadmap
 
 - Documented the scope and acceptance checks for character management in [milestone 2.4](PLAN.md#24-delete-copy-and-create-characters). Consolidated the earlier slot removal proposal under deletion and clarified which character parsing work precedes Phase 3.

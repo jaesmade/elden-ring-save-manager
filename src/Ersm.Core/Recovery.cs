@@ -139,7 +139,8 @@ public sealed partial class BackupStore
     private abstract record SlotChange(BackupRecord? Record, int Slot)
         : SaveChange(Record, $"Before character copy to slot {Slot:D2}");
     private sealed record CharacterChange(BackupRecord Checkpoint, int Target) : SlotChange(Checkpoint, Target);
-    private sealed record ImportChange(CharacterPayload Payload, int Target) : SlotChange(null, Target);
+    private sealed record ImportChange(CharacterPayload Payload, int Target, CopyPreview? OtherSave = null)
+        : SlotChange(null, Target);
     private sealed record SwapChange(SwapPreview Preview)
         : SaveChange(null, $"Before swapping slots {Preview.First.Number:D2} and {Preview.Second.Number:D2}");
 
@@ -202,6 +203,8 @@ public sealed partial class BackupStore
             {
                 RequireHash(temp, after);
                 RequireClosed();
+                if (change is ImportChange { OtherSave: { } other })
+                    RequireHash(other.SourcePath, other.SourceHash);
                 RequireHash(path, before);
                 File.Move(temp, export);
                 RequireHash(export, after);
