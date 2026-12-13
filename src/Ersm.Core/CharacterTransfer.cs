@@ -30,14 +30,14 @@ public sealed partial class BackupStore
     internal void ExportCharacter(CharacterPreview preview, int slot, string output, bool confirmed, Func<GameState> game)
     {
         ValidateTransfer(preview, slot, confirmed);
-        WriteVerified(preview.Source, preview.Before, game, slot: slot, export: NewExportPath(output));
+        WriteVerified(new CharacterChange(preview.Source, slot), preview.Before, game, export: NewExportPath(output));
     }
 
     internal void ReplaceCharacterDisposable(CharacterPreview preview, int slot, bool confirmed, Func<GameState> game,
         Action<RecoveryStep>? checkpoint = null)
     {
         ValidateTransfer(preview, slot, confirmed);
-        WriteVerified(preview.Source, preview.Before, game, slot: slot, checkpoint: checkpoint);
+        WriteVerified(new CharacterChange(preview.Source, slot), preview.Before, game, checkpoint);
     }
 
     private void ValidateTransfer(CharacterPreview preview, int slot, bool confirmed)
@@ -104,25 +104,61 @@ internal static class CharacterCopy
         input.ReadExactly(bytes.AsSpan(Profile(slot), ProfileSize));
         bytes[Flag(slot)] = 1;
         MD5.HashData(destination[16..], destination[..16]);
-        MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
+        return Finish(bytes, baseline, temp, record.SteamId, new SaveSlot(slot, record.Checkpoint.Slot.Character));
+    }
 
+    internal static string StageSwap(string baseline, SaveRoster current, SwapPreview preview, string temp)
+    {
+        byte[] bytes = File.ReadAllBytes(baseline);
+        foreach (var slot in new[] { preview.First, preview.Second })
+        {
+            if (current.Slots[slot.Number - 1] != slot)
+                throw new InvalidDataException("The swap preview no longer matches the save.");
+            ValidateSlot(bytes.AsSpan(Entry(slot.Number), CharacterSize), current.SteamId, slot.Character != null);
+        }
+        int a = preview.First.Number, b = preview.Second.Number;
+        Exchange(Entry(a), Entry(b), CharacterSize);
+        Exchange(Profile(a), Profile(b), ProfileSize);
+        Exchange(Flag(a), Flag(b), 1);
+        return Finish(bytes, baseline, temp, current.SteamId, preview.FirstAfter, preview.SecondAfter);
+
+        void Exchange(int left, int right, int length)
+        {
+            var saved = bytes.AsSpan(left, length).ToArray();
+            Array.Copy(bytes, right, bytes, left, length);
+            saved.CopyTo(bytes, right);
+        }
+    }
+
+    private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, params SaveSlot[] changed)
+    {
+        MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
         using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             output.Write(bytes);
             output.Flush(flushToDisk: true);
         }
-        var roster = SaveReader.ReadWithHash(temp, out string hash, record.SteamId);
-        if (roster.Slots[slot - 1].Character != record.Checkpoint.Slot.Character
+        var roster = SaveReader.ReadWithHash(temp, out string hash, steamId);
+        if (changed.Any(s => roster.Slots[s.Number - 1] != s)
             || hash != Convert.ToHexStringLower(SHA256.HashData(bytes)))
             throw new InvalidDataException("Staged character verification failed.");
 
-        // Only the entry, global checksum, flag and one full profile may differ.
+        // Compare every gap between the explicitly allowed byte ranges.
         byte[] before = File.ReadAllBytes(baseline);
-        CheckRange(0, Entry(slot));
-        CheckRange(Entry(slot) + CharacterSize, GlobalOffset);
-        CheckRange(GlobalOffset + 16, Flag(slot));
-        CheckRange(Flag(slot) + 1, Profile(slot));
-        CheckRange(Profile(slot) + ProfileSize, FileSize);
+        var ranges = new List<(int Start, int Length)> { (GlobalOffset, 16) };
+        foreach (var slot in changed)
+        {
+            ranges.Add((Entry(slot.Number), CharacterSize));
+            ranges.Add((Flag(slot.Number), 1));
+            ranges.Add((Profile(slot.Number), ProfileSize));
+        }
+        int offset = 0;
+        foreach (var range in ranges.OrderBy(r => r.Start))
+        {
+            CheckRange(offset, range.Start);
+            offset = range.Start + range.Length;
+        }
+        CheckRange(offset, FileSize);
         return hash;
 
         void CheckRange(int start, int end)

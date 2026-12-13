@@ -8,15 +8,63 @@ namespace Ersm.Desktop;
 
 public partial class TransferWindow : Window
 {
-    private readonly BackupStore _store;
-    private readonly CharacterPreview _preview;
+    private Action<string>? _export;
+    private string _fileLabel = "";
     public bool Exported { get; private set; }
 
-    public TransferWindow(BackupStore store, CharacterPreview preview)
+    private TransferWindow()
     {
         InitializeComponent();
-        _store = store;
-        _preview = preview;
+        Confirm.Checked += (_, _) => Export.IsEnabled = _export != null;
+        Confirm.Unchecked += (_, _) => Export.IsEnabled = false;
+        Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
+    }
+
+    public TransferWindow(BackupStore store, SaveView view) : this()
+    {
+        Title = "ERSM  •  Swap slots";
+        Heading.Text = "Swap slots on a copy";
+        Source.Text = $"{view.Account}   ·   {view.Format}   ·   {view.Timestamp}";
+        Source.ToolTip = view.Path;
+        FirstPicker.Visibility = Visibility.Visible;
+        TargetLabel.Text = "SECOND SLOT";
+        Notice.Text = "ERSM backs up the current save and exchanges both slots in a new file. The original stays unchanged. In-game and DLC compatibility are unverified.";
+        Confirm.Content = "I reviewed both slots, closed the game and waited for Steam Cloud to finish.";
+        FirstSlot.ItemsSource = view.Slots;
+        Targets.ItemsSource = view.Slots;
+        FirstSlot.SelectedItem = FirstSlot.Items.Cast<SlotView>().First(s => !s.Empty);
+        FirstSlot.SelectionChanged += (_, _) => UpdateSwap(store, view);
+        Targets.SelectionChanged += (_, _) => UpdateSwap(store, view);
+        UpdateSwap(store, view);
+    }
+
+    private void UpdateSwap(BackupStore store, SaveView view)
+    {
+        _export = null;
+        Confirm.IsChecked = Confirm.IsEnabled = false;
+        CurrentTitle.Text = IncomingTitle.Text = "AFTER SWAP";
+        CurrentName.Text = IncomingName.Text = "—";
+        CurrentStats.Text = IncomingStats.Text = Archive.Text = CheckpointLabel.Text = "";
+        Status.Text = "Choose two different slots, including at least one character.";
+        if (FirstSlot.SelectedItem is not SlotView a || Targets.SelectedItem is not SlotView b
+            || a.Number == b.Number || a.Empty && b.Empty) return;
+        var swap = new SwapPreview(view.Path, view.Roster!, view.Sha256!, a.Slot.Number, b.Slot.Number);
+        CurrentTitle.Text = $"SLOT {a.Number} AFTER SWAP";
+        IncomingTitle.Text = $"SLOT {b.Number} AFTER SWAP";
+        CurrentName.Text = b.Name;
+        IncomingName.Text = a.Name;
+        CurrentStats.Text = b.Empty ? "—" : Stats(b);
+        IncomingStats.Text = a.Empty ? "—" : Stats(a);
+        Archive.Text = $"From slot {b.Number}";
+        CheckpointLabel.Text = $"From slot {a.Number}";
+        Status.Text = "Both slots will move together. The other eight slots stay unchanged.";
+        _fileLabel = $"swap-{a.Number}-{b.Number}";
+        _export = path => store.ExportSwap(swap, path, confirmed: true);
+        Confirm.IsEnabled = true;
+    }
+
+    public TransferWindow(BackupStore store, CharacterPreview preview) : this()
+    {
         var incoming = new SlotView(preview.Source.Checkpoint!.Slot);
         Source.Text = $"Steam ID {store.SteamId}   ·   SL2 v{preview.Current.Version}   ·   Checkpoint {preview.Source.CapturedUtc.ToLocalTime():g}";
         Source.ToolTip = preview.Destination;
@@ -26,17 +74,15 @@ public partial class TransferWindow : Window
         CheckpointLabel.Text = preview.Source.Label;
         Targets.ItemsSource = preview.Current.Slots.Select(s => new SlotView(s));
         Targets.SelectedIndex = (preview.SuggestedSlot ?? 0) - 1;
-        Targets.SelectionChanged += (_, _) => UpdatePreview();
-        Confirm.Checked += (_, _) => Export.IsEnabled = Targets.SelectedItem != null;
-        Confirm.Unchecked += (_, _) => Export.IsEnabled = false;
-        Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
-        UpdatePreview();
+        Targets.SelectionChanged += (_, _) => UpdatePreview(store, preview);
+        UpdatePreview(store, preview);
     }
 
     private static string Stats(SlotView slot) => $"Level {slot.Level}   ·   {slot.Playtime}";
 
-    private void UpdatePreview()
+    private void UpdatePreview(BackupStore store, CharacterPreview preview)
     {
+        _export = null;
         Confirm.IsChecked = false;
         Confirm.IsEnabled = Targets.SelectedItem != null;
         if (Targets.SelectedItem is not SlotView slot)
@@ -48,6 +94,8 @@ public partial class TransferWindow : Window
             return;
         }
         CurrentTitle.Text = $"CURRENT SLOT {slot.Number}";
+        _fileLabel = $"slot-{slot.Number}";
+        _export = path => store.ExportCharacter(preview, slot.Slot.Number, path, confirmed: true);
         CurrentName.Text = slot.Name;
         CurrentStats.Text = slot.Empty ? "—" : Stats(slot);
         Archive.Text = slot.Empty ? "No character to archive" : "Archive in the library before export";
@@ -57,12 +105,12 @@ public partial class TransferWindow : Window
 
     private async void CreateCopy(object sender, RoutedEventArgs e)
     {
-        if (Targets.SelectedItem is not SlotView slot || Confirm.IsChecked != true) return;
+        if (_export is not { } export || Confirm.IsChecked != true) return;
         var dialog = new SaveFileDialog
         {
             Title = "Export a new save outside EldenRing and the backup store",
             OverwritePrompt = false, // Core requires a new file, even if the name was taken after selection.
-            FileName = $"ERSM-slot-{slot.Number}-{DateTime.Now:yyyyMMdd-HHmmss}.sl2",
+            FileName = $"ERSM-{_fileLabel}-{DateTime.Now:yyyyMMdd-HHmmss}.sl2",
             Filter = "Elden Ring save (*.sl2)|*.sl2"
         };
         if (dialog.ShowDialog(this) != true) return;
@@ -71,9 +119,9 @@ public partial class TransferWindow : Window
         try
         {
             string path = dialog.FileName;
-            await Task.Run(() => _store.ExportCharacter(_preview, slot.Slot.Number, path, confirmed: true));
+            await Task.Run(() => export(path));
             Exported = true;
-            Targets.IsEnabled = Confirm.IsEnabled = Export.IsEnabled = false;
+            FirstSlot.IsEnabled = Targets.IsEnabled = Confirm.IsEnabled = Export.IsEnabled = false;
             Cancel.Content = "Close";
             Status.Text = $"Verified copy saved to {path}";
         }

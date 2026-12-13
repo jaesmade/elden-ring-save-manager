@@ -37,6 +37,12 @@ ERSM verifies a full backup of the current save and archives an occupied destina
 
 **Experimental, version 260 only.** The current save and checkpoint must match the selected account. ERSM checks the selected slot versions and looks for the observed version 260 account marker. This is a limited compatibility check. In-game loading and DLC compatibility have not been tested. ERSM never installs the exported copy or replaces a live save.
 
+## Swap slots on a copy
+
+Select a version 260 Steam save on the dashboard and choose **Swap slots**. Pick two different slots and review where both characters will end up. At least one slot must be occupied. Close the game, wait for Steam Cloud, confirm both slots and choose **Export new save**.
+
+ERSM protects the current file with one full backup. The new copy exchanges the two complete entries, including an existing empty slot if selected. No character is deleted. Use **Save checkpoint** to archive a character without changing the roster.
+
 ## Automatic backups
 
 Open **Backups**, select **Auto backups** and choose **Apply** for each Steam account you want to monitor. Leave ERSM open. It checks for changed content on enable and startup, every five minutes while playing, and twice after a confirmed game exit. Closing ERSM stops monitoring. Use **Retry** after a failure.

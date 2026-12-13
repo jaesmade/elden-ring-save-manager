@@ -30,6 +30,7 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
 {
     public bool IsLocal => FolderId == null;
     public bool CanBackUp => FolderId.HasValue;
+    public bool CanSwap => CanBackUp && Roster?.Version == 260 && Used > 0;
     public string Title => FolderId?.ToString() ?? System.IO.Path.GetFileName(Path);
     public string Account => Roster == null ? "" : $"Steam ID   {Roster.SteamId}";
     public string Timestamp => $"Modified {Modified:g}";

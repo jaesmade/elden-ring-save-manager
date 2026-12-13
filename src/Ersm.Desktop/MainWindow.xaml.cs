@@ -99,6 +99,12 @@ public partial class MainWindow : Window
 
     private void ShowBackups(object sender, RoutedEventArgs e) => OpenHistory(capture: false);
 
+    private void ShowSwap(object sender, RoutedEventArgs e)
+    {
+        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id, CanSwap: true } view) return;
+        new TransferWindow(_monitors[id].Store, view) { Owner = this }.ShowDialog();
+    }
+
     private async void SaveCheckpoint(object sender, RoutedEventArgs e)
     {
         if (_loading || e.OriginalSource is not Button { DataContext: SlotView { Empty: false } slot }

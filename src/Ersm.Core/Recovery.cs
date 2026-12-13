@@ -130,28 +130,36 @@ public sealed partial class BackupStore
             throw new InvalidDataException("Require a confirmed, different, compatible whole-save preview.");
         if (undo && PreviewUndo().Source != source)
             throw new InvalidDataException("Undo preview changed.");
-        WriteVerified(source, preview.Before, game, undo, checkpoint);
+        WriteVerified(new WholeSave(source, undo), preview.Before, game, checkpoint);
     }
 
-    private void WriteVerified(BackupRecord source, string before, Func<GameState> game,
-        bool undo = false, Action<RecoveryStep>? checkpoint = null, int? slot = null, string? export = null)
+    private abstract record SaveChange(BackupRecord? Source, string Reason);
+    private sealed record WholeSave(BackupRecord Record, bool Undo)
+        : SaveChange(Record, Undo ? "Before undo" : "Before recovery");
+    private sealed record CharacterChange(BackupRecord Record, int Slot)
+        : SaveChange(Record, $"Before character copy to slot {Slot:D2}");
+    private sealed record SwapChange(SwapPreview Preview)
+        : SaveChange(null, $"Before swapping slots {Preview.First.Number:D2} and {Preview.Second.Number:D2}");
+
+    private void WriteVerified(SaveChange change, string before, Func<GameState> game,
+        Action<RecoveryStep>? checkpoint = null, string? export = null)
     {
         string path = _profile.FilePath;
         string relative = Path.GetRelativePath(Path.GetTempPath(), path);
-        if (source.SaveVersion != 260 || (export == null &&
+        var source = change.Source;
+        if (source is { SaveVersion: not 260 } || (export == null &&
             (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))))
             throw new InvalidDataException("Replacement is restricted to disposable version 260 test files.");
         using var accountLock = Lock();
         RequireClosed();
         RequireHash(path, before);
-        RequireRecord(source);
-        using var sourceGuard = File.OpenRead(Snapshot(source.Sha256));
-        Verify(source);
-        string reason = slot != null ? $"Before character copy to slot {slot:D2}" : undo ? "Before undo" : "Before recovery";
-        var protection = CaptureLocked(BackupTrigger.BeforeChange, reason, expectedHash: before);
+        if (source != null) RequireRecord(source);
+        using var sourceGuard = source == null ? null : File.OpenRead(Snapshot(source.Sha256));
+        if (source != null) Verify(source);
+        var protection = CaptureLocked(BackupTrigger.BeforeChange, change.Reason, expectedHash: before);
         using var guard = File.OpenRead(Snapshot(protection.Sha256));
         var current = VerifySelection(protection);
-        if (protection.SaveVersion != source.SaveVersion)
+        if (protection.SaveVersion != 260)
             throw new InvalidDataException("Destination changed during protection.");
 
         string temp = TemporaryPath(Path.GetDirectoryName(export ?? path)!);
@@ -159,9 +167,15 @@ public sealed partial class BackupStore
         {
             string after;
             BackupRecord? archive = null;
-            if (slot is int target)
+            if (change is SwapChange swap)
             {
-                after = CharacterCopy.Stage(sourceGuard.Name, source, guard.Name, target, temp);
+                after = CharacterCopy.StageSwap(guard.Name, current, swap.Preview, temp);
+                if (before == after) throw new InvalidDataException("Swapping these slots makes no change.");
+            }
+            else if (change is CharacterChange transfer)
+            {
+                int target = transfer.Slot;
+                after = CharacterCopy.Stage(sourceGuard!.Name, transfer.Record, guard.Name, target, temp);
                 if (before == after)
                     throw new InvalidDataException("This slot already contains that checkpoint. Select another slot.");
                 if (current.Slots[target - 1].Character is { } outgoing)
@@ -172,9 +186,9 @@ public sealed partial class BackupStore
             }
             else
             {
-                Copy(sourceGuard.Name, temp);
+                Copy(sourceGuard!.Name, temp);
                 SaveReader.Read(temp, SteamId);
-                after = source.Sha256;
+                after = source!.Sha256;
                 RequireHash(temp, after);
             }
             checkpoint?.Invoke(RecoveryStep.Staged);
@@ -190,8 +204,8 @@ public sealed partial class BackupStore
                 RequireHash(export, after);
                 return;
             }
-            var operation = new RecoveryOperation(Guid.NewGuid(), path, SteamId, source.Id,
-                protection.Id, before, after, undo);
+            var operation = new RecoveryOperation(Guid.NewGuid(), path, SteamId, source?.Id ?? protection.Id,
+                protection.Id, before, after, change is WholeSave { Undo: true });
             string displaced = Displaced(operation.Id);
             WriteJson(Journal, operation, overwrite: true);
             checkpoint?.Invoke(RecoveryStep.Journaled);

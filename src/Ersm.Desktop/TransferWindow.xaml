@@ -19,11 +19,20 @@
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="26,22,26,4">
-                <TextBlock FontFamily="Georgia" FontSize="28" Text="Restore or duplicate on a copy"/>
+                <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="28" Text="Restore or duplicate on a copy"/>
                 <TextBlock x:Name="Source" Margin="0,6,0,18" Foreground="{StaticResource Muted}"/>
-                <TextBlock Style="{StaticResource Label}" Text="DESTINATION SLOT IN THE NEW SAVE"/>
-                <ComboBox x:Name="Targets" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
-                          Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="Destination slot"/>
+                <UniformGrid Rows="1">
+                    <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource Label}" Text="FIRST SLOT"/>
+                        <ComboBox x:Name="FirstSlot" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
+                                  Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="First slot"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT IN THE NEW SAVE"/>
+                        <ComboBox x:Name="Targets" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
+                                  Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="Destination slot"/>
+                    </StackPanel>
+                </UniformGrid>
                 <Grid Background="#171D1E">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
@@ -45,7 +54,7 @@
                         <TextBlock x:Name="CheckpointLabel" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
-                <TextBlock TextWrapping="Wrap" Margin="0,16,0,14"
+                <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,16,0,14"
                            Text="ERSM backs up the current save and exports a separate full save. The original and the other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
                 <CheckBox x:Name="Confirm" Foreground="{StaticResource Light}" VerticalContentAlignment="Center"
                           Content="I reviewed this slot, closed the game and waited for Steam Cloud to finish."/>

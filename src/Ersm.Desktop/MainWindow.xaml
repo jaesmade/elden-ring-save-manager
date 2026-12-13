@@ -71,6 +71,8 @@
                         <Button Content="Back up now" Click="BackUp" BorderBrush="{StaticResource Gold}"
                                 Foreground="{StaticResource Gold}" ToolTip="Verify a full copy of this Steam save"/>
                         <Button Content="Backups" Click="ShowBackups" Margin="0,8,0,0"/>
+                        <Button x:Name="SwapButton" Content="Swap slots…" Click="ShowSwap" Margin="0,8,0,0"
+                                IsEnabled="{Binding CanSwap, FallbackValue=False}" ToolTip="Exchange two slots in a new version 260 save"/>
                     </StackPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="17,0,17,0">
                         <TextBlock DockPanel.Dock="Top" Text="SAVE SOURCES" Style="{StaticResource Label}" Margin="11,33,0,18"/>
