@@ -18,6 +18,12 @@ Select a Steam profile and choose **Back up now**. ERSM verifies the account, ch
 
 Choose **Backups** to check the stored copies, see the roster and disk use, or **Export copy** to a new file outside the game folder. Export verifies the bytes again and never replaces an existing file. Use another drive for protection against drive failure. A verified backup does not prove in-game compatibility.
 
+## Automatic backups
+
+Open **Backups**, select **Auto backups** and choose **Apply** for each Steam account you want to monitor. Leave ERSM open. It checks for changed content on enable and startup, every five minutes while playing, and twice after a confirmed game exit. Closing ERSM stops monitoring. Use **Retry** after a failure.
+
+The interval and retention limit are adjustable per account. The default keeps the newest 30 automatic versions. Cleanup runs only after a successful new automatic capture and stops if the index is unreadable. Manual backups and protected records never count toward the limit. Disabling the schedule keeps existing history.
+
 ## Development
 
 Use Windows and the .NET 10 SDK. From the repository root, run the following commands in PowerShell.

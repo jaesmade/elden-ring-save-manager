@@ -65,6 +65,7 @@
                     <StackPanel DockPanel.Dock="Bottom" Margin="17,12,17,18"
                                 DataContext="{Binding SelectedItem, ElementName=Profiles}"
                                 IsEnabled="{Binding CanBackUp, FallbackValue=False}">
+                        <TextBlock x:Name="BackupInfo" FontSize="13" Foreground="{StaticResource Muted}" Margin="2,0,0,10"/>
                         <Button Content="Back up now" Click="BackUp" BorderBrush="{StaticResource Gold}"
                                 Foreground="{StaticResource Gold}" ToolTip="Verify a full copy of this Steam save"/>
                         <Button Content="Backups" Click="ShowBackups" Margin="0,8,0,0"/>

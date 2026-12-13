@@ -1,6 +1,6 @@
 # ERSM · Implementation plan
 
-**Current build** — Milestone 1.1 adds verified manual backups and export to the Windows Steam dashboard. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
+**Current build** — Milestones 1.1 and 1.2 add manual and scheduled backups, retention and export to the Windows Steam dashboard. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
 
 **Release order** — Ship automatic backups first. Use verified backups to build the character library and recovery tools. Begin advanced editing only after a character can be restored without losing progress in other slots.
 

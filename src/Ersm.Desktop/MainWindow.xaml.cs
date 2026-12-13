@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -11,6 +9,8 @@ namespace Ersm.Desktop;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly Dictionary<ulong, BackupMonitor> _monitors = [];
+    private bool _polling;
     private string? _localFile;
     private bool _loading;
 
@@ -19,7 +19,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
-        _timer.Tick += (_, _) => UpdateGameStatus();
+        _timer.Tick += async (_, _) => await PollAsync();
+        Profiles.SelectionChanged += (_, _) => UpdateBackupStatus();
         Loaded += async (_, _) =>
         {
             _timer.Start();
@@ -36,14 +37,17 @@ public partial class MainWindow : Window
         Loading.Visibility = Visibility.Visible;
         try
         {
-            UpdateGameStatus();
             var previous = Profiles.SelectedItem as SaveView;
             var dashboard = await Task.Run(() => Dashboard.Load(_localFile));
+            foreach (var source in dashboard.Sources)
+                if (source.FolderId is ulong id && !_monitors.ContainsKey(id))
+                    _monitors.Add(id, new BackupMonitor(new BackupStore(new SteamProfile(id, source.Path))));
             DataContext = dashboard;
             Profiles.SelectedItem = dashboard.Sources.FirstOrDefault(s => selectLocal
                 ? s.IsLocal
                 : s.FolderId == previous?.FolderId && s.Path == previous?.Path)
                 ?? dashboard.Sources.MaxBy(s => s.Modified);
+            _ = PollAsync();
         }
         finally
         {
@@ -53,18 +57,36 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateGameStatus()
+    private async Task PollAsync()
     {
+        if (_polling) return;
+        _polling = true;
         try
         {
-            var processes = Process.GetProcessesByName("eldenring");
-            foreach (var process in processes) process.Dispose();
-            GameStatus.Text = processes.Length == 0 ? "Game closed" : "Game running";
+            var game = await Task.Run(GameProcess.Check);
+            GameStatus.Text = game switch
+            {
+                GameState.Closed => "Game closed",
+                GameState.Running => "Game running",
+                _ => "Game status unknown"
+            };
+            await Task.WhenAll(_monitors.Values.Select(m => Task.Run(() => m.Poll(game))));
+            UpdateBackupStatus();
         }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        finally { _polling = false; }
+    }
+
+    private void UpdateBackupStatus()
+    {
+        if (Profiles.SelectedItem is SaveView { FolderId: ulong id } && _monitors.TryGetValue(id, out var monitor))
         {
-            GameStatus.Text = "Game status unknown";
+            var status = monitor.Status;
+            BackupInfo.Text = status.Error != null ? "Check backups  ·  Retry"
+                : status.Settings.Enabled ? $"Auto every {status.Settings.Minutes} min" : "Auto backups off";
+            if (status.LastBackupUtc is DateTime time) BackupInfo.Text += $"\nLatest   {time.ToLocalTime():g}";
+            BackupInfo.ToolTip = status.Error;
         }
+        else BackupInfo.Text = "";
     }
 
     private async void Refresh(object sender, RoutedEventArgs e) => await ReloadAsync();
@@ -76,7 +98,8 @@ public partial class MainWindow : Window
     private void OpenHistory(bool capture)
     {
         if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id } source) return;
-        new BackupsWindow(new SteamProfile(id, source.Path), capture) { Owner = this }.ShowDialog();
+        new BackupsWindow(new SteamProfile(id, source.Path), _monitors[id], capture) { Owner = this }.ShowDialog();
+        UpdateBackupStatus();
     }
 
     private async void Browse(object sender, RoutedEventArgs e)

@@ -4,6 +4,12 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-13 · 1.2 Automatic backups and retention
+
+- Added opt-in scheduling, last capture and failure status, and retry per Steam account. ERSM checks on enable, startup, play intervals and confirmed exit while the app is open.
+- Defaults are five minutes and 30 automatic versions. Cleanup protects manual, pinned and named records, keeps shared snapshots and pauses on unreadable metadata. Existing manual backups remain readable.
+- The Release build and 26 synthetic tests include simulated game states and time, overlapping triggers, restart, account isolation, retry and retention. No live replacement is enabled.
+
 ### 2026-12-13 · 1.1 Verified manual backups
 
 - Added **Back up now**, per-account history, roster previews, disk use and verified export. Each manual capture has a separate record. Identical content shares one snapshot. No manual records expire.

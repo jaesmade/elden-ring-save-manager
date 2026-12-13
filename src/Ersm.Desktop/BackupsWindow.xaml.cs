@@ -9,13 +9,49 @@ namespace Ersm.Desktop;
 public partial class BackupsWindow : Window
 {
     private readonly BackupStore _store;
+    private readonly BackupMonitor _monitor;
 
-    public BackupsWindow(SteamProfile profile, bool capture)
+    public BackupsWindow(SteamProfile profile, BackupMonitor monitor, bool capture)
     {
         InitializeComponent();
         _store = new BackupStore(profile);
+        _monitor = monitor;
         Account.Text = $"Steam ID   {profile.SteamId}";
-        Loaded += async (_, _) => await LoadAsync(capture);
+        Loaded += async (_, _) =>
+        {
+            await LoadAsync(capture);
+            var settings = _monitor.Status.Settings;
+            Enabled.IsChecked = settings.Enabled;
+            Minutes.Text = settings.Minutes.ToString();
+            Keep.Text = settings.Keep.ToString();
+        };
+    }
+
+    private async void Apply(object sender, RoutedEventArgs e)
+    {
+        int.TryParse(Minutes.Text, out int minutes);
+        int.TryParse(Keep.Text, out int keep);
+        var settings = new BackupSettings(Enabled.IsChecked == true, minutes, keep);
+        Panel.IsEnabled = false;
+        try
+        {
+            await Task.Run(() => _monitor.Configure(settings));
+            await LoadAsync(false);
+            if (_monitor.Status.Error == null) Status.Text = settings.Enabled ? "Automatic backups active." : "Automatic backups off.";
+        }
+        catch (Exception ex) when (IsStorageError(ex)) { Status.Text = $"Settings failed. {ex.Message}"; }
+        finally { Panel.IsEnabled = true; }
+    }
+
+    private async void Retry(object sender, RoutedEventArgs e)
+    {
+        Panel.IsEnabled = false;
+        if (_monitor.Status.Settings.Enabled)
+        {
+            await Task.Run(() => _monitor.Poll(GameState.Unknown, retry: true));
+            await LoadAsync(false);
+        }
+        else await LoadAsync(true);
     }
 
     private async void Capture(object sender, RoutedEventArgs e) => await LoadAsync(true);
@@ -31,11 +67,14 @@ public partial class BackupsWindow : Window
             {
                 try
                 {
-                    await Task.Run(() => _store.Capture());
+                    await Task.Run(_monitor.Manual);
                     result = "Backup verified and saved.";
                 }
                 catch (Exception ex) when (IsStorageError(ex)) { result = $"Backup failed. {ex.Message}"; }
             }
+            await Task.Run(() => _monitor.Poll(GameState.Unknown));
+            Problem.Text = _monitor.Status.Error ?? "";
+            Failure.Visibility = Problem.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             var history = await Task.Run(_store.History);
             History.ItemsSource = history.Entries.Select(e => new HistoryRow(e)).ToList();
             History.SelectedIndex = history.Entries.Count == 0 ? -1 : 0;

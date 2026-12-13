@@ -3,17 +3,17 @@ using static Ersm.Core.BackupFiles;
 
 namespace Ersm.Core;
 
-public enum BackupTrigger { Manual }
+public enum BackupTrigger { Manual, Baseline, Interval, GameExit, BeforeChange }
 
 public sealed record BackupRecord(int Schema, Guid Id, ulong SteamId, uint SaveVersion,
     DateTime CapturedUtc, DateTime SourceUtc, BackupTrigger Trigger, string Sha256, long Bytes,
-    string? Label = null);
+    string? Label = null, bool Pinned = false);
 
 public sealed record BackupEntry(BackupRecord Record, SaveRoster? Roster, string? Error);
 public sealed record BackupHistory(IReadOnlyList<BackupEntry> Entries, long SnapshotBytes, int InvalidRecords);
 
 /// <summary>One account's immutable snapshots and separately published capture records.</summary>
-public sealed class BackupStore
+public sealed partial class BackupStore
 {
     private readonly SteamProfile _profile;
     private readonly string _folder;
