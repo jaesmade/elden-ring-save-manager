@@ -36,6 +36,7 @@
                 <TextBlock x:Name="Problem" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#EBA790"/>
             </DockPanel>
             <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <TextBlock x:Name="RecoveryNotice" Foreground="{StaticResource Gold}" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
             <TextBlock Text="A local copy cannot protect against drive failure. Export to another drive for extra protection."
@@ -44,6 +45,8 @@
                 <Button DockPanel.Dock="Right" Click="Export" Content="Export copy…" Margin="14,0,0,0"
                         IsEnabled="{Binding SelectedItem.Verified, ElementName=History, FallbackValue=False}"
                         Foreground="#211D15" Background="{StaticResource Gold}"/>
+                <Button DockPanel.Dock="Right" Click="Preview" Content="Preview recovery" Margin="10,0,0,0"
+                        IsEnabled="{Binding SelectedItem.Verified, ElementName=History, FallbackValue=False}"/>
                 <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Gold}"
                            AutomationProperties.LiveSetting="Polite"/>
             </DockPanel>

@@ -11,12 +11,12 @@ public partial class BackupsWindow : Window
     private readonly BackupStore _store;
     private readonly BackupMonitor _monitor;
 
-    public BackupsWindow(SteamProfile profile, BackupMonitor monitor, bool capture)
+    public BackupsWindow(BackupMonitor monitor, bool capture)
     {
         InitializeComponent();
-        _store = new BackupStore(profile);
+        _store = monitor.Store;
         _monitor = monitor;
-        Account.Text = $"Steam ID   {profile.SteamId}";
+        Account.Text = $"Steam ID   {_store.SteamId}";
         Loaded += async (_, _) =>
         {
             await LoadAsync(capture);
@@ -73,17 +73,43 @@ public partial class BackupsWindow : Window
                 catch (Exception ex) when (IsStorageError(ex)) { result = $"Backup failed. {ex.Message}"; }
             }
             await Task.Run(() => _monitor.Poll(GameState.Unknown));
+            RecoveryNotice.Text = _monitor.Recovery switch
+            {
+                RecoveryState.Unapplied => "The previous replacement did not run. Review the saved versions.",
+                RecoveryState.Applied => "The previous replacement took effect. The outgoing save was retained.",
+                RecoveryState.Unexpected => "The current file differs from the recovery record. Review and export before proceeding.",
+                _ => ""
+            };
+            RecoveryNotice.Visibility = string.IsNullOrEmpty(RecoveryNotice.Text) ? Visibility.Collapsed : Visibility.Visible;
             Problem.Text = _monitor.Status.Error ?? "";
             Failure.Visibility = Problem.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             var history = await Task.Run(_store.History);
             History.ItemsSource = history.Entries.Select(e => new HistoryRow(e)).ToList();
             History.SelectedIndex = history.Entries.Count == 0 ? -1 : 0;
-            Summary.Text = $"{history.Entries.Count} backups   ·   {history.SnapshotBytes / 1048576d:F1} MiB in snapshots"
+            string count = history.Entries.Count == 1 ? "1 backup" : $"{history.Entries.Count} backups";
+            Summary.Text = $"{count}   ·   {history.SnapshotBytes / 1048576d:F1} MiB in snapshots"
                 + (history.InvalidRecords > 0 ? $"   ·   {history.InvalidRecords} unreadable records" : "");
             Status.Text = result;
         }
         catch (Exception ex) when (IsStorageError(ex)) { Status.Text = $"{result} Cannot load history. {ex.Message}"; }
         finally { Panel.IsEnabled = true; }
+    }
+
+    private async void Preview(object sender, RoutedEventArgs e)
+    {
+        if (History.SelectedItem is not HistoryRow { Verified: true } row) return;
+        Panel.IsEnabled = false;
+        Status.Text = "Verifying recovery copy…";
+        bool export = false;
+        try
+        {
+            var preview = await Task.Run(() => _store.PreviewRecovery(row.Entry.Record));
+            Status.Text = "";
+            export = new RecoveryWindow(preview) { Owner = this }.ShowDialog() == true;
+        }
+        catch (Exception ex) when (IsStorageError(ex)) { Status.Text = $"Preview failed. {ex.Message}"; }
+        finally { Panel.IsEnabled = true; }
+        if (export) Export(sender, e);
     }
 
     private async void Export(object sender, RoutedEventArgs e)

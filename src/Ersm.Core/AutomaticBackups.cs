@@ -69,7 +69,8 @@ public sealed partial class BackupStore
     {
         // Only these short-lived records can expire. Recovery operations, manual captures
         // and future checkpoint types keep their own durable references.
-        var expired = newestFirst.Where(r => !r.Pinned && r.Label == null &&
+        var operation = ReadOperation();
+        var expired = newestFirst.Where(r => r.Id != operation?.Source && !r.Pinned && r.Label == null &&
             r.Trigger is BackupTrigger.Baseline or BackupTrigger.Interval or BackupTrigger.GameExit)
             .Skip(keep).ToHashSet();
         var retained = newestFirst.Except(expired).Select(r => r.Sha256).ToHashSet();

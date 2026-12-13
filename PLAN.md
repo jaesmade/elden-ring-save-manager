@@ -1,6 +1,8 @@
 # ERSM · Implementation plan
 
-**Current build** — Milestones 1.1 and 1.2 add manual and scheduled backups, retention and export to the Windows Steam dashboard. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
+**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
+
+**Remaining Phase 1 release gate** — Validate full recovery and undo in game on disposable same-account saves. Record game build, save version and DLC configuration before enabling any confirmed live replacement.
 
 **Release order** — Ship automatic backups first. Use verified backups to build the character library and recovery tools. Begin advanced editing only after a character can be restored without losing progress in other slots.
 

@@ -81,7 +81,8 @@ public partial class MainWindow : Window
         if (Profiles.SelectedItem is SaveView { FolderId: ulong id } && _monitors.TryGetValue(id, out var monitor))
         {
             var status = monitor.Status;
-            BackupInfo.Text = status.Error != null ? "Check backups  ·  Retry"
+            BackupInfo.Text = monitor.Recovery != RecoveryState.None ? "Review recovery in Backups"
+                : status.Error != null ? "Check backups  ·  Retry"
                 : status.Settings.Enabled ? $"Auto every {status.Settings.Minutes} min" : "Auto backups off";
             if (status.LastBackupUtc is DateTime time) BackupInfo.Text += $"\nLatest   {time.ToLocalTime():g}";
             BackupInfo.ToolTip = status.Error;
@@ -97,8 +98,8 @@ public partial class MainWindow : Window
 
     private void OpenHistory(bool capture)
     {
-        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id } source) return;
-        new BackupsWindow(new SteamProfile(id, source.Path), _monitors[id], capture) { Owner = this }.ShowDialog();
+        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id }) return;
+        new BackupsWindow(_monitors[id], capture) { Owner = this }.ShowDialog();
         UpdateBackupStatus();
     }
 

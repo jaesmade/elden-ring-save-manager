@@ -4,6 +4,14 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-13 · 1.3 Whole-save recovery preview and disposable undo
+
+- Added a dated comparison of all ten slots and access to history when the live save is missing. Preview preserves damaged files separately as unverified raw bytes. These files are never pruned.
+- The disposable replacement procedure verifies the outgoing backup, journals the operation, retains displaced bytes and checks both hashes. Restart distinguishes an unapplied change, a completed replacement and unexpected data without replaying writes.
+- Release verification includes 36 synthetic tests and an offscreen WPF check. Tests cover byte-identical recovery and undo across interruptions, competing instances, stale previews, failed protection and journal writes, changed game status, incompatible versions and further play.
+- The local Windows x64 build reopened a synthetic manual backup created with milestone 1.1 (`eb7c987`) and exported it with an identical SHA-256.
+- **Live replacement and undo remain disabled.** Only synthetic version 260 files in temporary directories were replaced. Players can preview and export verified copies. In-game compatibility remains unverified.
+
 ### 2026-12-13 · 1.2 Automatic backups and retention
 
 - Added opt-in scheduling, last capture and failure status, and retry per Steam account. ERSM checks on enable, startup, play intervals and confirmed exit while the app is open.

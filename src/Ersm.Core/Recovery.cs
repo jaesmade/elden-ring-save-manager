@@ -1,0 +1,170 @@
+using static Ersm.Core.BackupFiles;
+
+namespace Ersm.Core;
+
+public sealed record RecoveryPreview(string Destination, BackupRecord Source, SaveRoster Incoming,
+    SaveRoster? Current, string? Before, string? UnverifiedCopy);
+
+public enum RecoveryState { None, Unapplied, Applied, Unexpected }
+
+internal sealed record RecoveryOperation(Guid Id, string Destination, ulong SteamId, Guid Source,
+    Guid Protection, string Before, string After, bool Undo);
+
+internal enum RecoveryStep { Staged, Journaled, Replaced }
+
+public sealed partial class BackupStore
+{
+    private string Journal => Path.Combine(_folder, "recovery.json");
+    private string Displaced(Guid operation) => $"{_profile.FilePath}.{operation:N}.displaced";
+
+    public RecoveryPreview PreviewRecovery(BackupRecord selected)
+    {
+        using var accountLock = Lock();
+        var incoming = VerifySelection(selected);
+        string path = _profile.FilePath;
+        string hash;
+        try { hash = Hash(path); }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new(path, selected, incoming, null, null, null);
+        }
+
+        SaveRoster roster;
+        try { roster = SaveReader.Read(path, _profile.SteamId); }
+        catch (InvalidDataException)
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(_folder, "unverified")).FullName;
+            string raw = Path.Combine(folder, hash + ".raw");
+            if (!File.Exists(raw))
+            {
+                string temp = TemporaryPath(folder);
+                try
+                {
+                    Copy(path, temp);
+                    RequireHash(temp, hash);
+                    File.Move(temp, raw);
+                }
+                finally { File.Delete(temp); }
+            }
+            RequireHash(raw, hash);
+            RequireHash(path, hash);
+            return new(path, selected, incoming, null, hash, raw);
+        }
+        RequireHash(path, hash);
+        return new(path, selected, incoming, roster, hash, null);
+    }
+
+    private SaveRoster VerifySelection(BackupRecord selected)
+    {
+        if (ReadRecord(Metadata(selected.Id)) != selected)
+            throw new InvalidDataException("Backup record changed. Refresh and select it again.");
+        return Verify(selected);
+    }
+
+    private static void RequireHash(string path, string expected)
+    {
+        if (Hash(path) != expected)
+            throw new InvalidDataException("File changed. Review the current save and backups before continuing.");
+    }
+
+    private RecoveryOperation? ReadOperation()
+    {
+        RecoveryOperation operation;
+        try { operation = ReadJson<RecoveryOperation>(Journal); }
+        catch (FileNotFoundException) { return null; }
+        catch (DirectoryNotFoundException) { return null; }
+        if (operation.Destination != _profile.FilePath || operation.SteamId != _profile.SteamId
+            || operation.Id == Guid.Empty || operation.Source == Guid.Empty || operation.Protection == Guid.Empty
+            || !IsHash(operation.Before) || !IsHash(operation.After) || operation.Before == operation.After)
+            throw new InvalidDataException("Incompatible recovery journal. Inspect the retained files.");
+        return operation;
+    }
+
+    public RecoveryState InspectRecovery()
+    {
+        var operation = ReadOperation();
+        if (operation == null) return RecoveryState.None;
+        try
+        {
+            string current = Hash(_profile.FilePath);
+            if (current == operation.Before && !File.Exists(Displaced(operation.Id))) return RecoveryState.Unapplied;
+            if (current == operation.After && Hash(Displaced(operation.Id)) == operation.Before)
+                return RecoveryState.Applied;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }
+        return RecoveryState.Unexpected;
+    }
+
+    // Only the synthetic test assembly can exercise replacement. No live configuration
+    // is approved, so the desktop receives preview, inspection and export only.
+    internal RecoveryPreview PreviewUndo()
+    {
+        var operation = ReadOperation() ?? throw new InvalidDataException("No recovery to undo.");
+        var state = InspectRecovery();
+        Guid source = (operation.Undo, state) switch
+        {
+            (false, RecoveryState.Applied) => operation.Protection,
+            (true, RecoveryState.Unapplied) => operation.Source,
+            _ => throw new InvalidDataException("Direct undo unavailable. Review a separate full recovery.")
+        };
+        var preview = PreviewRecovery(ReadRecord(Metadata(source)));
+        if (preview.Before != (operation.Undo ? operation.Before : operation.After)
+            || preview.Source.Sha256 != (operation.Undo ? operation.After : operation.Before))
+            throw new InvalidDataException("The current save no longer matches this undo.");
+        return preview;
+    }
+
+    internal void ReplaceDisposable(RecoveryPreview preview, bool confirmed, Func<GameState> game,
+        bool undo = false, Action<RecoveryStep>? checkpoint = null)
+    {
+        string path = _profile.FilePath;
+        var source = preview.Source;
+        string relative = Path.GetRelativePath(Path.GetTempPath(), path);
+        if (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal)
+            || source.SaveVersion != 260)
+            throw new InvalidDataException("Replacement is restricted to disposable version 260 test files.");
+        if (!confirmed || preview.Destination != path || source.SteamId != _profile.SteamId
+            || preview.Current == null || preview.Before == null || preview.Before == source.Sha256
+            || preview.Current.Version != source.SaveVersion)
+            throw new InvalidDataException("Require a confirmed, different, compatible whole-save preview.");
+        if (undo && PreviewUndo().Source != source)
+            throw new InvalidDataException("Undo preview changed.");
+        using var accountLock = Lock();
+        RequireClosed();
+        RequireHash(path, preview.Before);
+        VerifySelection(source);
+        var protection = CaptureLocked(BackupTrigger.BeforeChange, undo ? "Before undo" : "Before recovery");
+        Verify(protection);
+        if (protection.Sha256 != preview.Before || protection.SaveVersion != source.SaveVersion)
+            throw new InvalidDataException("Destination changed during protection.");
+
+        var operation = new RecoveryOperation(Guid.NewGuid(), path, _profile.SteamId, source.Id,
+            protection.Id, protection.Sha256, source.Sha256, undo);
+        string temp = TemporaryPath(Path.GetDirectoryName(path)!);
+        string displaced = Displaced(operation.Id);
+        try
+        {
+            Copy(Snapshot(source.Sha256), temp);
+            SaveReader.Read(temp, _profile.SteamId);
+            RequireHash(temp, operation.After);
+            checkpoint?.Invoke(RecoveryStep.Staged);
+            WriteJson(Journal, operation, overwrite: true);
+            checkpoint?.Invoke(RecoveryStep.Journaled);
+            RequireHash(temp, operation.After);
+            RequireClosed();
+            RequireHash(path, operation.Before);
+            File.Replace(temp, path, displaced);
+            checkpoint?.Invoke(RecoveryStep.Replaced);
+            RequireHash(displaced, operation.Before);
+            RequireHash(path, operation.After);
+            SaveReader.Read(path, _profile.SteamId);
+        }
+        finally { File.Delete(temp); }
+
+        void RequireClosed()
+        {
+            if (game() != GameState.Closed)
+                throw new InvalidDataException("Confirm the game has closed and wait for Steam Cloud to finish.");
+        }
+    }
+}

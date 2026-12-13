@@ -16,6 +16,7 @@ public sealed record BackupHistory(IReadOnlyList<BackupEntry> Entries, long Snap
 public sealed partial class BackupStore
 {
     private readonly SteamProfile _profile;
+    public ulong SteamId => _profile.SteamId;
     private readonly string _folder;
     private string Snapshots => Path.Combine(_folder, "snapshots");
     private string Records => Path.Combine(_folder, "records");
@@ -157,9 +158,7 @@ public sealed partial class BackupStore
         }
 
         using var accountLock = Lock();
-        if (ReadRecord(Metadata(selected.Id)) != selected)
-            throw new InvalidDataException("Backup record changed. Refresh and select it again.");
-        Verify(selected);
+        VerifySelection(selected);
         string temp = TemporaryPath(folder);
         try
         {

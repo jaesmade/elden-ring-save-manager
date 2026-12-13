@@ -11,7 +11,7 @@ public sealed record Dashboard(IReadOnlyList<SaveView> Sources, string? Discover
         string? error = null;
         try
         {
-            foreach (var profile in SteamProfile.Discover())
+            foreach (var profile in SteamProfile.WithHistory())
                 sources.Add(SaveView.Load(profile.FilePath, profile.SteamId));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

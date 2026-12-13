@@ -24,6 +24,14 @@ Open **Backups**, select **Auto backups** and choose **Apply** for each Steam ac
 
 The interval and retention limit are adjustable per account. The default keeps the newest 30 automatic versions. Cleanup runs only after a successful new automatic capture and stops if the index is unreadable. Manual backups and protected records never count toward the limit. Disabling the schedule keeps existing history.
 
+## Recovery preview
+
+Choose a verified entry in **Backups**, then **Preview recovery** to compare the current save with all ten backed-up slots. Whole-save replacement would affect every character and shared settings. The preview shows the backup date in local time. **Export copy** creates a separate verified file.
+
+If the live save is missing, its account remains available through backup history. If the current file fails validation, preview preserves its raw bytes under the account's `unverified` folder. These copies are excluded from verified history and automatic cleanup.
+
+**Live replacement and undo are disabled.** The replacement procedure has only been exercised against disposable synthetic files. No game build, save version or DLC configuration has passed in-game recovery checks.
+
 ## Development
 
 Use Windows and the .NET 10 SDK. From the repository root, run the following commands in PowerShell.

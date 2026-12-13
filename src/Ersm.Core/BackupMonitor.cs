@@ -38,6 +38,8 @@ public sealed class BackupMonitor(BackupStore store, TimeProvider? clock = null)
     private volatile BackupStatus _status = new(new(), null, null);
 
     public BackupStatus Status => _status;
+    public BackupStore Store => store;
+    public RecoveryState Recovery { get; private set; }
 
     public void Configure(BackupSettings settings)
     {
@@ -80,6 +82,7 @@ public sealed class BackupMonitor(BackupStore store, TimeProvider? clock = null)
                 {
                     _exitCheck = null;
                     _status = new(settings, _status.LastBackupUtc, null);
+                    Recovery = store.InspectRecovery();
                     _started = true;
                     if (!settings.Enabled)
                         _status = _status with { LastBackupUtc = store.Latest()?.CapturedUtc };
