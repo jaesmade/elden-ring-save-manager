@@ -4,6 +4,11 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · Refocus the roadmap on save editing
+
+- Replaced the backup-first release plan with roster operations, character creation and deletion, runes, stats, inventory, equipment, Sites of Grace, maps and fog of war.
+- Checked the roadmap against the existing roster controls and the deletion comparison tool. This documentation change leaves app behavior and existing files unchanged.
+
 ### 2026-12-14 · 2.4.2 Deletion and recovery preparation
 
 - Added **Deletion preview** for occupied version 260 Steam slots. Review the proposed roster and last-character warning. Explicit confirmation creates a verified full backup and a protected **Before deletion** checkpoint. Both survive automatic cleanup. The preview cannot remove a character or export a changed file.
