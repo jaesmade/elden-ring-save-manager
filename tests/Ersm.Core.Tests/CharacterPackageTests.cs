@@ -4,51 +4,45 @@ using static System.Buffers.Binary.BinaryPrimitives;
 
 namespace Ersm.Core.Tests;
 
-public sealed class CharacterPackageTests : BackupFixture
+public sealed class CharacterPackageTests : EditorFixture
 {
     private string Package => Path.Combine(Root.FullName, "hero.ersmchar");
-    private static GameState Closed() => GameState.Closed;
 
-    private BackupRecord Export()
+    private void Export()
     {
         Save.SetCharacter(10, "星の騎士", 41, 4500);
         Save.Bytes[0x1901D0E + 5880 - 1] = 0x83;
         "unrelated-slot"u8.CopyTo(Save.Bytes.AsSpan(1000));
         Save.Write(Profile.FilePath);
-        var roster = SaveReader.ReadWithHash(Profile.FilePath, out string hash);
-        var checkpoint = Store.SaveCheckpoint(hash, roster.Slots[9], "Old save", "private note");
-        Store.ExportPackage(checkpoint, Package);
-        return checkpoint;
+        Editor.ExportPackage(CurrentHash, 10, Package);
     }
 
     [Fact]
-    public void ContainsOnlySelectedSlotAndRestoresIntoAFreeSlotWithoutOriginalHistory()
+    public void ContainsOnlySelectedSlotAndImportsIntoAFreeSlot()
     {
-        var checkpoint = Export();
+        Export();
         byte[] bytes = File.ReadAllBytes(Package);
         Assert.Equal(36 + 2621456 + 588 + 32, bytes.Length);
         Assert.True(bytes.AsSpan(36, 2621456).SequenceEqual(Save.Bytes.AsSpan(768 + 9 * 2621456, 2621456)));
         Assert.True(bytes.AsSpan(36 + 2621456, 588).SequenceEqual(Save.Bytes.AsSpan(0x1901D0E + 9 * 588, 588)));
         Assert.Equal(-1, bytes.AsSpan().IndexOf("unrelated-slot"u8));
         Assert.Equal(-1, bytes.AsSpan().IndexOf(Encoding.Unicode.GetBytes("Mira")));
-        Assert.Equal(-1, bytes.AsSpan().IndexOf("private note"u8));
-        Assert.Throws<IOException>(() => Store.ExportPackage(checkpoint, Package));
-        var fresh = new BackupStore(Profile, Root.CreateSubdirectory("fresh").FullName);
+        Assert.Throws<IOException>(() => Editor.ExportPackage(CurrentHash, 10, Package));
+        var fresh = new SaveEditor(Profile);
         var later = new SampleSave();
         later.SetCharacter(1, "Rowan", 97, 24123);
         later.Write(Profile.FilePath);
-        var preview = fresh.PreviewPackage(Package);
+        var preview = fresh.PreviewPackage(Package, CurrentHash);
         Assert.Equal("星の騎士", preview.Incoming.Character!.Name);
         Assert.Equal(10, preview.Incoming.Number);
         Assert.Equal(2, preview.SuggestedSlot);
-        fresh.ExportCharacter(preview, 2, Destination, true, Closed);
-        Assert.Equal(preview.Before, BackupFiles.Hash(Profile.FilePath));
+        fresh.ExportCharacter(preview, 2, Destination, true, false, Closed);
+        Assert.Equal(preview.Before, Hash(Profile.FilePath));
         Assert.Equal("Rowan", SaveReader.Read(Destination).Slots[0].Character!.Name);
         Assert.Equal(preview.Incoming.Character, SaveReader.Read(Destination).Slots[1].Character);
         var copy = File.ReadAllBytes(Destination);
         Assert.True(copy.AsSpan(768 + 2621456, 2621456).SequenceEqual(bytes.AsSpan(36, 2621456)));
         Assert.True(copy.AsSpan(0x1901D0E + 588, 588).SequenceEqual(bytes.AsSpan(36 + 2621456, 588)));
-        Assert.Empty(fresh.Library().Entries);
     }
 
     [Fact]
@@ -59,7 +53,7 @@ public sealed class CharacterPackageTests : BackupFixture
         void Reject(byte[] bad)
         {
             File.WriteAllBytes(Package, bad);
-            Assert.Throws<InvalidDataException>(() => Store.PreviewPackage(Package));
+            Assert.Throws<InvalidDataException>(() => Editor.PreviewPackage(Package, CurrentHash));
         }
         Reject(original[..^1]);
         Reject([.. original, 0]);
@@ -74,7 +68,6 @@ public sealed class CharacterPackageTests : BackupFixture
             SHA256.HashData(invalid.AsSpan(0, invalid.Length - 32), invalid.AsSpan(invalid.Length - 32));
             Reject(invalid);
         }
-        Assert.Empty(Store.History().Entries);
     }
 
     [Fact]
@@ -89,29 +82,41 @@ public sealed class CharacterPackageTests : BackupFixture
             MD5.HashData(changed.AsSpan(52, 2621440), changed.AsSpan(36, 16));
             SHA256.HashData(changed.AsSpan(0, changed.Length - 32), changed.AsSpan(changed.Length - 32));
             File.WriteAllBytes(Package, changed);
-            Assert.Throws<InvalidDataException>(() => Store.PreviewPackage(Package));
+            Assert.Throws<InvalidDataException>(() => Editor.PreviewPackage(Package, CurrentHash));
         }
     }
 
     [Fact]
-    public void RechecksPackageAfterPreviewAndArchivesAnOccupiedDestination()
+    public void RechecksPackageAfterPreviewAndRequiresExplicitReplacement()
     {
         Export();
-        var preview = Store.PreviewPackage(Package);
-        Assert.Throws<InvalidDataException>(() => Store.ExportCharacter(preview, 1, Destination, false, Closed));
-        var backup = Store.Capture();
-        var other = Store.SaveCheckpoint(backup, 1, "Another version");
+        var preview = Editor.PreviewPackage(Package, CurrentHash);
+        Assert.Throws<InvalidDataException>(() => Editor.ExportCharacter(preview, 1, Destination, false, true, Closed));
+        Assert.Throws<InvalidDataException>(() => Editor.ExportCharacter(preview, 1, Destination, true, false, Closed));
         var alternate = Package + ".other";
-        Store.ExportPackage(other, alternate);
+        Editor.ExportPackage(CurrentHash, 1, alternate);
         var original = File.ReadAllBytes(Package);
         File.Copy(alternate, Package, true);
-        Assert.Throws<InvalidDataException>(() => Store.ExportCharacter(preview, 1, Destination, true, Closed));
+        Assert.Throws<InvalidDataException>(() => Editor.ExportCharacter(preview, 1, Destination, true, true, Closed));
         Assert.False(File.Exists(Destination));
         File.WriteAllBytes(Package, original);
-        Store.ExportCharacter(preview, 1, Destination, true, Closed);
-        var outgoing = Assert.Single(Restart().Library().Entries, r => r.Id != other.Id && r.Checkpoint!.Slot.Number == 1);
-        Assert.Equal("Mira", outgoing.Checkpoint!.Slot.Character!.Name);
-        Assert.Equal(preview.Before, outgoing.Sha256);
+        Editor.ExportCharacter(preview, 1, Destination, true, true, Closed);
+        Assert.Equal(preview.Before, CurrentHash);
         Assert.Equal("星の騎士", SaveReader.Read(Destination).Slots[0].Character!.Name);
+        Assert.Equal(4, Root.GetFiles("*", SearchOption.AllDirectories).Length);
+    }
+
+    [Fact]
+    public void RejectsEmptyInvalidOrStaleSlots()
+    {
+        string before = CurrentHash;
+        Assert.Throws<InvalidDataException>(() => Editor.ExportPackage(before, 2, Package));
+        Assert.Throws<InvalidDataException>(() => Editor.ExportPackage(before, 0, Package));
+        Save.SetCharacter(1, "New", 40, 15);
+        Save.Write(Profile.FilePath);
+        Assert.Throws<InvalidDataException>(() => Editor.ExportPackage(before, 1, Package));
+        Assert.False(File.Exists(Package));
+        Editor.ExportPackage(CurrentHash, 1, Package);
+        Assert.Throws<InvalidDataException>(() => Editor.PreviewPackage(Package, before));
     }
 }

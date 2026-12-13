@@ -2,7 +2,7 @@ using static System.Buffers.Binary.BinaryPrimitives;
 
 namespace Ersm.Core.Tests;
 
-public sealed class DeletionComparisonTests : BackupFixture
+public sealed class DeletionComparisonTests : EditorFixture
 {
     // These deliberately different synthetic cases test the observer only.
     // Neither representation is evidence of how Elden Ring deletes a character.
@@ -13,7 +13,7 @@ public sealed class DeletionComparisonTests : BackupFixture
         Save.Write(Profile.FilePath);
         Save.Bytes[0x1901D04 + 9] = 0;
         Save.Write(Destination);
-        string before = BackupFiles.Hash(Profile.FilePath), after = BackupFiles.Hash(Destination);
+        string before = Hash(Profile.FilePath), after = Hash(Destination);
         var diff = DeletionComparison.Compare(Profile.FilePath, Destination, 10);
         Assert.False(diff.LastCharacter);
         Assert.Equal(0, diff.EntryData.ChangedBytes);
@@ -24,8 +24,8 @@ public sealed class DeletionComparisonTests : BackupFixture
         Assert.True(diff.GlobalChecksum.ChangedBytes > 0);
         Assert.Equal(0, diff.OtherChangedBytes);
         Assert.Null(diff.FirstOtherOffset);
-        Assert.Equal(before, BackupFiles.Hash(Profile.FilePath));
-        Assert.Equal(after, BackupFiles.Hash(Destination));
+        Assert.Equal(before, Hash(Profile.FilePath));
+        Assert.Equal(after, Hash(Destination));
     }
 
     [Fact]

@@ -4,51 +4,6 @@ using static Ersm.Core.SaveLayout;
 
 namespace Ersm.Core;
 
-public sealed record CharacterPreview(string Destination, BackupRecord Source, SaveRoster Current, string Before)
-{
-    public int? SuggestedSlot => Current.Slots.FirstOrDefault(s => s.Character == null)?.Number;
-}
-
-public sealed partial class BackupStore
-{
-    public CharacterPreview PreviewCharacter(BackupRecord source)
-    {
-        using var accountLock = Lock();
-        if (source.Checkpoint == null || source.SteamId != SteamId || source.SaveVersion != 260)
-            throw new InvalidDataException("Select a version 260 checkpoint from the destination Steam account.");
-        VerifySelection(source);
-        CharacterCopy.ValidateSource(Snapshot(source.Sha256), source);
-        var current = SaveReader.ReadWithHash(_profile.FilePath, out string hash, SteamId);
-        if (current.Version != source.SaveVersion)
-            throw new InvalidDataException("The current save and checkpoint versions must match.");
-        return new(_profile.FilePath, source, current, hash);
-    }
-
-    public void ExportCharacter(CharacterPreview preview, int slot, string output, bool confirmed) =>
-        ExportCharacter(preview, slot, output, confirmed, GameProcess.Check);
-
-    internal void ExportCharacter(CharacterPreview preview, int slot, string output, bool confirmed, Func<GameState> game)
-    {
-        ValidateTransfer(preview, slot, confirmed);
-        WriteVerified(new CharacterChange(preview.Source, slot), preview.Before, game, export: NewExportPath(output));
-    }
-
-    internal void ReplaceCharacterDisposable(CharacterPreview preview, int slot, bool confirmed, Func<GameState> game,
-        Action<RecoveryStep>? checkpoint = null)
-    {
-        ValidateTransfer(preview, slot, confirmed);
-        WriteVerified(new CharacterChange(preview.Source, slot), preview.Before, game, checkpoint);
-    }
-
-    private void ValidateTransfer(CharacterPreview preview, int slot, bool confirmed)
-    {
-        if (!confirmed || slot is < 1 or > SlotCount || preview.Destination != _profile.FilePath
-            || preview.Source.Checkpoint == null || preview.Source.SteamId != SteamId
-            || preview.Current.SteamId != SteamId || preview.Source.SaveVersion != 260 || preview.Current.Version != 260)
-            throw new InvalidDataException("Confirm a compatible same-account checkpoint and destination slot.");
-    }
-}
-
 internal static class CharacterCopy
 {
     // The tail moves with the variable-length sections. For copies we only accept
@@ -76,15 +31,6 @@ internal static class CharacterCopy
         }
         if (!matched) throw new InvalidDataException("Cannot verify the selected slot's Steam account.");
     }
-
-    internal static void ValidateSource(string path, BackupRecord source)
-    {
-        using var input = File.OpenRead(path);
-        Extract(input, source);
-    }
-
-    internal static CharacterPayload Extract(FileStream input, BackupRecord source) =>
-        Extract(input, source.Checkpoint!.Slot, source.SteamId);
 
     internal static CharacterPayload Extract(FileStream input, SaveSlot slot, ulong steamId)
     {

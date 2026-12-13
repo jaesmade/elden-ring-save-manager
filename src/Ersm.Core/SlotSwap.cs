@@ -25,21 +25,16 @@ public sealed class SwapPreview
     }
 }
 
-public sealed partial class BackupStore
+public sealed partial class SaveEditor
 {
     public void ExportSwap(SwapPreview preview, string output, bool confirmed) =>
         ExportSwap(preview, output, confirmed, GameProcess.Check);
 
-    internal void ExportSwap(SwapPreview preview, string output, bool confirmed, Func<GameState> game) =>
-        Swap(preview, confirmed, game, NewExportPath(output));
-
-    internal void ReplaceSwapDisposable(SwapPreview preview, bool confirmed, Func<GameState> game) =>
-        Swap(preview, confirmed, game, null);
-
-    private void Swap(SwapPreview preview, bool confirmed, Func<GameState> game, string? export)
+    internal void ExportSwap(SwapPreview preview, string output, bool confirmed, Func<GameState> game)
     {
         if (!confirmed || preview.Destination != _profile.FilePath || preview.SteamId != SteamId)
             throw new InvalidDataException("Confirm this swap for the selected Steam save.");
-        WriteVerified(new SwapChange(preview), preview.Before, game, export: export);
+        WriteVerified(preview.Before, output, game, (current, temp) =>
+            CharacterCopy.StageSwap(_profile.FilePath, current, preview, temp));
     }
 }

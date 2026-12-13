@@ -90,8 +90,8 @@ public partial class MainWindow
         e.Handled = true;
         var target = UpdateSlotDrag(e.GetPosition(RosterScroll));
         CancelSlotDrag();
-        if (target == null || _loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id, CanSwap: true } view) return;
-        new TransferWindow(_monitors[id].Store, view, source.Slot.Number, target.Slot.Number) { Owner = this }.ShowDialog();
+        if (target == null || _loading || Profiles.SelectedItem is not SaveView { CanSwap: true } view) return;
+        new TransferWindow(view.Editor, view, source.Slot.Number, target.Slot.Number) { Owner = this }.ShowDialog();
     }
 
     private void SlotCaptureLost(object sender, MouseEventArgs e) => CancelSlotDrag();

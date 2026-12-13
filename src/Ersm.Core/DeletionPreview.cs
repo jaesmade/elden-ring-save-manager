@@ -30,33 +30,7 @@ public sealed class DeletionPreview
     }
 }
 
-public sealed partial class BackupStore
+public sealed partial class SaveEditor
 {
     public DeletionPreview PreviewDeletion(string expectedHash, int slot) => new(_profile, expectedHash, slot);
-
-    public BackupRecord ProtectBeforeDeletion(DeletionPreview preview, bool confirmed) =>
-        ProtectBeforeDeletion(preview, confirmed, GameProcess.Check);
-
-    internal BackupRecord ProtectBeforeDeletion(DeletionPreview preview, bool confirmed, Func<GameState> game)
-    {
-        if (!confirmed || preview.Destination != _profile.FilePath || preview.Current.SteamId != SteamId)
-            throw new InvalidDataException("Confirm recovery protection for the selected Steam save.");
-        using var accountLock = Lock();
-        RequireClosed(game);
-        RequireHash(_profile.FilePath, preview.Before);
-        int slot = preview.Selected.Number;
-        string label = $"Before deletion · {preview.Selected.Character!.Name} · Slot {slot:D2}";
-        var full = CaptureLocked(BackupTrigger.BeforeChange, label, expectedHash: preview.Before);
-        using var guard = File.OpenRead(Snapshot(full.Sha256));
-        var current = VerifySelection(full);
-        if (current.Slots[slot - 1] != preview.Selected)
-            throw new InvalidDataException("The selected character changed during backup.");
-        var checkpoint = ArchiveLocked(full, current, slot, label, null);
-        VerifySelection(checkpoint);
-        CharacterCopy.Extract(guard, checkpoint);
-        RequireRecord(full);
-        RequireClosed(game);
-        RequireHash(_profile.FilePath, preview.Before);
-        return checkpoint;
-    }
 }

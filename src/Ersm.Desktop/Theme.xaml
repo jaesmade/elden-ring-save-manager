@@ -5,12 +5,6 @@
     <SolidColorBrush x:Key="Light" Color="#F1ECE1" />
     <SolidColorBrush x:Key="Muted" Color="#A4A9A8" />
     <SolidColorBrush x:Key="Line" Color="#303535" />
-    <Style x:Key="Field" TargetType="TextBox">
-        <Setter Property="Padding" Value="8,6"/>
-        <Setter Property="Foreground" Value="{StaticResource Light}"/>
-        <Setter Property="Background" Value="#202727"/>
-        <Setter Property="BorderBrush" Value="#474C4B"/>
-    </Style>
     <Style x:Key="Label" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -123,11 +117,12 @@
                     <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy character"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Copy character · Slot {0}}"/>
-                    <Button x:Name="Checkpoint" Padding="6,5" Margin="2,2"
-                            Content="Save checkpoint" Foreground="{StaticResource Gold}" FontSize="13"
-                            AutomationProperties.Name="{Binding Summary, StringFormat=Save checkpoint for slot {0}}"/>
+                    <Button x:Name="ExportPackage" Visibility="Collapsed" Padding="6,5" Margin="2,2"
+                            Content="Export…" ToolTip="Export this character to a .ersmchar file"
+                            Foreground="{StaticResource Gold}" FontSize="13"
+                            AutomationProperties.Name="{Binding Summary, StringFormat=Export character · Slot {0}}"/>
                     <Button x:Name="DeletionPreview" Visibility="Collapsed" Padding="5,5" Margin="2,2"
-                            ToolTip="Preview deletion and prepare recovery. Deletion is disabled."
+                            ToolTip="Preview deletion only. No file will be changed."
                             AutomationProperties.Name="{Binding Summary, StringFormat=Preview deletion for slot {0}}">
                         <TextBlock Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Text="&#xE74D;"/>
                     </Button>
@@ -144,6 +139,7 @@
                     <Condition Binding="{Binding Empty}" Value="False"/>
                 </MultiDataTrigger.Conditions>
                 <Setter TargetName="Grip" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="ExportPackage" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="DeletionPreview" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="Row" Property="Cursor" Value="SizeAll"/>
             </MultiDataTrigger>
@@ -157,7 +153,6 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
                 <Setter TargetName="Copy" Property="Content" Value="Copy here"/>
-                <Setter TargetName="Checkpoint" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
                 <Setter TargetName="Name" Property="Margin" Value="21,0,3,0"/>
                 <Setter TargetName="Name" Property="FontWeight" Value="Normal"/>

@@ -1,8 +1,14 @@
 # ERSM · Change history
 
-This is the master record of completed changes to Elden Ring Save Manager. See the [usage guide](README.md) for current controls and the [implementation plan](PLAN.md) for upcoming work.
+This is the record of completed changes to ERSM. See the [usage guide](README.md) for current controls and the [implementation plan](PLAN.md) for upcoming work.
 
 ## Unreleased
+
+### 2026-12-14 · Edit saves directly from the roster
+
+- Removed manual and scheduled backups, retention, checkpoints, the character library, recovery and undo. Existing files and settings remain on disk. The editor no longer reads that history or prunes it.
+- Copy, move, swap and import characters from Steam or local version 260 saves. Export version 1 character packages directly from occupied slots. Edits use new files only. Replacing a character in a copy or import requires separate confirmation.
+- The Release build and 40 synthetic tests passed, including unchanged input files, stale selections, failed writes and package round trips. Offscreen WPF checks covered Steam and local rosters, copy, import, swap and deletion preview. Deletion remains preview-only. In-game and DLC checks are pending.
 
 ### 2026-12-14 · Refocus the roadmap on save editing
 

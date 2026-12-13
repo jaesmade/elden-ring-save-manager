@@ -11,7 +11,6 @@ namespace Ersm.Desktop;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
-    private readonly Dictionary<ulong, BackupMonitor> _monitors = [];
     private bool _polling;
     private string? _localFile;
     private bool _loading;
@@ -22,11 +21,7 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _timer.Tick += async (_, _) => await PollAsync();
-        Profiles.SelectionChanged += (_, _) =>
-        {
-            CancelSlotDrag();
-            UpdateBackupStatus();
-        };
+        Profiles.SelectionChanged += (_, _) => CancelSlotDrag();
         _dragScroll.Tick += (_, _) => ScrollDuringDrag(Mouse.GetPosition(RosterScroll));
         Deactivated += (_, _) => CancelSlotDrag();
         Loaded += async (_, _) =>
@@ -49,9 +44,6 @@ public partial class MainWindow : Window
         {
             var previous = Profiles.SelectedItem as SaveView;
             var dashboard = await Task.Run(() => Dashboard.Load(_localFile));
-            foreach (var source in dashboard.Sources)
-                if (source.FolderId is ulong id && !_monitors.ContainsKey(id))
-                    _monitors.Add(id, new BackupMonitor(new BackupStore(new SteamProfile(id, source.Path))));
             DataContext = dashboard;
             Profiles.SelectedItem = dashboard.Sources.FirstOrDefault(s => selectLocal
                 ? s.IsLocal
@@ -80,70 +72,81 @@ public partial class MainWindow : Window
                 GameState.Running => "Game running",
                 _ => "Game status unknown"
             };
-            await Task.WhenAll(_monitors.Values.Select(m => Task.Run(() => m.Poll(game))));
-            UpdateBackupStatus();
         }
         finally { _polling = false; }
     }
 
-    private void UpdateBackupStatus()
-    {
-        if (Profiles.SelectedItem is SaveView { FolderId: ulong id } && _monitors.TryGetValue(id, out var monitor))
-        {
-            var status = monitor.Status;
-            BackupInfo.Text = monitor.Recovery != RecoveryState.None ? "Review recovery in Backups"
-                : status.Error != null ? "Check backups  ·  Retry"
-                : status.Settings.Enabled ? $"Auto every {status.Settings.Minutes} min" : "Auto backups off";
-            if (status.LastBackupUtc is DateTime time) BackupInfo.Text += $"\nLatest   {time.ToLocalTime():g}";
-            BackupInfo.ToolTip = status.Error;
-        }
-        else BackupInfo.Text = "";
-    }
-
     private async void Refresh(object sender, RoutedEventArgs e) => await ReloadAsync();
-
-    private void BackUp(object sender, RoutedEventArgs e) => OpenHistory(capture: true);
-
-    private void ShowBackups(object sender, RoutedEventArgs e) => OpenHistory(capture: false);
 
     private void ShowSwap(object sender, RoutedEventArgs e)
     {
-        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id, CanSwap: true } view) return;
-        new TransferWindow(_monitors[id].Store, view) { Owner = this }.ShowDialog();
+        if (_loading || Profiles.SelectedItem is not SaveView { CanSwap: true } view) return;
+        new TransferWindow(view.Editor, view) { Owner = this }.ShowDialog();
     }
 
     private async void SlotAction(object sender, RoutedEventArgs e)
     {
         if (_loading || e.OriginalSource is not Button { DataContext: SlotView slot } button
-            || Profiles.SelectedItem is not SaveView { Roster: { } roster, Sha256: not null } view) return;
-        if (button.Name is "Copy" or "DeletionPreview" && view.CanCopy && view.FolderId is ulong id)
+            || Profiles.SelectedItem is not SaveView { CanCopy: true, Sha256: { } hash } view) return;
+
+        var editor = view.Editor;
+        int number = slot.Slot.Number;
+        switch (button.Name)
         {
-            await OpenSlotPreviewAsync(_monitors[id].Store, view.Sha256, slot, button.Name == "DeletionPreview");
-            return;
+            case "Copy":
+                await RunEditAsync(async () => new TransferWindow(editor,
+                    await Task.Run(() => editor.PreviewCopy(hash)), slot));
+                break;
+            case "DeletionPreview" when !slot.Empty:
+                await RunEditAsync(async () => new TransferWindow(editor,
+                    await Task.Run(() => editor.PreviewDeletion(hash, number))));
+                break;
+            case "ExportPackage" when !slot.Empty:
+                var dialog = new SaveFileDialog
+                {
+                    Title = $"Export {slot.Name} from slot {slot.Number}",
+                    FileName = $"Character-{slot.Number}.ersmchar",
+                    Filter = "ERSM character (*.ersmchar)|*.ersmchar",
+                    OverwritePrompt = false
+                };
+                if (dialog.ShowDialog(this) != true) return;
+                string output = dialog.FileName;
+                await RunEditAsync(async () =>
+                {
+                    await Task.Run(() => editor.ExportPackage(hash, number, output));
+                    if (IsLoaded) MessageBox.Show(this, $"Character exported to {output}", "Export character");
+                    return null;
+                });
+                break;
         }
-        if (button.Name != "Checkpoint" || slot.Empty) return;
-        var store = new BackupStore(new SteamProfile(roster.SteamId, view.Path));
-        var dialog = new CheckpointWindow(store, view, slot.Slot.Number) { Owner = this };
-        dialog.ShowDialog();
-        if (dialog.Saved != null) await OpenLibraryAsync(dialog.Saved.Id);
     }
 
-    private async Task OpenSlotPreviewAsync(BackupStore store, string hash, SlotView slot, bool deletion)
+    private async void ImportCharacter(object sender, RoutedEventArgs e)
+    {
+        if (_loading || Profiles.SelectedItem is not SaveView { CanCopy: true, Sha256: { } hash } view) return;
+        var dialog = new OpenFileDialog
+        {
+            Title = "Import a character from this Steam account",
+            Filter = "ERSM character (*.ersmchar)|*.ersmchar"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        string path = dialog.FileName;
+        var editor = view.Editor;
+        await RunEditAsync(async () => new TransferWindow(editor,
+            await Task.Run(() => editor.PreviewPackage(path, hash))));
+    }
+
+    private async Task RunEditAsync(Func<Task<TransferWindow?>> prepare)
     {
         _loading = true;
         LoadingMessage.Text = "Verifying the selected save…";
         Loading.Visibility = Visibility.Visible;
         Actions.IsEnabled = Profiles.IsEnabled = false;
-        TransferWindow dialog;
-        try
-        {
-            dialog = deletion
-                ? new TransferWindow(store, await Task.Run(() => store.PreviewDeletion(hash, slot.Slot.Number)))
-                : new TransferWindow(store, await Task.Run(() => store.PreviewCopy(hash)), slot);
-        }
+        TransferWindow? dialog;
+        try { dialog = await prepare(); }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            if (IsLoaded) MessageBox.Show(this, ex.Message, "Cannot preview character", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (IsLoaded) MessageBox.Show(this, ex.Message, "Cannot process character", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         finally
@@ -152,55 +155,9 @@ public partial class MainWindow : Window
             Actions.IsEnabled = Profiles.IsEnabled = true;
             _loading = false;
         }
-        if (!IsLoaded) return;
+        if (!IsLoaded || dialog == null) return;
         dialog.Owner = this;
         dialog.ShowDialog();
-    }
-
-    private async void ShowLibrary(object sender, RoutedEventArgs e) => await OpenLibraryAsync();
-
-    private async Task OpenLibraryAsync(Guid? selected = null)
-    {
-        if (_loading) return;
-        _loading = true;
-        LoadingMessage.Text = "Verifying checkpoints…";
-        var destination = Profiles.SelectedItem is SaveView { FolderId: ulong id, Roster: not null }
-            ? _monitors[id].Store : null;
-        try
-        {
-            while (IsLoaded)
-            {
-                Loading.Visibility = Visibility.Visible;
-                IsEnabled = false;
-                var library = await Task.Run(() => CharacterLibrary.Load(
-                    SteamProfile.WithHistory().Select(profile => new BackupStore(profile))));
-                IsEnabled = true;
-                Loading.Visibility = Visibility.Collapsed;
-                if (!IsLoaded) return;
-                var window = new LibraryWindow(library, selected, destination) { Owner = this };
-                window.ShowDialog();
-                if (window.Exported == null) break;
-                selected = window.Exported;
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            MessageBox.Show(this, ex.Message, "Cannot open character library", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        finally
-        {
-            IsEnabled = true;
-            Loading.Visibility = Visibility.Collapsed;
-            _loading = false;
-        }
-    }
-
-    private void OpenHistory(bool capture)
-    {
-        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id }) return;
-        new BackupsWindow(_monitors[id], capture) { Owner = this }.ShowDialog();
-        UpdateBackupStatus();
     }
 
     private async void Browse(object sender, RoutedEventArgs e)
@@ -208,7 +165,7 @@ public partial class MainWindow : Window
         if (_loading) return;
         var dialog = new OpenFileDialog
         {
-            Title = "Inspect a local Elden Ring save",
+            Title = "Open a local Elden Ring save",
             Filter = "Elden Ring saves (*.sl2, *.bak)|*.sl2;*.bak|All files (*.*)|*.*"
         };
         if (dialog.ShowDialog(this) != true) return;

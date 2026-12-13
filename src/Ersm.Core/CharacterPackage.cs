@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using static System.Buffers.Binary.BinaryPrimitives;
-using static Ersm.Core.BackupFiles;
 using static Ersm.Core.SaveLayout;
 
 namespace Ersm.Core;
@@ -11,19 +10,18 @@ public sealed record PackagePreview(string Destination, SaveRoster Current, stri
     public int? SuggestedSlot => Current.Slots.FirstOrDefault(s => s.Character == null)?.Number;
 }
 
-public sealed partial class BackupStore
+public sealed partial class SaveEditor
 {
-    public void ExportPackage(BackupRecord selected, string output)
+    public void ExportPackage(string expectedHash, int slot, string output)
     {
-        if (selected.Checkpoint == null || selected.SaveVersion != 260 || selected.SteamId != SteamId)
-            throw new InvalidDataException("Choose a version 260 checkpoint from this account.");
+        if (slot is < 1 or > SlotCount)
+            throw new InvalidDataException("Choose a slot from 01 to 10.");
         string full = NewExportPath(output);
-        using var accountLock = Lock();
-        RequireRecord(selected);
-        using var source = File.OpenRead(Snapshot(selected.Sha256));
-        Verify(selected);
-        var payload = CharacterCopy.Extract(source, selected);
-        string temp = TemporaryPath(Path.GetDirectoryName(full)!);
+        using var source = File.OpenRead(_profile.FilePath);
+        var selected = ReadCurrent(expectedHash).Slots[slot - 1];
+        if (selected.Character == null) throw new InvalidDataException("Choose an occupied slot.");
+        var payload = CharacterCopy.Extract(source, selected, SteamId);
+        string temp = TemporaryPath(full);
         try
         {
             string hash = CharacterPackage.Write(temp, SteamId, payload);
@@ -38,37 +36,40 @@ public sealed partial class BackupStore
         finally { File.Delete(temp); }
     }
 
-    public PackagePreview PreviewPackage(string path)
+    public PackagePreview PreviewPackage(string path, string expectedHash)
     {
         using var file = File.OpenRead(path);
         var data = CharacterPackage.Read(file, SteamId, out string hash);
-        var current = SaveReader.ReadWithHash(_profile.FilePath, out string before, SteamId);
-        if (current.Version != 260)
-            throw new InvalidDataException("Choose a version 260 Steam save to import this character.");
-        return new(_profile.FilePath, current, before, file.Name, hash, data.Slot);
+        var current = ReadCurrent(expectedHash);
+        return new(_profile.FilePath, current, expectedHash, file.Name, hash, data.Slot);
     }
 
-    public void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed) =>
-        ExportCharacter(preview, slot, output, confirmed, GameProcess.Check);
+    public void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed, bool replace) =>
+        ExportCharacter(preview, slot, output, confirmed, replace, GameProcess.Check);
 
-    internal void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed, Func<GameState> game)
+    internal void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed, bool replace,
+        Func<GameState> game)
     {
         if (!confirmed || slot is < 1 or > SlotCount || preview.Destination != _profile.FilePath
             || preview.Current.SteamId != SteamId || preview.Current.Version != 260)
             throw new InvalidDataException("Confirm an import into a compatible Steam save.");
-        string full = NewExportPath(output);
         using var input = File.OpenRead(preview.PackagePath);
         var data = CharacterPackage.Read(input, SteamId, out string hash);
         if (preview.PackageHash != hash || preview.Incoming != data.Slot)
             throw new InvalidDataException("The package changed. Open it again to review the character.");
-        WriteVerified(new ImportChange(data, slot), preview.Before, game, export: full);
+        WriteVerified(preview.Before, output, game, (current, temp) =>
+        {
+            if (current.Slots[slot - 1].Character != null && !replace)
+                throw new InvalidDataException("Confirm replacement of the occupied slot.");
+            return CharacterCopy.Stage(data, SteamId, _profile.FilePath, slot, temp);
+        });
     }
 }
 
 internal sealed record CharacterPayload(SaveSlot Slot, byte[] Entry, byte[] Profile);
 
 // ERSMCHAR v1: fixed little-endian header, one checksummed PC entry, one profile,
-// then SHA-256 over all preceding bytes. No snapshot path, labels or other slots.
+// then SHA-256 over all preceding bytes.
 internal static class CharacterPackage
 {
     private const int HeaderBytes = 36;

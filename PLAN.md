@@ -4,13 +4,13 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-## 1. Make the roster the editor home
+## 1. Roster editing · implemented for version 260
 
-- Remove background capture, history, recovery and all dependencies on stored copies. Leave existing user files alone.
+- Edits run without application storage. Existing user files stay untouched.
 - Use the selected Steam save or a file opened from disk as the starting point. Support repeated edits by reopening an exported file.
 - Keep same-account character copy, swap, move and single-character package import and export directly on the roster. Offer empty slots first. Require explicit replacement approval for occupied slots. Identify duplicates by file and slot number.
 
-**Check** that a copy, swap and package round trip work with no application storage. Compare both inputs and all unrelated output bytes.
+Synthetic checks cover copying, swapping twice and importing an exported character. In-game verification remains open.
 
 ## 2. Create and delete characters
 

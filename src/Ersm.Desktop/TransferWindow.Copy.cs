@@ -11,14 +11,14 @@ public partial class TransferWindow
 {
     private CopyPreview? _copy;
 
-    public TransferWindow(BackupStore store, CopyPreview current, SlotView clicked) : this(store)
+    public TransferWindow(SaveEditor editor, CopyPreview current, SlotView clicked) : this(editor)
     {
         Title = "ERSM  •  Copy character";
         Heading.Text = "Copy character";
         Width = 810;
         MinWidth = 690;
         Height = Math.Min(780, SystemParameters.WorkArea.Height);
-        Source.Text = $"Destination   ·   Steam ID {store.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(current.Destination)}";
+        Source.Text = $"Destination   ·   Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(current.Destination)}";
         Source.ToolTip = current.Destination;
         SlotCards.Visibility = Visibility.Collapsed;
         CopySourcePanel.Visibility = FirstPicker.Visibility = RosterComparison.Visibility = Visibility.Visible;
@@ -27,9 +27,9 @@ public partial class TransferWindow
         FirstSlot.ItemContainerStyle = (Style)FindResource("CopySourceSlot");
         Targets.ItemsSource = current.Current.Slots.Select(s => new SlotView(s));
         Targets.SelectedIndex = clicked.Empty ? clicked.Slot.Number - 1 : (current.SuggestedSlot ?? 0) - 1;
-        FirstSlot.SelectionChanged += (_, _) => UpdateCopy(store);
-        Targets.SelectionChanged += (_, _) => UpdateCopy(store);
-        ThisSave.Click += (_, _) => SetCopySource(store, current, clicked);
+        FirstSlot.SelectionChanged += (_, _) => UpdateCopy(editor);
+        Targets.SelectionChanged += (_, _) => UpdateCopy(editor);
+        ThisSave.Click += (_, _) => SetCopySource(editor, current, clicked);
         OtherSave.Click += async (_, _) =>
         {
             var dialog = new OpenFileDialog
@@ -38,17 +38,17 @@ public partial class TransferWindow
                 Filter = "Elden Ring saves (*.sl2, *.bak)|*.sl2;*.bak"
             };
             if (dialog.ShowDialog(this) == true)
-                await OpenCopySourceAsync(store, current.Before, dialog.FileName, clicked);
+                await OpenCopySourceAsync(editor, current.Before, dialog.FileName, clicked);
         };
-        SetCopySource(store, current, clicked);
+        SetCopySource(editor, current, clicked);
     }
 
-    private async Task OpenCopySourceAsync(BackupStore store, string before, string path, SlotView clicked)
+    private async Task OpenCopySourceAsync(SaveEditor editor, string before, string path, SlotView clicked)
     {
         Panel.IsEnabled = false;
         _copy = null;
         FirstSlot.ItemsSource = null;
-        UpdateCopy(store);
+        UpdateCopy(editor);
         CopyPath.Text = Path.GetFileName(path);
         CopyPath.ToolTip = path;
         CopyDetails.Text = "";
@@ -56,8 +56,8 @@ public partial class TransferWindow
         Status.Text = "Verifying both saves…";
         try
         {
-            var preview = await Task.Run(() => store.PreviewCopy(before, path));
-            SetCopySource(store, preview, clicked);
+            var preview = await Task.Run(() => editor.PreviewCopy(before, path));
+            SetCopySource(editor, preview, clicked);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
@@ -67,7 +67,7 @@ public partial class TransferWindow
         finally { Panel.IsEnabled = true; }
     }
 
-    private void SetCopySource(BackupStore store, CopyPreview preview, SlotView clicked)
+    private void SetCopySource(SaveEditor editor, CopyPreview preview, SlotView clicked)
     {
         _copy = preview;
         ThisSave.IsEnabled = !preview.SameSave;
@@ -76,10 +76,10 @@ public partial class TransferWindow
         CopyDetails.Text = $"Steam ID {preview.Source.SteamId}   ·   Modified {preview.SourceModified:g}";
         FirstSlot.ItemsSource = preview.Source.Slots.Select(s => new SlotView(s));
         FirstSlot.SelectedIndex = preview.SameSave && !clicked.Empty ? clicked.Slot.Number - 1 : -1;
-        UpdateCopy(store);
+        UpdateCopy(editor);
     }
 
-    private void UpdateCopy(BackupStore store)
+    private void UpdateCopy(SaveEditor editor)
     {
         _export = null;
         Confirm.IsChecked = Replace.IsChecked = false;
@@ -108,13 +108,13 @@ public partial class TransferWindow
         ShowRosters(_copy.Current, selection.After, selection.Target.Number);
         if (selection.ReplacesCharacter)
         {
-            ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number} of the exported save and archive the original in the library.";
+            ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number} of the exported save.";
             Replace.Visibility = Visibility.Visible;
         }
         Status.Text = _copy.SameSave
             ? $"Copy {from.Name} to slot {to.Number}. The original stays in slot {from.Number}."
             : $"Copy {from.Name} from slot {from.Number} to slot {to.Number}. Both input files stay unchanged.";
-        _export = path => store.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter);
+        _export = path => editor.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter);
         Confirm.IsEnabled = true;
     }
 }

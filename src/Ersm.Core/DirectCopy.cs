@@ -17,7 +17,7 @@ public sealed class CopyPreview
         Destination = Path.GetFullPath(profile.FilePath);
         SourcePath = sourcePath == null ? Destination : Path.GetFullPath(sourcePath);
         if (Path.GetExtension(SourcePath).ToLowerInvariant() is not (".sl2" or ".bak"))
-            throw new InvalidDataException("Select a .sl2 save or a .bak backup.");
+            throw new InvalidDataException("Select a .sl2 save or a .bak file.");
 
         SourceModified = File.GetLastWriteTime(SourcePath);
         Current = SaveReader.ReadWithHash(Destination, out string before, profile.SteamId);
@@ -61,7 +61,7 @@ public sealed class CopySelection
     }
 }
 
-public sealed partial class BackupStore
+public sealed partial class SaveEditor
 {
     public CopyPreview PreviewCopy(string destinationHash, string? sourcePath = null) =>
         new(_profile, destinationHash, sourcePath);
@@ -70,20 +70,24 @@ public sealed partial class BackupStore
         ExportCopy(selection, output, confirmed, replace, GameProcess.Check);
 
     internal void ExportCopy(CopySelection selection, string output, bool confirmed, bool replace,
-        Func<GameState> game, Action<RecoveryStep>? checkpoint = null)
+        Func<GameState> game, Action? staged = null)
     {
         var preview = selection.Preview;
         if (!confirmed || (selection.ReplacesCharacter && !replace)
             || preview.Destination != Path.GetFullPath(_profile.FilePath) || preview.Current.SteamId != SteamId)
             throw new InvalidDataException("Confirm the copy and any replacement for this Steam save.");
-        string full = NewExportPath(output);
         CharacterPayload payload;
         using (var input = File.OpenRead(preview.SourcePath))
         {
             RequireHash(preview.SourcePath, preview.SourceHash);
             payload = CharacterCopy.Extract(input, selection.Incoming, SteamId);
         }
-        var change = new ImportChange(payload, selection.Target.Number, preview.SameSave ? null : preview);
-        WriteVerified(change, preview.Before, game, checkpoint, full);
+        WriteVerified(preview.Before, output, game, (_, temp) =>
+            CharacterCopy.Stage(payload, SteamId, _profile.FilePath, selection.Target.Number, temp),
+            () =>
+            {
+                staged?.Invoke();
+                if (!preview.SameSave) RequireHash(preview.SourcePath, preview.SourceHash);
+            });
     }
 }

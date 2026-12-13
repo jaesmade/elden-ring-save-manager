@@ -11,7 +11,7 @@ public sealed record Dashboard(IReadOnlyList<SaveView> Sources, string? Discover
         string? error = null;
         try
         {
-            foreach (var profile in SteamProfile.WithHistory())
+            foreach (var profile in SteamProfile.Discover())
                 sources.Add(SaveView.Load(profile.FilePath, profile.SteamId));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -29,8 +29,12 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     string? Sha256 = null)
 {
     public bool IsLocal => FolderId == null;
-    public bool CanBackUp => FolderId.HasValue;
-    public bool CanCopy => CanBackUp && Roster?.Version == 260;
+    public bool CanCopy => Roster?.Version == 260 && Sha256 != null
+        && System.IO.Path.GetExtension(Path).ToLowerInvariant() is ".sl2" or ".bak";
+    public string EditHint => Roster == null ? "Open a Windows Steam save to edit its characters."
+        : CanCopy ? "Save edits to a new file. Your original stays unchanged."
+        : "View only. Editing requires a version 260 .sl2 or .bak file.";
+    public SaveEditor Editor => new(new SteamProfile(Roster!.SteamId, Path));
     public bool CanSwap => CanCopy && Used > 0;
     public string Title => FolderId?.ToString() ?? System.IO.Path.GetFileName(Path);
     public string Account => Roster == null ? "" : $"Steam ID   {Roster.SteamId}";
