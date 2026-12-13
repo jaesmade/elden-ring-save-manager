@@ -4,6 +4,12 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-13 · 1.1 Verified manual backups
+
+- Added **Back up now**, per-account history, roster previews, disk use and verified export. Each manual capture has a separate record. Identical content shares one snapshot. No manual records expire.
+- The Release build and 20 synthetic tests cover restart, identical export, changed and locked sources, wrong accounts, damaged snapshots, incomplete records and simulated disk exhaustion.
+- Game files and their .bak copies remain untouched. Export requires a new file outside the game folder. Local storage alone cannot protect against drive failure.
+
 ### 2026-12-13 · Read-only character dashboard
 
 **Added**

@@ -1,6 +1,6 @@
 # ERSM · Elden Ring Save Manager
 
-ERSM is a **read-only character dashboard** for the Windows Steam edition of Elden Ring. It shows all ten slots in game order, including empty slots, with names, levels and playtime. The current build has no save-writing, backup or restore functions.
+ERSM shows all ten character slots and creates verified backups for the Windows Steam edition of Elden Ring. It leaves live saves and the game's own backups unchanged.
 
 ## Using the dashboard
 
@@ -11,6 +11,12 @@ Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the executable
 - Choose **Refresh** (F5) to rescan accounts and reload the roster. If the file is busy or changes while loading, wait for the game and Steam to finish saving and try again.
 
 **Checksums valid** means all twelve PC save entries match their stored checksums. This does not guarantee the game can load a character. The parser reads the load-screen summaries described in the [community save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/). Modded and console formats are outside the current scope.
+
+## Verified backups
+
+Select a Steam profile and choose **Back up now**. ERSM verifies the account, checksums and SHA-256 before saving a full copy under `%LOCALAPPDATA%\ERSM\<SteamID>\`. Repeated manual backups create separate history entries and share identical snapshot data. Files opened through **Open save** are for inspection only.
+
+Choose **Backups** to check the stored copies, see the roster and disk use, or **Export copy** to a new file outside the game folder. Export verifies the bytes again and never replaces an existing file. Use another drive for protection against drive failure. A verified backup does not prove in-game compatibility.
 
 ## Development
 

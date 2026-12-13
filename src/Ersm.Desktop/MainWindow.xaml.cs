@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using Ersm.Core;
 
 namespace Ersm.Desktop;
 
@@ -67,6 +68,16 @@ public partial class MainWindow : Window
     }
 
     private async void Refresh(object sender, RoutedEventArgs e) => await ReloadAsync();
+
+    private void BackUp(object sender, RoutedEventArgs e) => OpenHistory(capture: true);
+
+    private void ShowBackups(object sender, RoutedEventArgs e) => OpenHistory(capture: false);
+
+    private void OpenHistory(bool capture)
+    {
+        if (_loading || Profiles.SelectedItem is not SaveView { FolderId: ulong id } source) return;
+        new BackupsWindow(new SteamProfile(id, source.Path), capture) { Owner = this }.ShowDialog();
+    }
 
     private async void Browse(object sender, RoutedEventArgs e)
     {

@@ -62,6 +62,13 @@
             </Grid.ColumnDefinitions>
             <Border Background="#151B1C" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
                 <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="17,12,17,18"
+                                DataContext="{Binding SelectedItem, ElementName=Profiles}"
+                                IsEnabled="{Binding CanBackUp, FallbackValue=False}">
+                        <Button Content="Back up now" Click="BackUp" BorderBrush="{StaticResource Gold}"
+                                Foreground="{StaticResource Gold}" ToolTip="Verify a full copy of this Steam save"/>
+                        <Button Content="Backups" Click="ShowBackups" Margin="0,8,0,0"/>
+                    </StackPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="17,0,17,0">
                         <TextBlock DockPanel.Dock="Top" Text="SAVE SOURCES" Style="{StaticResource Label}" Margin="11,33,0,18"/>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding DiscoveryError}" FontSize="13" Foreground="#EBA790" TextWrapping="Wrap">

@@ -1,6 +1,6 @@
 # ERSM · Implementation plan
 
-**Current build** — The Windows Steam dashboard is read-only. It discovers profiles, opens local copies, verifies all twelve entry checksums and displays the ten load-screen summaries. The 14 existing tests cover discovery and reading. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
+**Current build** — Milestone 1.1 adds verified manual backups and export to the Windows Steam dashboard. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
 
 **Release order** — Ship automatic backups first. Use verified backups to build the character library and recovery tools. Begin advanced editing only after a character can be restored without losing progress in other slots.
 
