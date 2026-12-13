@@ -1,70 +1,127 @@
-# ERSM · Elden Ring Save Manager
+# ERSM · Implementation plan
 
-**First release** — A Windows desktop app for managing individual characters in the Steam edition of Elden Ring.
+**Current build** — The Windows Steam dashboard is read-only. It discovers profiles, opens local copies, verifies all twelve entry checksums and displays the ten load-screen summaries. The 14 existing tests cover discovery and reading. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
 
-**The test that matters** — Save a checkpoint for Mira before a boss fight. Play several hours on Rowan. Restore Mira to the checkpoint. Rowan keeps every minute of progress, and Mira's newer version remains available in the library.
+**Release order** — Ship automatic backups first. Use verified backups to build the character library and recovery tools. Begin advanced editing only after a character can be restored without losing progress in other slots.
 
-## Player workflow
+| Phase | What players can do | Required demonstration |
+| --- | --- | --- |
+| 1. Backups and recovery | Keep a history of saves and recover a chosen version. | Recover a byte-identical save after a simulated failure. |
+| 2. Character management | Archive, duplicate, import, restore and rearrange individual characters. | Restore Mira's older checkpoint while Rowan keeps every minute of newer progress. |
+| 3. Advanced editor | Preview and apply supported character changes in stages. | Load, save, reopen and undo each enabled edit on disposable saves. |
 
-1. **Choose a profile.** Look for `%APPDATA%\EldenRing\<SteamID>\ER0000.sl2`. If multiple accounts exist, show each account and its character list. Let the player browse to a local copy for inspection. Never guess which account to modify.
-2. **Browse the roster.** Show all ten numbered slots in game order, including empty slots. Display name, level and playtime. Keep the selected account, game status and last verified backup visible.
-3. **Save a checkpoint.** Select a character, enter a label such as *Before the final boss*, and optionally add notes. This action only reads the game save. The player can keep more than ten characters in the local library.
-4. **Restore or duplicate.** Choose a checkpoint or a current character. Offer an empty slot first. Show the source and destination side by side. When all slots are full, require the player to select a character to archive and replace, or cancel. Never preselect an occupied slot.
-5. **Review and apply.** Show which slot will change and which character will be archived. Preserve the outgoing character and a complete recovery copy before committing. After verification, show the updated roster and an undo action.
+Each numbered milestone below is a separate unit of work. Commit working increments and their tests following [AGENTS.md](AGENTS.md). Keep the [README](README.md) aligned with features that have shipped.
 
-### Example confirmation
+## 1. Automatic backups and recovery
+
+### 1.1 Create a verified backup on demand
+
+Add **Back up now** to the dashboard. Use this first milestone to prove the capture and recovery path before adding a timer.
+
+- Use `SteamProfile.Discover` to identify the selected account. Save a full copy of `ER0000.sl2` under `%LOCALAPPDATA%\ERSM\<SteamID>\`. Leave the game's own `.bak` untouched. A local backup on the same drive cannot protect against drive failure.
+- Copy into a temporary file with read sharing that allows game writes and replacement. Check size and modification time before and after capture. Run `SaveReader.Read` on the copy with the expected account. Compare its SHA-256 with a fresh read of the source. If the file is busy or changed, retry with bounded delays and preserve the last verified backup.
+- Flush and publish verified copies as `snapshots/<sha256>.sl2`. Reuse identical content after verifying it. Store a separate JSON record with schema version, ID, Steam ID, save version, UTC capture time, source timestamp, trigger, hash, byte count and optional label. Publish records only after the snapshot is durable.
+- Show a **Backups** view with account, timestamp, reason, roster preview, disk use and verification status. Allow export to a new file outside the game folder. Recheck the hash on export and recovery.
+
+**Acceptance** — Back up an unchanged save twice, restart ERSM and export it. Verify one stored copy, an identical export and an unchanged source. Detect tampering, incomplete records, interrupted copies, locks and insufficient disk space. Never report a failed attempt as a successful backup.
+
+### 1.2 Schedule captures and manage retention
+
+Proposed defaults are adjustable per Steam account.
+
+| Trigger | Behavior |
+| --- | --- |
+| Enable backups or start ERSM | Capture a baseline for each enabled account if its content has changed. |
+| While playing | Check every 5 minutes while ERSM is open. Skip unchanged saves. |
+| Game exit | Wait for a stable file and capture the final changed version. Retry if synchronization changes it. |
+| Before any ERSM write | Require a verified copy of the exact current file, even when scheduled backups are paused. Cancel the write if protection fails. |
+
+Move process detection out of `MainWindow` into a shared service. Distinguish unknown status from a confirmed exit. Serialize work per account, coalesce overlapping triggers and keep file I/O off the WPF thread. Opening a local file for inspection never enrolls it in automatic backups.
+
+Keep the newest **30 automatic versions per account** by default. Protect manual backups, pinned versions, named checkpoints, outgoing characters and snapshots needed by undo or unfinished operations. Prune only after a successful capture. Delete a snapshot only when no retained record refers to it. Suspend cleanup if the index is unreadable.
+
+Show the latest successful backup, failures, retry action and whether scheduling is active. Closing ERSM stops monitoring. A tray or startup mode can follow later.
+
+**Acceptance** — Use a simulated clock and game process. Verify intervals, game exit, missed events on restart, repeated triggers, account isolation, a save changing mid-copy and retention when several records share one snapshot.
+
+### 1.3 Prove recovery and undo
+
+Implement the [shared write procedure](#shared-write-procedure) against a disposable directory first. **Recover entire save** must list all affected slots and the source date. Keep this action separate from single-character restore. Require explicit confirmation and preserve the file being replaced.
+
+If the live file is damaged, preserve its raw bytes separately and label them unverified. If it is missing, show that no previous file exists. For these cases offer export of a verified recovery copy first. Keep automatic replacement disabled.
+
+**Acceptance** — Simulate interruption before and after replacement, a failed disk write, a changed destination, a second ERSM instance and an interrupted undo. Restart and recover without silently replacing newer data. Pass the in-game checks below before enabling full recovery for a supported configuration.
+
+## 2. Character management
+
+### 2.1 Build the character library
+
+Select a character and choose **Save checkpoint**. Enter a label such as *Before the final boss* and optional notes. A checkpoint references the full verified snapshot plus the source slot, account, name, level, playtime and creation time. Explain that all characters are retained in the underlying snapshot. Labels only affect the library.
+
+Allow searching, filtering by account, comparing versions and extracting one character from a compatible older save. Keep the library independent of the ten active slots. Names can repeat and slots can be reused, so identify a checkpoint by its ID and immutable source.
+
+**Acceptance** — Create two checkpoints from one save, restart and retrieve both from one snapshot. Cover duplicate names, Unicode, deleted slots with stale data and more than ten archived characters.
+
+### 2.2 Restore and duplicate on copies
+
+Build the candidate from the **current destination save**. Copy the selected character entry and its matching load-screen profile. Update the destination active flag and affected checksums. Preserve all other character entries, unrelated global settings and regulation data. Validate source and destination account, slot version and compatibility before copying. Use the [community character operations](https://elden-ring-save-manager.readthedocs.io/en/stable/user-guide/character-management/) as a reference and verify the layout independently.
+
+Offer an empty slot first. With a full roster, require an explicit destination. Archive the outgoing character before replacement. Show the following comparison before the player confirms.
 
 | | Current slot 03 | Incoming checkpoint |
-|---|---|---|
+| --- | --- | --- |
 | Character | Mira | Mira |
 | Level | 142 | 128 |
 | Playtime | 93 h 12 m | 81 h 04 m |
-| Library entry | Automatically archive before replacement | Before the final boss |
+| Library entry | Archive before replacement | Before the final boss |
 
-**Replace slot 03** · **Choose another slot** · **Cancel**
+**Acceptance** — Checkpoint Mira, advance Rowan, restore Mira to slot 03 and recover Mira's outgoing version. Compare the other nine slots and unrelated bytes exactly. Also duplicate into an empty slot, cancel a full-roster replacement and reject an incompatible source. Enable live actions only after the in-game checks pass.
 
-Show the other nine slots as unchanged. Names can repeat and slots can be reused. Always identify the exact source checkpoint and destination slot.
+### 2.3 Expand slot operations and portability
 
-## Release scope
+- Add **Swap slots** as one operation with a two-slot preview and one undo record. Test both directions and identical names.
+- Add **Archive and free slot** only after the archive is verified and the empty-slot representation has passed in-game testing. Keep **Archive** alone non-destructive.
+- Add a versioned single-character export with the selected entry, matching summary, account, compatibility metadata and content hashes. Exclude unrelated characters. Validate lengths, ownership, checksums and format on import, then use the same destination preview and recovery procedure.
 
-| Screen | First release |
-|---|---|
-| Characters | Inspect the active roster, create a checkpoint, duplicate into an empty slot and archive a character before replacing it. |
-| Library | Search by name or label, filter by account, compare versions and restore one character. Open a compatible older save as a read-only source and extract a selected character. |
-| Recovery | Review operation history, undo the last change when safe and recover an entire save through a separate confirmation that lists every affected slot. |
+**Acceptance** — Round-trip a character through export and import. Reject truncated packages and account mismatches. Verify that swapping twice restores the original and an archived character can return to a free slot.
 
-Start with unmodified Windows Steam saves belonging to the same account and tested save versions. Defer slot reordering, standalone character exchange files, modded formats, account transfers and attribute or inventory editing. Library labels never rename characters in the game.
+## 3. Advanced character editor
 
-## Implementation
+Start after Phase 2 passes its recovery and isolation checks. Keep the editor opt-in and intended for offline use with disposable copies during validation. ERSM cannot guarantee online compatibility. Exclude account reassignment, live game memory changes and modded formats from this plan.
 
-Use **C# and .NET 10 with WPF** for a local Windows app. The SDK is already present in the development environment. Keep the save reader and writer independent of the UI so tests can run against disposable files. No web service or Steam login is needed.
+### 3.1 Decode and preview without saving
 
-### Save data and checkpoints
+Build a version-aware character parser in `Ersm.Core`. The current reader exposes load-screen summaries only. Follow the [PC save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) for variable-length sections, character data, duplicated fields and integrity values. Preserve unknown bytes. A decode and re-encode with no edits must produce an identical file.
 
-- The PC save contains ten character entries, shared profile data in `USER_DATA_10` and regulation data in `USER_DATA_11`. The [community format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) describes the occupied flags, load-screen summaries and entry checksums. Treat these details as version-specific and verify them against sample saves.
-- Read occupancy from the active flags. An inactive slot can contain leftover bytes. Validate the container, entry bounds, checksums, account identity and supported versions before permitting changes.
-- Store immutable copies under `%LOCALAPPDATA%\ERSM\<SteamID>\`, outside the [game save directory](https://elden-ring-save-manager.readthedocs.io/en/stable/user-guide/installation/). Address each full snapshot by SHA-256. A checkpoint is a small JSON record with an ID, snapshot hash, source slot, account, format version, name, level, playtime, UTC timestamp, label and notes. Identical snapshots share storage.
-- Explain that a checkpoint retains the full source file locally. Restore only the selected character from it. Show disk use and protect every snapshot referenced by a checkpoint or pending recovery. Leave the game's own `.bak` file alone.
+Show **Original**, **Proposed** and any dependent changes. Validate in memory. Allow **Reset**, **Cancel** and **Export edited copy** before offering live apply. Disable unsupported fields with a reason.
 
-### How to change one slot
+### 3.2 Enable one group of edits at a time
 
-1. Require the game to be closed. Ask the player to wait for Steam Cloud to finish syncing. If the file is locked, changing, unsupported or from a different account, stop and explain why. Do not assume the app can verify cloud status. Link to [Steam's conflict guidance](https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678).
-2. Read the current save and source snapshot. Verify both. Record the current file hash for the preview. After confirmation, create and verify a full recovery snapshot and, for an occupied target, a named checkpoint for the outgoing character. Abort on any backup failure.
-3. Build a temporary file beside the live save **from the current file**. Copy the selected character into the destination, update its active flag and matching load-screen summary, and recompute the affected format checksums. Preserve all other profiles, settings and regulation data. See the [reference character operations](https://elden-ring-save-manager.readthedocs.io/en/stable/user-guide/character-management/).
-4. Reopen the staged file. Verify the incoming character, all checksums and a byte comparison that permits differences only in the destination entry, its profile, its active flag and affected checksums. Reject anything else.
-5. Record a pending operation with pre-change and expected output hashes. Recheck the game state and live file hash immediately before Windows file replacement. Cancel on changes and refresh the preview. Retain the displaced file, verify the installed result and mark the operation complete.
-6. On restart after an interruption, compare the live file against both recorded hashes. If neither matches, preserve all copies and offer recovery. Never overwrite an unexpected newer save automatically.
+| Order | Feature | Validation before enabling it |
+| --- | --- | --- |
+| 1 | Character name | Respect the encoded name limit, preserve Unicode and match the character data to the load-screen summary. |
+| 2 | Held runes | Validate the field range. Distinguish spendable runes from cumulative rune history. |
+| 3 | Attributes and level | Validate class minimums, bounds, level allocation and dependent values. Preview all resulting changes together. |
+| 4 | Inventory | Start with quantities of existing supported items. Check stack limits, storage, item identity and version-specific item data. Defer adding or removing entries until references round-trip correctly. |
+| 5 | Equipment | Start with owned, compatible items. Check slot restrictions, inventory references and the load-screen equipment summary. |
 
-**Undo** is available directly only while the live hash still matches the recorded result. If the player has played since then, offer to recover the previous character through the normal slot preview. Keep full-file recovery separate, warn that it affects every character and preserve the current file first.
+For each group, synchronize affected profile fields, internal player data hashes and entry checksums. Compare the result with an explicit list of permitted byte ranges for that operation. Block edits if any required field or dependency is unknown.
 
-## Build order and release checks
+**Acceptance** — Test valid changes, boundary values, invalid combinations, cancellation, stale previews and undo for every group. Verify the edited and untouched characters in game. A passing name edit does not enable equipment edits.
 
-| Milestone | Demonstration required |
-|---|---|
-| 1. Read-only roster | Match slot numbers, Unicode names, levels, playtimes and gaps against the game's Load Game screen. Test multiple accounts, repeated names, inactive slots and a full roster. Opening a save leaves its hash unchanged. |
-| 2. Character library | Checkpoint two characters from the same save, restart the app and retrieve either one from a single stored snapshot. Detect damaged snapshots and reject incompatible sources. |
-| 3. Slot writer on copies | Duplicate into an empty slot and replace an occupied slot. Pass the Mira and Rowan test. Compare every untouched byte and verify the outgoing character can be restored. |
-| 4. Recovery and live integration | Simulate disk exhaustion, a locked file, concurrent changes, failed replacement and interruption before and after replacement. Demonstrate recovery without overwriting unrelated progress. |
-| 5. Windows release | On disposable test saves, confirm the game lists, loads, saves and reloads both the restored character and an untouched character. Repeat for each supported format and DLC configuration. Package a self-contained Windows x64 build. |
+## Shared write procedure
 
-Keep live writes disabled for any format that has not passed the in-game checks. Recheck compatibility after game updates. A valid checksum alone cannot demonstrate that a character will load.
+All recovery, character management and editor actions use one implementation in `Ersm.Core`. The desktop layer handles selection, previews, confirmations and status. No UI event handler writes directly to a game file.
+
+1. **Select and validate.** Require an explicitly selected Windows Steam destination, a compatible same-account source and a tested operation. Files opened through **Open save** remain inspection or import sources. Require the game to be closed and ask the player to wait for Steam Cloud to finish. If game status is unknown, block writes. See [Steam's conflict guidance](https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678).
+2. **Preview and protect.** Bind the preview to the destination path, account and SHA-256. After confirmation, acquire a per-account lock across ERSM instances. Reject a stale preview. Create and verify a pre-change backup and any required outgoing checkpoints.
+3. **Stage and verify.** Write a temporary file beside the destination. Flush, reopen, validate the roster and checksums, then check permitted byte changes. For whole-save recovery require exact equality with the selected snapshot.
+4. **Replace and record.** Persist a pending operation with the source, recovery reference and before/after hashes. Recheck the game state and live hash immediately before file replacement. Retain the displaced file and verify both it and the installed result. If anything differs unexpectedly, preserve all versions and show recovery options.
+5. **Restart and undo.** Compare pending hashes on startup. Distinguish an unapplied change, a completed change and an unexpected file. Never overwrite an unexpected file automatically. Offer direct undo only if the current hash matches the recorded result. After further play, offer to restore the outgoing character individually or review a separate full recovery.
+
+## Release checks
+
+- Run `dotnet build ERSM.slnx -c Release` and `dotnet test ERSM.slnx -c Release --no-build`. Extend the existing synthetic fixtures and add tests for storage, scheduling, recovery, slot operations and each editor group as they ship.
+- Keep personal saves and backups out of Git. Use disposable same-account saves for in-game tests. Compare roster details with **Load Game**, load the changed character and an untouched one, save, quit, reopen and verify both. Confirm undo or checkpoint recovery after another session.
+- Record results per game build, save version, DLC configuration and operation. Keep unknown combinations read-only and recheck compatibility after updates. Valid checksums alone do not establish that the game can load the result.
+- Publish the tested Windows x64 build with the supported operations and limitations documented. Verify storage and recovery across application upgrades.
