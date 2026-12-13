@@ -40,7 +40,7 @@ public sealed partial class BackupStore
         return records.OrderByDescending(r => r.CapturedUtc).ToList();
     }
 
-    internal BackupRecord? Latest() => Index(out _).FirstOrDefault();
+    internal BackupRecord? Latest() => Index(out _).FirstOrDefault(r => r.Checkpoint == null);
 
     internal (BackupRecord? Latest, string? Warning) Automatic(BackupTrigger reason)
     {
@@ -50,7 +50,7 @@ public sealed partial class BackupStore
 
         var index = Index(out bool incomplete);
         string? warning = incomplete ? "Cleanup suspended. Check unreadable backup records." : null;
-        var latest = index.FirstOrDefault();
+        var latest = index.FirstOrDefault(r => r.Checkpoint == null);
         if (latest != null && Hash(_profile.FilePath) == latest.Sha256)
         {
             Verify(latest);
@@ -68,7 +68,7 @@ public sealed partial class BackupStore
     private void Prune(List<BackupRecord> newestFirst, int keep)
     {
         // Only these short-lived records can expire. Recovery operations, manual captures
-        // and future checkpoint types keep their own durable references.
+        // and character checkpoints keep their own durable references.
         var operation = ReadOperation();
         var expired = newestFirst.Where(r => r.Id != operation?.Source && !r.Pinned && r.Label == null &&
             r.Trigger is BackupTrigger.Baseline or BackupTrigger.Interval or BackupTrigger.GameExit)

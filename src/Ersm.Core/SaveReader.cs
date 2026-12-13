@@ -24,7 +24,18 @@ public static class SaveReader
     private const int SummaryOffset = 0x1964;
     private const int ProfileSize = 0x24C;
 
-    public static SaveRoster Read(string path, ulong? expectedSteamId = null)
+    public static SaveRoster ReadWithHash(string path, out string hash, ulong? expectedSteamId = null)
+    {
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var roster = Read(path, expectedSteamId, digest);
+        hash = Convert.ToHexStringLower(digest.GetHashAndReset());
+        return roster;
+    }
+
+    public static SaveRoster Read(string path, ulong? expectedSteamId = null) =>
+        Read(path, expectedSteamId, null);
+
+    private static SaveRoster Read(string path, ulong? expectedSteamId, IncrementalHash? digest)
     {
         // Allow the game and Steam to write or replace the save during inspection.
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read,
@@ -34,6 +45,7 @@ public static class SaveReader
 
         Span<byte> header = stackalloc byte[HeaderSize];
         file.ReadExactly(header);
+        digest?.AppendData(header);
         if (!header[..4].SequenceEqual("BND4"u8) || ReadUInt32LittleEndian(header[0xC..]) != EntryCount
             || ReadUInt64LittleEndian(header[0x10..]) != 0x40 || ReadUInt64LittleEndian(header[0x20..]) != 0x20
             || ReadUInt64LittleEndian(header[0x28..]) != HeaderSize)
@@ -58,6 +70,7 @@ public static class SaveReader
 
                 var entry = buffer.AsSpan(0, size);
                 file.ReadExactly(entry);
+                digest?.AppendData(entry);
                 // MD5 is the game's on-disk checksum, not a guarantee of authenticity.
                 if (!entry[..16].SequenceEqual(MD5.HashData(entry[16..])))
                     throw new InvalidDataException($"Checksum mismatch in save entry {i}. Refresh or try another copy.");

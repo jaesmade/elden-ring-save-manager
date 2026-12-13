@@ -1,13 +1,16 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using static Ersm.Core.BackupFiles;
 
 namespace Ersm.Core;
 
-public enum BackupTrigger { Manual, Baseline, Interval, GameExit, BeforeChange }
+public enum BackupTrigger { Manual, Baseline, Interval, GameExit, BeforeChange, Checkpoint }
 
 public sealed record BackupRecord(int Schema, Guid Id, ulong SteamId, uint SaveVersion,
     DateTime CapturedUtc, DateTime SourceUtc, BackupTrigger Trigger, string Sha256, long Bytes,
-    string? Label = null, bool Pinned = false);
+    string? Label = null, bool Pinned = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    CheckpointData? Checkpoint = null);
 
 public sealed record BackupEntry(BackupRecord Record, SaveRoster? Roster, string? Error);
 public sealed record BackupHistory(IReadOnlyList<BackupEntry> Entries, long SnapshotBytes, int InvalidRecords);
@@ -47,7 +50,8 @@ public sealed partial class BackupStore
 
     internal Action<string, string> CopySource { get; init; } = Copy;
 
-    private BackupRecord CaptureLocked(BackupTrigger reason, string? label)
+    private BackupRecord CaptureLocked(BackupTrigger reason, string? label,
+        CheckpointData? checkpoint = null, string? expectedHash = null)
     {
         Directory.CreateDirectory(Snapshots);
         for (int attempt = 0; ; attempt++)
@@ -60,13 +64,13 @@ public sealed partial class BackupStore
                 {
                     var before = SourceStamp();
                     CopySource(_profile.FilePath, temp);
-                    var roster = SaveReader.Read(temp, _profile.SteamId);
-                    string hash = Hash(temp);
+                    var roster = SaveReader.ReadWithHash(temp, out string hash, SteamId);
                     if (Hash(_profile.FilePath) != hash || SourceStamp() != before)
                         throw new IOException("Save changed during backup. Wait for Steam to finish and retry.");
 
                     record = new(1, Guid.NewGuid(), roster.SteamId, roster.Version, DateTime.UtcNow,
-                        before.Modified, reason, hash, before.Length, label);
+                        before.Modified, reason, hash, before.Length, label, Checkpoint: checkpoint);
+                    ValidateCheckpoint(record, roster);
                 }
                 catch (Exception ex) when (attempt < 2 && ex is IOException or InvalidDataException)
                 {
@@ -74,6 +78,8 @@ public sealed partial class BackupStore
                     continue;
                 }
 
+                if (expectedHash != null && expectedHash != record.Sha256)
+                    throw new InvalidDataException("Save changed since selection. Refresh and select the character again.");
                 string snapshot = Snapshot(record.Sha256);
                 if (File.Exists(snapshot))
                     Verify(record);
@@ -98,7 +104,9 @@ public sealed partial class BackupStore
         if (record.Schema != 1 || record.Id == Guid.Empty || path != Metadata(record.Id)
             || record.SteamId != _profile.SteamId || record.SaveVersion == 0 || record.Bytes <= 0
             || record.CapturedUtc.Kind != DateTimeKind.Utc || record.SourceUtc.Kind != DateTimeKind.Utc
-            || !Enum.IsDefined(record.Trigger) || !IsHash(record.Sha256))
+            || !Enum.IsDefined(record.Trigger) || !IsHash(record.Sha256)
+            || (record.Trigger == BackupTrigger.Checkpoint) != (record.Checkpoint != null)
+            || (record.Checkpoint != null && string.IsNullOrWhiteSpace(record.Label)))
             throw new InvalidDataException("Incomplete or incompatible backup record.");
         return record;
     }
@@ -107,15 +115,18 @@ public sealed partial class BackupStore
     {
         string path = Snapshot(record.Sha256);
         using var guard = File.OpenRead(path);
-        if (guard.Length != record.Bytes || Hash(path) != record.Sha256)
+        var roster = SaveReader.ReadWithHash(path, out string hash, SteamId);
+        if (guard.Length != record.Bytes || hash != record.Sha256)
             throw new InvalidDataException("Snapshot size or SHA-256 mismatch.");
-        var roster = SaveReader.Read(path, _profile.SteamId);
         if (roster.Version != record.SaveVersion)
             throw new InvalidDataException("Snapshot version differs from its record.");
+        ValidateCheckpoint(record, roster);
         return roster;
     }
 
-    public BackupHistory History()
+    public BackupHistory History() => ReadHistory(checkpoints: false);
+
+    private BackupHistory ReadHistory(bool checkpoints)
     {
         var entries = new List<BackupEntry>();
         var verified = new Dictionary<string, SaveRoster>();
@@ -127,6 +138,7 @@ public sealed partial class BackupStore
                 BackupRecord record;
                 try { record = ReadRecord(path); }
                 catch (Exception ex) when (IsFileError(ex)) { invalid++; continue; }
+                if ((record.Checkpoint != null) != checkpoints) continue;
 
                 try
                 {
@@ -134,6 +146,7 @@ public sealed partial class BackupStore
                         verified[record.Sha256] = roster = Verify(record);
                     if (record.SaveVersion != roster.Version || record.Bytes != new FileInfo(Snapshot(record.Sha256)).Length)
                         throw new InvalidDataException("Snapshot metadata mismatch.");
+                    ValidateCheckpoint(record, roster);
                     entries.Add(new(record, roster, null));
                 }
                 catch (Exception ex) when (IsFileError(ex)) { entries.Add(new(record, null, ex.Message)); }
