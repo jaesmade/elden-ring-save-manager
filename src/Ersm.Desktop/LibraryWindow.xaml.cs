@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using Ersm.Core;
 
@@ -6,20 +8,23 @@ namespace Ersm.Desktop;
 public partial class LibraryWindow : Window
 {
     private readonly CharacterLibrary _library;
+    private readonly BackupStore? _destination;
+    public Guid? Exported { get; private set; }
 
-    public LibraryWindow(CharacterLibrary library, Guid? selected = null)
+    public LibraryWindow(CharacterLibrary library, Guid? selected = null, BackupStore? destination = null)
     {
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _library = library;
+        _destination = destination;
         Accounts.Items.Add("All accounts");
         foreach (ulong account in library.Entries.Select(r => r.SteamId).Distinct().Order())
             Accounts.Items.Add(account);
         Accounts.SelectedIndex = 0;
         Accounts.SelectionChanged += (_, _) => Filter();
         Search.TextChanged += (_, _) => Filter();
-        Entries.SelectionChanged += (_, _) => Selection.Content = Entries.SelectedItem;
+        Entries.SelectionChanged += (_, _) => UpdateSelection();
         Warning.Text = library.Unavailable > 0 ? $"{library.Unavailable} unreadable or unverified records skipped." : "";
         Filter(selected);
     }
@@ -39,7 +44,51 @@ public partial class LibraryWindow : Window
         Reference.Content = null;
         Reference.Visibility = Visibility.Collapsed;
         Compare.Content = "Compare versions";
-        Status.Text = rows.Count == 1 ? "1 verified checkpoint" : $"{rows.Count} verified checkpoints";
+        UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        Selection.Content = Entries.SelectedItem;
+        Transfer.IsEnabled = false;
+        if (Reference.Content != null) return;
+        string count = Entries.Items.Count == 1 ? "1 verified checkpoint" : $"{Entries.Items.Count} verified checkpoints";
+        if (Entries.SelectedItem is not Row row) { Status.Text = count; return; }
+        if (_destination?.SteamId != row.Record.SteamId)
+            Status.Text = $"To create a copy, select Steam account {row.Record.SteamId} on the dashboard.";
+        else if (row.Record.SaveVersion != 260)
+            Status.Text = "Only version 260 checkpoints support character copies.";
+        else
+        {
+            Transfer.IsEnabled = true;
+            Status.Text = $"{count}   ·   Copy from Steam account {_destination.SteamId}";
+        }
+    }
+
+    private async void PreviewTransfer(object sender, RoutedEventArgs e)
+    {
+        if (_destination == null || Entries.SelectedItem is not Row row) return;
+        IsEnabled = false;
+        Status.Text = "Verifying the checkpoint and current Steam save…";
+        try
+        {
+            var preview = await Task.Run(() => _destination.PreviewCharacter(row.Record));
+            if (!IsLoaded) return;
+            IsEnabled = true;
+            UpdateSelection();
+            var dialog = new TransferWindow(_destination, preview) { Owner = this };
+            dialog.ShowDialog();
+            if (dialog.Exported)
+            {
+                Exported = row.Record.Id;
+                Close();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+        {
+            Status.Text = $"Cannot preview character. {ex.Message}";
+        }
+        finally { IsEnabled = true; }
     }
 
     private void ToggleComparison(object sender, RoutedEventArgs e)
@@ -47,6 +96,7 @@ public partial class LibraryWindow : Window
         if (Reference.Content is Row first) { Filter(first.Record.Id); return; }
         if (Entries.SelectedItem is not Row row) return;
         Reference.Content = row;
+        Transfer.IsEnabled = false;
         Reference.Visibility = Visibility.Visible;
         Compare.Content = "End comparison";
         Status.Text = "Select a checkpoint to compare with the one on the left.";

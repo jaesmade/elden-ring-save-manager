@@ -116,13 +116,24 @@ public partial class MainWindow : Window
         if (_loading) return;
         _loading = true;
         LoadingMessage.Text = "Verifying checkpoints…";
-        Loading.Visibility = Visibility.Visible;
-        IsEnabled = false;
-        CharacterLibrary library;
+        var destination = Profiles.SelectedItem is SaveView { FolderId: ulong id, Roster: not null }
+            ? _monitors[id].Store : null;
         try
         {
-            library = await Task.Run(() => CharacterLibrary.Load(
-                SteamProfile.WithHistory().Select(profile => new BackupStore(profile))));
+            while (IsLoaded)
+            {
+                Loading.Visibility = Visibility.Visible;
+                IsEnabled = false;
+                var library = await Task.Run(() => CharacterLibrary.Load(
+                    SteamProfile.WithHistory().Select(profile => new BackupStore(profile))));
+                IsEnabled = true;
+                Loading.Visibility = Visibility.Collapsed;
+                if (!IsLoaded) return;
+                var window = new LibraryWindow(library, selected, destination) { Owner = this };
+                window.ShowDialog();
+                if (window.Exported == null) break;
+                selected = window.Exported;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -135,7 +146,6 @@ public partial class MainWindow : Window
             Loading.Visibility = Visibility.Collapsed;
             _loading = false;
         }
-        if (IsLoaded) new LibraryWindow(library, selected) { Owner = this }.ShowDialog();
     }
 
     private void OpenHistory(bool capture)

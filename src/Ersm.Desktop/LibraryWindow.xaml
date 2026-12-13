@@ -31,6 +31,8 @@
     </Window.Resources>
     <DockPanel Background="#111617" Margin="24,22">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button x:Name="Transfer" DockPanel.Dock="Right" Click="PreviewTransfer" Content="Restore or duplicate…"
+                    Margin="10,0,0,0" Background="{StaticResource Gold}" Foreground="#211D15"/>
             <Button x:Name="Compare" DockPanel.Dock="Right" Click="ToggleComparison" Content="Compare versions"
                     Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Gold}"/>
             <TextBlock FontFamily="Georgia" FontSize="28" Text="Character library"/>
@@ -49,7 +51,7 @@
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <Button IsCancel="True" Content="Close" DockPanel.Dock="Right"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                 <TextBlock x:Name="Warning" Foreground="#EBA790" TextWrapping="Wrap"/>
             </StackPanel>
         </DockPanel>

@@ -1,6 +1,6 @@
 # ERSM · Implementation plan
 
-**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Save formats 251 and 260 have been read locally. Neither has been approved for writing.
+**Current build** — Milestones 1.1 and 1.2 provide verified manual and scheduled backups, retention and export. Milestone 1.3 provides a whole-save preview and a disposable recovery and undo test path. Milestone 2.1 adds the character library and checkpoint comparison. Milestone 2.2 supports same-account restore and duplication in new version 260 copies. Save formats 251 and 260 have been read locally. Neither has been approved for live replacement.
 
 **Remaining Phase 1 release gate** — Validate full recovery and undo in game on disposable same-account saves. Record game build, save version and DLC configuration before enabling any confirmed live replacement.
 
@@ -65,6 +65,8 @@ Allow searching, filtering by account, comparing versions and extracting one cha
 **Acceptance** — Create two checkpoints from one save, restart and retrieve both from one snapshot. Cover duplicate names, Unicode, deleted slots with stale data and more than ten archived characters.
 
 ### 2.2 Restore and duplicate on copies
+
+**Status** — Implemented for new files. Synthetic tests cover slot isolation, outgoing checkpoint recovery and disposable undo. In-game load, save, reopen and undo checks remain pending for each game build and DLC configuration.
 
 Build the candidate from the **current destination save**. Copy the selected character entry and its matching load-screen profile. Update the destination active flag and affected checksums. Preserve all other character entries, unrelated global settings and regulation data. Validate source and destination account, slot version and compatibility before copying. Use the [community character operations](https://elden-ring-save-manager.readthedocs.io/en/stable/user-guide/character-management/) as a reference and verify the layout independently.
 

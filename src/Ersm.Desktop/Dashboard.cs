@@ -73,7 +73,7 @@ public sealed record SlotView(SaveSlot Slot)
     public bool Empty => Slot.Character == null;
     public string Name => Slot.Character?.Name ?? "Empty slot";
     public string Level => Slot.Character?.Level.ToString() ?? "—";
-    public string Summary => $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
+    public string Summary => Empty ? $"{Number}   ·   {Name}" : $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
     public string Playtime => Slot.Character?.Playtime is TimeSpan time
         ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
 }

@@ -24,7 +24,18 @@ Choose **Save checkpoint** beside an occupied slot. Enter a label and optional n
 
 Open **Character library** to search names, labels and notes or filter by Steam account. Select a checkpoint and choose **Compare versions** to keep it on the left while you select another on the right. Each checkpoint has its own ID, even when names and labels repeat.
 
-The library can hold more than ten characters. Each checkpoint retains the **entire save** under its original account, including other characters. Identical snapshots share storage. Checkpoints do not expire with automatic backups. Labels and notes stay in the library. Restoring or duplicating a character is unavailable in this build.
+The library can hold more than ten characters. Each checkpoint retains the **entire save** under its original account, including other characters. Identical snapshots share storage. Checkpoints do not expire with automatic backups. Labels and notes stay in the library.
+
+## Restore or duplicate on a copy
+
+1. Close Elden Ring and wait for Steam Cloud to finish. On the dashboard, select the Steam account whose current save will form the basis of the copy. A file opened through **Open save** can supply a checkpoint only.
+2. Open **Character library**, select a checkpoint from that account and choose **Restore or duplicate**. End any side-by-side library comparison first.
+3. Review the destination and incoming character. Use the suggested empty slot to duplicate a character, or choose an occupied slot to restore a checkpoint there. A full roster requires an explicit selection.
+4. Confirm the slot and choose **Export new save**. Pick a new `.sl2` file outside the game and ERSM storage folders. The exported file contains the entire current save with the selected slot changed. Use **Open save** to check the resulting roster.
+
+ERSM verifies a full backup of the current save and archives an occupied destination in the library before publishing the copy. Both are protected from cleanup and can remain after a failed export. If the current save changes during preview, start again with a fresh preview.
+
+**Experimental, version 260 only.** The current save and checkpoint must match the selected account. ERSM checks the selected slot versions and looks for the observed version 260 account marker. This is a limited compatibility check. In-game loading and DLC compatibility have not been tested. ERSM never installs the exported copy or replaces a live save.
 
 ## Automatic backups
 
