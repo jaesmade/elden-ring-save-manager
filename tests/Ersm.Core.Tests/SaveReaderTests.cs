@@ -81,6 +81,15 @@ public sealed class SaveReaderTests : IDisposable
     }
 
     [Fact]
+    public void AllowsAConcurrentGameWriterThatSharesReadAccess()
+    {
+        new SampleSave().Write(FilePath);
+        using var game = File.Open(FilePath, FileMode.Open, FileAccess.Write, FileShare.Read);
+
+        Assert.Equal(Account, SaveReader.Read(FilePath).SteamId);
+    }
+
+    [Fact]
     public void HandlesTruncatedMissingAndLockedFiles()
     {
         Assert.Throws<FileNotFoundException>(() => SaveReader.Read(FilePath));

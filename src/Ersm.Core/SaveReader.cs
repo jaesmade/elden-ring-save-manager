@@ -26,8 +26,9 @@ public static class SaveReader
 
     public static SaveRoster Read(string path, ulong? expectedSteamId = null)
     {
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
-            bufferSize: 4096, FileOptions.SequentialScan);
+        // Allow the game and Steam to write or replace the save during inspection.
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete, bufferSize: 4096, FileOptions.SequentialScan);
         if (file.Length != FileSize)
             throw new InvalidDataException("Unexpected save size. Select a complete Elden Ring PC save.");
 
