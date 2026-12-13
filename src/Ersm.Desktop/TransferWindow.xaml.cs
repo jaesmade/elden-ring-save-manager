@@ -20,7 +20,10 @@ public partial class TransferWindow : Window
         Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
     }
 
-    public TransferWindow(BackupStore store, SaveView view) : this()
+    public TransferWindow(BackupStore store, SaveView view) : this(store, view,
+        view.Roster!.Slots.First(s => s.Character != null).Number, null) { }
+
+    public TransferWindow(BackupStore store, SaveView view, int first, int? second) : this()
     {
         Title = "ERSM  •  Swap slots";
         Heading.Text = "Swap slots on a copy";
@@ -32,7 +35,8 @@ public partial class TransferWindow : Window
         Confirm.Content = "I reviewed both slots, closed the game and waited for Steam Cloud to finish.";
         FirstSlot.ItemsSource = view.Slots;
         Targets.ItemsSource = view.Slots;
-        FirstSlot.SelectedItem = FirstSlot.Items.Cast<SlotView>().First(s => !s.Empty);
+        FirstSlot.SelectedIndex = first - 1;
+        Targets.SelectedIndex = (second ?? 0) - 1;
         FirstSlot.SelectionChanged += (_, _) => UpdateSwap(store, view);
         Targets.SelectionChanged += (_, _) => UpdateSwap(store, view);
         UpdateSwap(store, view);

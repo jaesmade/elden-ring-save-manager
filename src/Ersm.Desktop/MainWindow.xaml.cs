@@ -22,7 +22,13 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _timer.Tick += async (_, _) => await PollAsync();
-        Profiles.SelectionChanged += (_, _) => UpdateBackupStatus();
+        Profiles.SelectionChanged += (_, _) =>
+        {
+            CancelSlotDrag();
+            UpdateBackupStatus();
+        };
+        _dragScroll.Tick += (_, _) => ScrollDuringDrag(Mouse.GetPosition(RosterScroll));
+        Deactivated += (_, _) => CancelSlotDrag();
         Loaded += async (_, _) =>
         {
             _timer.Start();
@@ -34,6 +40,7 @@ public partial class MainWindow : Window
     private async Task ReloadAsync(bool selectLocal = false)
     {
         if (_loading) return;
+        CancelSlotDrag();
         _loading = true;
         Actions.IsEnabled = Profiles.IsEnabled = false;
         LoadingMessage.Text = "Reading saves…";

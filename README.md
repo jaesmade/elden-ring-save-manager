@@ -39,7 +39,9 @@ ERSM verifies a full backup of the current save and archives an occupied destina
 
 ## Swap slots on a copy
 
-Select a version 260 Steam save on the dashboard and choose **Swap slots**. Pick two different slots and review where both characters will end up. At least one slot must be occupied. Close the game, wait for Steam Cloud, confirm both slots and choose **Export new save**.
+Select a version 260 Steam save on the dashboard. Drag a character row onto another character to exchange their slots, or onto an empty slot to move the character. Hold near the top or bottom of the roster to scroll. Press **Esc** or release outside the roster to cancel. You can also choose **Swap slots** and pick the two slots with the keyboard.
+
+Dropping opens a preview with both slots selected. Review where each character will end up, close the game, wait for Steam Cloud, confirm both slots and choose **Export new save**.
 
 ERSM protects the current file with one full backup. The new copy exchanges the two complete entries, including an existing empty slot if selected. No character is deleted. Use **Save checkpoint** to archive a character without changing the roster.
 

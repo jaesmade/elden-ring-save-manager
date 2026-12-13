@@ -4,6 +4,12 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · Drag-and-drop slot swaps
+
+- Drag a character onto another occupied or empty slot on a version 260 Steam roster. The dashboard highlights the destination, scrolls at the edges and opens the swap preview with both slots selected. **Esc** cancels the drag. **Swap slots** remains available for keyboard users.
+- Dropping only selects the pair. Export still requires confirmation, protects the original with a full backup and writes a new copy. Save compatibility, retention and recovery are unchanged.
+- Offscreen WPF checks with synthetic saves covered duplicate names, empty destinations, source and target highlights, cancelled drags, scrolling to both ends and the unconfirmed preview. In-game behavior remains unverified.
+
 ### 2026-12-14 · 2.3 Slot swaps and character portability
 
 - Added **Export character** and **Import character** in the library. A version 1 `.ersmchar` package holds one version 260 character, its profile and its original Steam ID. Imports use the existing same-account destination preview, full backup and outgoing checkpoint procedure. Only a new save copy is produced.

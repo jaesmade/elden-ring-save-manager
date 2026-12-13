@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     <SolidColorBrush x:Key="Gold" Color="#E3C18B" />
     <SolidColorBrush x:Key="Light" Color="#F1ECE1" />
     <SolidColorBrush x:Key="Muted" Color="#A4A9A8" />
@@ -106,6 +107,9 @@
                     <ColumnDefinition Width="90"/>
                     <ColumnDefinition Width="146"/>
                 </Grid.ColumnDefinitions>
+                <Path x:Name="Grip" Visibility="Collapsed" Fill="{StaticResource Muted}" Margin="-14,0,0,0"
+                      HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Drag to swap slots"
+                      Data="M0,0h2v2h-2Z M4,0h2v2h-2Z M0,5h2v2h-2Z M4,5h2v2h-2Z M0,10h2v2h-2Z M4,10h2v2h-2Z"/>
                 <TextBlock x:Name="Index" Text="{Binding Number}" Foreground="{StaticResource Gold}" FontFamily="Consolas" VerticalAlignment="Center"/>
                 <Grid Grid.Column="1">
                     <Path x:Name="Gem" Data="M 6,0 L 11,7 6,14 1,7 Z M 6,3 L 8.5,7 6,11 3.5,7 Z"
@@ -124,6 +128,22 @@
             <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                 <Setter TargetName="Row" Property="Background" Value="#212726"/>
             </Trigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding DataContext.CanSwap, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True"/>
+                    <Condition Binding="{Binding Empty}" Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Grip" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Row" Property="Cursor" Value="SizeAll"/>
+            </MultiDataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Source">
+                <Setter TargetName="Row" Property="Opacity" Value=".55"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Target">
+                <Setter TargetName="Row" Property="Background" Value="#393229"/>
+                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Gold}"/>
+                <Setter TargetName="Row" Property="BorderThickness" Value="1"/>
+            </DataTrigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
                 <Setter TargetName="Checkpoint" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
