@@ -4,6 +4,11 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · Milestone 2.4 roadmap
+
+- Documented the scope and acceptance checks for character management in [milestone 2.4](PLAN.md#24-delete-copy-and-create-characters). Consolidated the earlier slot removal proposal under deletion and clarified which character parsing work precedes Phase 3.
+- Checked the roadmap sequence and internal links. This documentation update leaves the app, save compatibility, backups and recovery unchanged.
+
 ### 2026-12-14 · Drag-and-drop slot swaps
 
 - Drag a character onto another occupied or empty slot on a version 260 Steam roster. The dashboard highlights the destination, scrolls at the edges and opens the swap preview with both slots selected. **Esc** cancels the drag. **Swap slots** remains available for keyboard users.

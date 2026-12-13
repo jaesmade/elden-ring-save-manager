@@ -9,7 +9,7 @@
 | Phase | What players can do | Required demonstration |
 | --- | --- | --- |
 | 1. Backups and recovery | Keep a history of saves and recover a chosen version. | Recover a byte-identical save after a simulated failure. |
-| 2. Character management | Archive, duplicate, import, restore and rearrange individual characters. | Restore Mira's older checkpoint while Rowan keeps every minute of newer progress. |
+| 2. Character management | Create, copy, delete, archive, import, restore and rearrange characters. | Create a character, copy it to another save, delete and recover the copy while preserving the other nine slots. |
 | 3. Advanced editor | Preview and apply supported character changes in stages. | Load, save, reopen and undo each enabled edit on disposable saves. |
 
 Each numbered milestone below is a separate unit of work. Commit working increments and their tests following [AGENTS.md](AGENTS.md). Keep the [README](README.md) aligned with features that have shipped.
@@ -83,13 +83,43 @@ Offer an empty slot first. With a full roster, require an explicit destination. 
 
 ### 2.3 Expand slot operations and portability
 
-**Status** — Slot swaps and single-character packages are implemented for new files. Non-destructive archiving uses **Save checkpoint**. Before enabling **Archive and free slot**, verify a newly emptied slot in game on disposable saves and confirm the archived character can return. Swapping an existing inactive slot does not validate creating one.
+**Status** — Slot swaps and single-character packages are implemented for new files. **Save checkpoint** keeps the character on the roster. The proposed **Archive and free slot** action is now part of **Delete character** in milestone 2.4.
 
 - Add **Swap slots** as one operation with a two-slot preview and one undo record. Test both directions and identical names.
-- Add **Archive and free slot** only after the archive is verified and the empty-slot representation has passed in-game testing. Keep **Archive** alone non-destructive.
 - Add a versioned single-character export with the selected entry, matching summary, account, compatibility metadata and content hashes. Exclude unrelated characters. Validate lengths, ownership, checksums and format on import, then use the same destination preview and recovery procedure.
 
-**Acceptance** — Round-trip a character through export and import. Reject truncated packages and account mismatches. Verify that swapping twice restores the original and an archived character can return to a free slot.
+**Acceptance** — Round-trip a character through export and import. Reject truncated packages and account mismatches. Verify that swapping twice restores the original and an archived character can return to an existing free slot.
+
+### 2.4 Delete, copy and create characters
+
+**Status** — Planned. Start with version 260 Windows Steam saves and export each result to a new file. Keep live replacement disabled. Implement and test the three actions independently in the order below.
+
+Use the selected Steam roster as the destination. Offer **Copy character** and **Delete character** on occupied rows, **Create character** and **Copy here** on empty rows. Keep drag-and-drop for swaps. Preview the affected slots and the roster before and after the change. Identify each selection by file path, save hash and slot number so duplicate names stay distinct.
+
+#### 2.4.1 Copy within a save or from another save
+
+- Choose **This save** or **Other save**. For another save, open a read-only `.sl2` or `.bak` and show its account, timestamp and roster. Select an occupied source directly, without requiring a manual checkpoint or package export.
+- Suggest the first empty destination. Block copying a slot onto itself in the same save. Allow matching slot numbers across different saves. For an occupied target, require explicit replacement confirmation and verify an outgoing checkpoint first. A full roster must never trigger automatic replacement.
+- Reuse the 2.2 transfer path. Verify both saves, matching Steam ownership and format, then recheck both hashes before export. Copy the complete character and profile into the destination baseline. Preserve the source character and all unrelated destination data.
+
+**Acceptance** — Duplicate slot 03 into slot 07 in the same save, then copy slot 03 from another save into slot 03 and recover the displaced character. Test empty sources, duplicate names, full rosters, cancellation, changed files, corrupt saves and incompatible accounts or versions.
+
+#### 2.4.2 Delete a character and recover it
+
+- Show the exact slot, name, level and playtime being removed. Explain that the exported roster will have a free slot and the character will remain recoverable in the library. Require explicit confirmation, a verified full backup and a protected **Before deletion** checkpoint. Leave existing checkpoints and backups intact.
+- Compare disposable saves before and after an in-game deletion to establish how the entry, load-screen profile, active flag and checksums change. Verify which bytes may remain inactive. Keep deletion unavailable until the empty slot can be loaded, reused and restored safely. Swapping an existing empty slot does not prove deletion works.
+
+**Acceptance** — Delete one of two identically named characters, reopen the copy, reuse the free slot and restore the deleted character from its checkpoint into another free slot. Verify the last-character case separately. Reject empty slots, stale previews and failed protection without publishing a file.
+
+#### 2.4.3 Create a new character inside ERSM
+
+- Open a creator on an empty slot. Enter a **name**, select a **starting class** and customize **appearance**. Offer body type, face presets and features, skin tone, hair style and color, and eye color. Allow resetting appearance and reviewing all choices before export. Show class starting values and clearly list defaults for other starting choices. If all ten slots are occupied, explain how to free one first.
+- Establish a fresh starting state from controlled, disposable in-game creations. Compare saves that differ by one choice at a time. Implement the minimum versioned reader and writer in `Ersm.Core` needed to initialize a new character. Verify unchanged data round-trips byte for byte before generating entries. Players should not need to supply a starter character.
+- Validate encoded name length and Unicode, class defaults, appearance ranges and combinations. Initialize fresh progress, identity and account data, synchronize the character entry and load-screen profile, set occupancy and recompute required integrity values. Block unsupported choices and incomplete initial states. Never carry over another character's progress.
+
+**Acceptance** — Create a character from an empty slot entirely in ERSM. Test every offered class, distinct appearances, Unicode names, boundary values, invalid inputs, cancellation and a full roster. Compare against equivalent in-game starters. Verify the name, class, appearance and fresh progress in game, then save, quit and reload.
+
+**Milestone exit** — Use the [shared write procedure](#shared-write-procedure) for protection and staging. Reopen each export, verify checksums and compare the other nine slots and unrelated bytes exactly. Confirm both input files remain unchanged. Test interrupted writes and recovery. On disposable saves, create a character, copy it into another save, delete the copy and restore it while retaining newer progress in an unrelated slot. Record the [release checks](#release-checks) separately for each operation.
 
 ## 3. Advanced character editor
 
@@ -97,7 +127,7 @@ Start after Phase 2 passes its recovery and isolation checks. Keep the editor op
 
 ### 3.1 Decode and preview without saving
 
-Build a version-aware character parser in `Ersm.Core`. The current reader exposes load-screen summaries only. Follow the [PC save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) for variable-length sections, character data, duplicated fields and integrity values. Preserve unknown bytes. A decode and re-encode with no edits must produce an identical file.
+Extend the version-aware reader and writer from 2.4.3 to existing characters with varying progress. Follow the [PC save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) for variable-length sections, character data, duplicated fields and integrity values. Preserve unknown bytes. A decode and re-encode with no edits must produce an identical file.
 
 Show **Original**, **Proposed** and any dependent changes. Validate in memory. Allow **Reset**, **Cancel** and **Export edited copy** before offering live apply. Disable unsupported fields with a reason.
 
