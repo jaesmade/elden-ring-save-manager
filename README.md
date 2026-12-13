@@ -1,0 +1,31 @@
+# ERSM · Elden Ring Save Manager
+
+ERSM is a **read-only character dashboard** for the Windows Steam edition of Elden Ring. It shows all ten slots in game order, including empty slots, with names, levels and playtime. The current build has no save-writing, backup or restore functions.
+
+## Using the dashboard
+
+Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the executable and the files in its publish folder together.
+
+- Select a Steam ID in **Save sources**. ERSM scans `%APPDATA%\EldenRing` for numbered account folders containing `ER0000.sl2` and initially displays the most recently modified readable save.
+- Choose **Open save** (Ctrl+O) to inspect a separate `.sl2` file or `.bak` copy. The local selection lasts for this session.
+- Choose **Refresh** (F5) to rescan accounts and reload the roster. If the file is busy or changes while loading, wait for the game and Steam to finish saving and try again.
+
+**Checksums valid** means all twelve PC save entries match their stored checksums. This does not guarantee the game can load a character. The parser reads the load-screen summaries described in the [community save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/). Modded and console formats are outside the current scope.
+
+## Development
+
+Use Windows and the .NET 10 SDK. From the repository root, run the following commands in PowerShell.
+
+~~~powershell
+dotnet build ERSM.slnx -c Release
+dotnet test ERSM.slnx -c Release --no-build
+dotnet run --project src/Ersm.Desktop -c Release --no-build
+~~~
+
+To create the local framework-dependent build, run the following command.
+
+~~~powershell
+dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
+~~~
+
+The automated tests create temporary synthetic saves. See [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
