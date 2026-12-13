@@ -48,6 +48,12 @@ ERSM verifies a full backup of the current save and archives an occupied destina
 
 ERSM leaves both inputs unchanged. It verifies a full backup of the destination and saves any displaced character in **Character library** under **Before copy**. Use **Restore or duplicate** to recover that version. If either input changes, refresh the dashboard and start again. In-game and DLC compatibility remain unverified.
 
+## Preview deletion and prepare recovery
+
+On a version 260 Steam roster, choose the trash icon beside an occupied slot to open **Deletion preview**. Check the slot number, character, level and playtime against the proposed roster. ERSM warns when this is the last character. **Deletion is disabled.** This preview cannot remove a character or export a changed save.
+
+To prepare recovery, close the game, wait for Steam Cloud, check the confirmation and choose **Create backup and checkpoint**. ERSM verifies a full backup and a protected **Before deletion** checkpoint. Both records share the original snapshot and survive automatic cleanup. A failed attempt may leave protective records behind. Choose **Character library** and **Restore or duplicate** to export the checkpoint into a compatible save copy.
+
 ## Swap slots on a copy
 
 Select a version 260 Steam save on the dashboard. Drag a character row onto another character to exchange their slots, or onto an empty slot to move the character. Hold near the top or bottom of the roster to scroll. Press **Esc** or release outside the roster to cancel. You can also choose **Swap slots** and pick the two slots with the keyboard.

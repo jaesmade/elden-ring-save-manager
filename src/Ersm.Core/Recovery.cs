@@ -154,7 +154,7 @@ public sealed partial class BackupStore
             (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))))
             throw new InvalidDataException("Replacement is restricted to disposable version 260 test files.");
         using var accountLock = Lock();
-        RequireClosed();
+        RequireClosed(game);
         RequireHash(path, before);
         if (source != null) RequireRecord(source);
         using var sourceGuard = source == null ? null : File.OpenRead(Snapshot(source.Sha256));
@@ -202,7 +202,7 @@ public sealed partial class BackupStore
             if (export != null)
             {
                 RequireHash(temp, after);
-                RequireClosed();
+                RequireClosed(game);
                 if (change is ImportChange { OtherSave: { } other })
                     RequireHash(other.SourcePath, other.SourceHash);
                 RequireHash(path, before);
@@ -216,7 +216,7 @@ public sealed partial class BackupStore
             WriteJson(Journal, operation, overwrite: true);
             checkpoint?.Invoke(RecoveryStep.Journaled);
             RequireHash(temp, operation.After);
-            RequireClosed();
+            RequireClosed(game);
             RequireHash(path, operation.Before);
             File.Replace(temp, path, displaced);
             checkpoint?.Invoke(RecoveryStep.Replaced);
@@ -225,11 +225,11 @@ public sealed partial class BackupStore
             SaveReader.Read(path, _profile.SteamId);
         }
         finally { File.Delete(temp); }
+    }
 
-        void RequireClosed()
-        {
-            if (game() != GameState.Closed)
-                throw new InvalidDataException("Confirm the game has closed and wait for Steam Cloud to finish.");
-        }
+    private static void RequireClosed(Func<GameState> game)
+    {
+        if (game() != GameState.Closed)
+            throw new InvalidDataException("Confirm the game has closed and wait for Steam Cloud to finish.");
     }
 }

@@ -116,9 +116,9 @@ public partial class MainWindow : Window
     {
         if (_loading || e.OriginalSource is not Button { DataContext: SlotView slot } button
             || Profiles.SelectedItem is not SaveView { Roster: { } roster, Sha256: not null } view) return;
-        if (button.Name == "Copy" && view.CanCopy && view.FolderId is ulong id)
+        if (button.Name is "Copy" or "DeletionPreview" && view.CanCopy && view.FolderId is ulong id)
         {
-            await OpenCopyAsync(_monitors[id].Store, view.Sha256, slot);
+            await OpenSlotPreviewAsync(_monitors[id].Store, view.Sha256, slot, button.Name == "DeletionPreview");
             return;
         }
         if (button.Name != "Checkpoint" || slot.Empty) return;
@@ -128,17 +128,22 @@ public partial class MainWindow : Window
         if (dialog.Saved != null) await OpenLibraryAsync(dialog.Saved.Id);
     }
 
-    private async Task OpenCopyAsync(BackupStore store, string hash, SlotView slot)
+    private async Task OpenSlotPreviewAsync(BackupStore store, string hash, SlotView slot, bool deletion)
     {
         _loading = true;
         LoadingMessage.Text = "Verifying the selected save…";
         Loading.Visibility = Visibility.Visible;
         Actions.IsEnabled = Profiles.IsEnabled = false;
-        CopyPreview preview;
-        try { preview = await Task.Run(() => store.PreviewCopy(hash)); }
+        TransferWindow dialog;
+        try
+        {
+            dialog = deletion
+                ? new TransferWindow(store, await Task.Run(() => store.PreviewDeletion(hash, slot.Slot.Number)))
+                : new TransferWindow(store, await Task.Run(() => store.PreviewCopy(hash)), slot);
+        }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            if (IsLoaded) MessageBox.Show(this, ex.Message, "Cannot copy character", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (IsLoaded) MessageBox.Show(this, ex.Message, "Cannot preview character", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         finally
@@ -147,7 +152,9 @@ public partial class MainWindow : Window
             Actions.IsEnabled = Profiles.IsEnabled = true;
             _loading = false;
         }
-        if (IsLoaded) new TransferWindow(store, preview, slot) { Owner = this }.ShowDialog();
+        if (!IsLoaded) return;
+        dialog.Owner = this;
+        dialog.ShowDialog();
     }
 
     private async void ShowLibrary(object sender, RoutedEventArgs e) => await OpenLibraryAsync();

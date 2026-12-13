@@ -24,6 +24,8 @@
                        AutomationProperties.LiveSetting="Polite" Margin="0,0,0,12"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="Cancel" IsCancel="True" Content="Cancel"/>
+                <Button x:Name="Protect" Content="Create backup and checkpoint" Visibility="Collapsed"
+                        IsEnabled="False" Margin="12,0,0,0" Background="{StaticResource Gold}" Foreground="#211D15"/>
                 <Button x:Name="Export" Click="CreateCopy" Content="Export new save…" Margin="12,0,0,0"
                         IsEnabled="False" Background="{StaticResource Gold}" Foreground="#211D15"/>
             </StackPanel>
@@ -40,7 +42,9 @@
                         <TextBlock x:Name="CopyDetails" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
-                <UniformGrid Rows="1">
+                <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
+                           Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"/>
+                <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
                         <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>
                         <ComboBox x:Name="FirstSlot" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
@@ -76,7 +80,7 @@
                 <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
                     <UniformGrid Rows="1" Background="#202727">
                         <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT STEAM SAVE"/>
-                        <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="EXPORTED SAVE"/>
+                        <TextBlock x:Name="AfterLabel" Style="{StaticResource Label}" Margin="12,7" Text="EXPORTED SAVE"/>
                     </UniformGrid>
                     <ItemsControl x:Name="CopyRows" Background="#171D1E">
                         <ItemsControl.ItemTemplate>

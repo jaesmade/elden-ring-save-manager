@@ -106,7 +106,7 @@ Use the selected Steam roster as the destination. Offer **Copy character** and *
 
 #### 2.4.2 Delete a character and recover it
 
-**Status** — In progress. The [read-only comparison tool](README.md#compare-a-disposable-in-game-deletion) is available. No paired in-game saves have been evaluated yet. Keep deletion disabled.
+**Status** — In progress. [Deletion preview and recovery preparation](README.md#preview-deletion-and-prepare-recovery) and the [read-only comparison tool](README.md#compare-a-disposable-in-game-deletion) are implemented. Synthetic checks cover protecting a selected character and restoring it after simulated slot reuse. No paired in-game saves have been evaluated yet. Keep deletion disabled.
 
 - Show the exact slot, name, level and playtime being removed. Explain that the exported roster will have a free slot and the character will remain recoverable in the library. Require explicit confirmation, a verified full backup and a protected **Before deletion** checkpoint. Leave existing checkpoints and backups intact.
 - Compare disposable saves before and after an in-game deletion to establish how the entry, load-screen profile, active flag and checksums change. Verify which bytes may remain inactive. Keep deletion unavailable until the empty slot can be loaded, reused and restored safely. Swapping an existing empty slot does not prove deletion works.

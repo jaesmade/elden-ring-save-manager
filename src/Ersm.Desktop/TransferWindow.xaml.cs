@@ -25,6 +25,60 @@ public partial class TransferWindow : Window
 
     private bool ReplacementConfirmed => Replace.Visibility == Visibility.Collapsed || Replace.IsChecked == true;
 
+    private void ShowRosters(SaveRoster current, SaveRoster proposed, int changedSlot)
+    {
+        CopyRows.ItemsSource = current.Slots.Zip(proposed.Slots, (before, after) => new
+        {
+            Before = new SlotView(before).Summary,
+            After = new SlotView(after).Summary,
+            Changed = before.Number == changedSlot
+        });
+    }
+
+    public TransferWindow(BackupStore store, DeletionPreview preview) : this(store)
+    {
+        var slot = new SlotView(preview.Selected);
+        Title = "ERSM  •  Deletion preview";
+        Heading.Text = "Deletion preview";
+        Width = 810;
+        MinWidth = 690;
+        Height = Math.Min(750, SystemParameters.WorkArea.Height);
+        Source.Text = $"Steam ID {store.SteamId}   ·   SL2 v260   ·   {store.SaveFileName}";
+        Source.ToolTip = preview.Destination;
+        SlotPickers.Visibility = SlotCards.Visibility = Export.Visibility = Visibility.Collapsed;
+        DeletionSummary.Visibility = RosterComparison.Visibility = Protect.Visibility = Visibility.Visible;
+        DeletionSummary.Text = $"Slot {slot.Number}   ·   {slot.Name}   ·   {Stats(slot)}";
+        AfterLabel.Text = "PROPOSED ROSTER   ·   PREVIEW ONLY";
+        ShowRosters(preview.Current, preview.Proposed, preview.Selected.Number);
+        Notice.Text = $"Slot {slot.Number} would become free in an exported copy. "
+            + (preview.LastCharacter ? "This is the last character. The proposed roster would be empty. " : "")
+            + "You can save a full backup and a protected “Before deletion” checkpoint now. "
+            + "Use Restore or duplicate in Character library to recover this character.";
+        Status.Text = "Deletion is disabled pending in-game checks. ERSM will leave the roster unchanged.";
+        Confirm.Content = "I closed the game, waited for Steam Cloud and want to create both recovery records.";
+        Confirm.Checked += (_, _) => Protect.IsEnabled = true;
+        Confirm.Unchecked += (_, _) => Protect.IsEnabled = false;
+        Protect.Click += async (_, _) =>
+        {
+            if (Confirm.IsChecked != true || !Panel.IsEnabled) return;
+            Panel.IsEnabled = false;
+            Status.Text = "Verifying the backup and checkpoint…";
+            try
+            {
+                var saved = await Task.Run(() => store.ProtectBeforeDeletion(preview, confirmed: true));
+                Confirm.IsChecked = Confirm.IsEnabled = false;
+                Cancel.Content = "Close";
+                Status.Text = $"Backup verified. Find “{saved.Label}” in Character library. The save is unchanged.";
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+            {
+                Confirm.IsChecked = false;
+                Status.Text = $"Protection failed. {ex.Message} Check Backups and Character library for retained records.";
+            }
+            finally { Panel.IsEnabled = true; }
+        };
+    }
+
     public TransferWindow(BackupStore store, SaveView view) : this(store, view,
         view.Roster!.Slots.First(s => s.Character != null).Number, null) { }
 

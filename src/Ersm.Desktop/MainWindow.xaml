@@ -189,7 +189,7 @@
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="55"/>
                                 <ColumnDefinition Width="90"/>
-                                <ColumnDefinition Width="1.2*" MinWidth="146" MaxWidth="254"/>
+                                <ColumnDefinition Width="1.3*" MinWidth="154" MaxWidth="276"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource Label}" Text="SLOT"/>
                             <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="CHARACTER"/>

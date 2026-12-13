@@ -105,7 +105,7 @@
                     <ColumnDefinition/>
                     <ColumnDefinition Width="55"/>
                     <ColumnDefinition Width="90"/>
-                    <ColumnDefinition Width="1.2*" MinWidth="146" MaxWidth="254"/>
+                    <ColumnDefinition Width="1.3*" MinWidth="154" MaxWidth="276"/>
                 </Grid.ColumnDefinitions>
                 <Path x:Name="Grip" Visibility="Collapsed" Fill="{StaticResource Muted}" Margin="-14,0,0,0"
                       HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Drag to swap slots"
@@ -115,17 +115,22 @@
                     <Path x:Name="Gem" Data="M 6,0 L 11,7 6,14 1,7 Z M 6,3 L 8.5,7 6,11 3.5,7 Z"
                           Fill="{StaticResource Gold}" VerticalAlignment="Center"/>
                     <TextBlock x:Name="Name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"
-                               Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="25,0,12,0"/>
+                               Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="25,0,8,0"/>
                 </Grid>
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
-                <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="6,0,0,0">
-                    <Button x:Name="Copy" Padding="8,5" Margin="3,2" FontSize="13" Content="Copy character"
+                <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="4,0,0,0">
+                    <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy character"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Copy character · Slot {0}}"/>
-                    <Button x:Name="Checkpoint" Padding="8,5" Margin="3,2"
+                    <Button x:Name="Checkpoint" Padding="6,5" Margin="2,2"
                             Content="Save checkpoint" Foreground="{StaticResource Gold}" FontSize="13"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Save checkpoint for slot {0}}"/>
+                    <Button x:Name="DeletionPreview" Visibility="Collapsed" Padding="5,5" Margin="2,2"
+                            ToolTip="Preview deletion and prepare recovery. Deletion is disabled."
+                            AutomationProperties.Name="{Binding Summary, StringFormat=Preview deletion for slot {0}}">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Text="&#xE74D;"/>
+                    </Button>
                 </WrapPanel>
             </Grid>
         </Border>
@@ -139,6 +144,7 @@
                     <Condition Binding="{Binding Empty}" Value="False"/>
                 </MultiDataTrigger.Conditions>
                 <Setter TargetName="Grip" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="DeletionPreview" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="Row" Property="Cursor" Value="SizeAll"/>
             </MultiDataTrigger>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Source">
@@ -153,6 +159,7 @@
                 <Setter TargetName="Copy" Property="Content" Value="Copy here"/>
                 <Setter TargetName="Checkpoint" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
+                <Setter TargetName="Name" Property="Margin" Value="21,0,3,0"/>
                 <Setter TargetName="Name" Property="FontWeight" Value="Normal"/>
                 <Setter TargetName="Name" Property="FontSize" Value="13"/>
                 <Setter TargetName="Name" Property="Foreground" Value="#8E9694"/>

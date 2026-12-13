@@ -6,6 +6,8 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ### 2026-12-14 · 2.4.2 Deletion and recovery preparation
 
+- Added **Deletion preview** for occupied version 260 Steam slots. Review the proposed roster and last-character warning. Explicit confirmation creates a verified full backup and a protected **Before deletion** checkpoint. Both survive automatic cleanup. The preview cannot remove a character or export a changed file.
+- The Release build and 69 synthetic tests passed. Tests restored the selected character from two identically named entries after simulated slot reuse while preserving another character's newer progress. Offscreen WPF checks covered cancellation, protection, stale inputs and the last-character warning. Recovery records can remain after failed attempts.
 - Added a [read-only comparison tool](README.md#compare-a-disposable-in-game-deletion) for disposable before and after saves. It distinguishes changes to the selected entry, profile, occupancy and checksums from changes elsewhere in the file.
 - The Release build and three focused synthetic tests passed. Command-line checks distinguished an isolated change, an unrelated byte change and a wrong slot. No in-game deletion pairs have been tested. Deletion remains unavailable and backup retention is unchanged.
 

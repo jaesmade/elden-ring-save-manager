@@ -105,12 +105,7 @@ public partial class TransferWindow
         try { selection = _copy.Select(from.Slot.Number, to.Slot.Number); }
         catch (InvalidDataException ex) { Status.Text = ex.Message; return; }
 
-        CopyRows.ItemsSource = _copy.Current.Slots.Zip(selection.After.Slots, (before, after) => new
-        {
-            Before = new SlotView(before).Summary,
-            After = new SlotView(after).Summary,
-            Changed = before.Number == selection.Target.Number
-        });
+        ShowRosters(_copy.Current, selection.After, selection.Target.Number);
         if (selection.ReplacesCharacter)
         {
             ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number} of the exported save and archive the original in the library.";
