@@ -95,3 +95,13 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
 
 The automated tests create temporary synthetic saves. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
+
+### Compare a disposable in-game deletion
+
+Use two stable copies of a version 260 Steam save from the same account, captured immediately before and after a single in-game deletion. Supply the original slot number, even when two characters have the same name. Keep personal saves out of the repository.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareDeletion -c Release -- before.sl2 after.sl2 03
+~~~
+
+The tool reads both files without modifying them. It checks all entry checksums, verifies that the selected slot went from occupied to empty and reports changes to the entry, load-screen profile and checksums. Offsets are absolute. Exit code 0 means all other bytes matched, 1 means the pair could not be verified and 2 means other bytes changed. Record the game build, DLC configuration and results separately for a multi-character roster and the last character. A matching comparison alone cannot establish that a slot can be loaded, reused or restored.

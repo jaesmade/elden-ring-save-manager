@@ -24,6 +24,10 @@ internal static class SaveLayout
     internal const int EntryCount = SlotCount + 2;
     internal const int SummaryOffset = 0x1964;
     internal const int ProfileSize = 0x24C;
+
+    internal static int Entry(int number) => HeaderSize + (number - 1) * CharacterSize;
+    internal static int Flag(int number) => GlobalOffset + SummaryOffset + number - 1;
+    internal static int Profile(int number) => GlobalOffset + SummaryOffset + SlotCount + (number - 1) * ProfileSize;
 }
 
 /// <summary>Reads the PC game's load-screen profiles without opening a save for writing.</summary>

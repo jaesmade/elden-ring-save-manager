@@ -4,6 +4,11 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-14 · 2.4.2 Deletion and recovery preparation
+
+- Added a [read-only comparison tool](README.md#compare-a-disposable-in-game-deletion) for disposable before and after saves. It distinguishes changes to the selected entry, profile, occupancy and checksums from changes elsewhere in the file.
+- The Release build and three focused synthetic tests passed. Command-line checks distinguished an isolated change, an unrelated byte change and a wrong slot. No in-game deletion pairs have been tested. Deletion remains unavailable and backup retention is unchanged.
+
 ### 2026-12-14 · Preserve the save filename on export
 
 - Full-save exports now suggest the selected Steam save's filename, usually `ER0000.sl2`, including when copying from another file. Character packages retain their `.ersmchar` names. Existing files remain protected and backup retention is unchanged.

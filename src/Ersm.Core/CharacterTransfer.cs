@@ -51,10 +51,6 @@ public sealed partial class BackupStore
 
 internal static class CharacterCopy
 {
-    private static int Entry(int number) => HeaderSize + (number - 1) * CharacterSize;
-    private static int Flag(int number) => GlobalOffset + SummaryOffset + number - 1;
-    private static int Profile(int number) => GlobalOffset + SummaryOffset + SlotCount + (number - 1) * ProfileSize;
-
     // The tail moves with the variable-length sections. For copies we only accept
     // the observed v260 BaseVersion tuple and a consistent embedded Steam owner.
     // Never patch a match or use it as an offset for writing character fields.
