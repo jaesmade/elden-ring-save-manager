@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Ersm.Core/Ersm.Core.csproj" />
+    <Project Path="src/Ersm.Desktop/Ersm.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Ersm.Core.Tests/Ersm.Core.Tests.csproj" />

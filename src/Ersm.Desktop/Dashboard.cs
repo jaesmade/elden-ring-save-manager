@@ -1,0 +1,76 @@
+using System.IO;
+using Ersm.Core;
+
+namespace Ersm.Desktop;
+
+public sealed record Dashboard(IReadOnlyList<SaveView> Sources, string? DiscoveryError)
+{
+    public static Dashboard Load(string? localFile)
+    {
+        var sources = new List<SaveView>();
+        string? error = null;
+        try
+        {
+            foreach (var profile in SteamProfile.Discover())
+                sources.Add(SaveView.Load(profile.FilePath, profile.SteamId));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            error = "Cannot scan the Elden Ring folder. Check access or open a save manually.";
+        }
+
+        if (localFile != null)
+            sources.Add(SaveView.Load(localFile));
+        return new Dashboard(sources, error);
+    }
+}
+
+public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, SaveRoster? Roster, string? Error)
+{
+    public bool IsLocal => FolderId == null;
+    public string Title => FolderId?.ToString() ?? System.IO.Path.GetFileName(Path);
+    public string Account => Roster == null ? "" : $"Steam ID   {Roster.SteamId}";
+    public string Timestamp => $"Modified {Modified:g}";
+    public string Format => $"SL2   /   v{Roster?.Version}";
+    public int Used => Roster?.Slots.Count(slot => slot.Character != null) ?? 0;
+    public string Preview
+    {
+        get
+        {
+            if (Roster == null) return "Unable to read save";
+            if (Used == 0) return "No characters";
+            var names = Roster.Slots.Where(s => s.Character != null).Select(s => s.Character!.Name);
+            return string.Join(", ", names.Take(2)) + (Used > 2 ? $"  +{Used - 2}" : "");
+        }
+    }
+
+    public IEnumerable<SlotView> Slots => Roster?.Slots.Select(s => new SlotView(s)) ?? [];
+
+    public static SaveView Load(string path, ulong? folderId = null)
+    {
+        try
+        {
+            var modified = File.GetLastWriteTime(path);
+            var roster = SaveReader.Read(path, folderId);
+            if (File.GetLastWriteTime(path) != modified)
+                return Failed("The save changed while loading. Refresh to read it again.");
+            return new SaveView(path, folderId, modified, roster, null);
+        }
+        catch (InvalidDataException ex) { return Failed(ex.Message); }
+        catch (UnauthorizedAccessException) { return Failed("Access denied. Choose a readable copy of this save."); }
+        catch (FileNotFoundException) { return Failed("This file is missing. Open another copy or refresh the list."); }
+        catch (IOException) { return Failed("Cannot read this file. Close the game, wait for Steam to finish syncing and refresh."); }
+
+        SaveView Failed(string message) => new(path, folderId, default, null, message);
+    }
+}
+
+public sealed record SlotView(SaveSlot Slot)
+{
+    public string Number => Slot.Number.ToString("D2");
+    public bool Empty => Slot.Character == null;
+    public string Name => Slot.Character?.Name ?? "Empty slot";
+    public string Level => Slot.Character?.Level.ToString() ?? "—";
+    public string Playtime => Slot.Character?.Playtime is TimeSpan time
+        ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
+}
