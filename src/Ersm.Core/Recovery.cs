@@ -56,9 +56,14 @@ public sealed partial class BackupStore
 
     private SaveRoster VerifySelection(BackupRecord selected)
     {
+        RequireRecord(selected);
+        return Verify(selected);
+    }
+
+    private void RequireRecord(BackupRecord selected)
+    {
         if (ReadRecord(Metadata(selected.Id)) != selected)
             throw new InvalidDataException("Backup record changed. Refresh and select it again.");
-        return Verify(selected);
     }
 
     private static void RequireHash(string path, string expected)
@@ -119,35 +124,75 @@ public sealed partial class BackupStore
     {
         string path = _profile.FilePath;
         var source = preview.Source;
-        string relative = Path.GetRelativePath(Path.GetTempPath(), path);
-        if (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal)
-            || source.SaveVersion != 260)
-            throw new InvalidDataException("Replacement is restricted to disposable version 260 test files.");
         if (!confirmed || preview.Destination != path || source.SteamId != _profile.SteamId
             || preview.Current == null || preview.Before == null || preview.Before == source.Sha256
             || preview.Current.Version != source.SaveVersion)
             throw new InvalidDataException("Require a confirmed, different, compatible whole-save preview.");
         if (undo && PreviewUndo().Source != source)
             throw new InvalidDataException("Undo preview changed.");
+        WriteVerified(source, preview.Before, game, undo, checkpoint);
+    }
+
+    private void WriteVerified(BackupRecord source, string before, Func<GameState> game,
+        bool undo = false, Action<RecoveryStep>? checkpoint = null, int? slot = null, string? export = null)
+    {
+        string path = _profile.FilePath;
+        string relative = Path.GetRelativePath(Path.GetTempPath(), path);
+        if (source.SaveVersion != 260 || (export == null &&
+            (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))))
+            throw new InvalidDataException("Replacement is restricted to disposable version 260 test files.");
         using var accountLock = Lock();
         RequireClosed();
-        RequireHash(path, preview.Before);
-        VerifySelection(source);
-        var protection = CaptureLocked(BackupTrigger.BeforeChange, undo ? "Before undo" : "Before recovery");
-        Verify(protection);
-        if (protection.Sha256 != preview.Before || protection.SaveVersion != source.SaveVersion)
+        RequireHash(path, before);
+        RequireRecord(source);
+        using var sourceGuard = File.OpenRead(Snapshot(source.Sha256));
+        Verify(source);
+        string reason = slot != null ? $"Before character copy to slot {slot:D2}" : undo ? "Before undo" : "Before recovery";
+        var protection = CaptureLocked(BackupTrigger.BeforeChange, reason, expectedHash: before);
+        using var guard = File.OpenRead(Snapshot(protection.Sha256));
+        var current = VerifySelection(protection);
+        if (protection.SaveVersion != source.SaveVersion)
             throw new InvalidDataException("Destination changed during protection.");
 
-        var operation = new RecoveryOperation(Guid.NewGuid(), path, _profile.SteamId, source.Id,
-            protection.Id, protection.Sha256, source.Sha256, undo);
-        string temp = TemporaryPath(Path.GetDirectoryName(path)!);
-        string displaced = Displaced(operation.Id);
+        string temp = TemporaryPath(Path.GetDirectoryName(export ?? path)!);
         try
         {
-            Copy(Snapshot(source.Sha256), temp);
-            SaveReader.Read(temp, _profile.SteamId);
-            RequireHash(temp, operation.After);
+            string after;
+            BackupRecord? archive = null;
+            if (slot is int target)
+            {
+                after = CharacterCopy.Stage(sourceGuard.Name, source, guard.Name, target, temp);
+                if (before == after)
+                    throw new InvalidDataException("This slot already contains that checkpoint. Select another slot.");
+                if (current.Slots[target - 1].Character is { } outgoing)
+                {
+                    archive = ArchiveLocked(protection, current, target,
+                        $"Before copy · {outgoing.Name} · Slot {target:D2}", null);
+                }
+            }
+            else
+            {
+                Copy(sourceGuard.Name, temp);
+                SaveReader.Read(temp, SteamId);
+                after = source.Sha256;
+                RequireHash(temp, after);
+            }
             checkpoint?.Invoke(RecoveryStep.Staged);
+            using var archiveGuard = archive == null ? null : File.OpenRead(Metadata(archive.Id));
+            if (archive != null) VerifySelection(archive);
+            RequireRecord(protection);
+            if (export != null)
+            {
+                RequireHash(temp, after);
+                RequireClosed();
+                RequireHash(path, before);
+                File.Move(temp, export);
+                RequireHash(export, after);
+                return;
+            }
+            var operation = new RecoveryOperation(Guid.NewGuid(), path, SteamId, source.Id,
+                protection.Id, before, after, undo);
+            string displaced = Displaced(operation.Id);
             WriteJson(Journal, operation, overwrite: true);
             checkpoint?.Invoke(RecoveryStep.Journaled);
             RequireHash(temp, operation.After);

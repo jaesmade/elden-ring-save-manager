@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 using static System.Buffers.Binary.BinaryPrimitives;
+using static Ersm.Core.SaveLayout;
 
 namespace Ersm.Core;
 
@@ -9,21 +10,25 @@ public sealed record Character(string Name, uint Level, TimeSpan Playtime);
 public sealed record SaveSlot(int Number, Character? Character);
 public sealed record SaveRoster(ulong SteamId, uint Version, IReadOnlyList<SaveSlot> Slots);
 
-/// <summary>Reads the PC game's load-screen profiles without opening a save for writing.</summary>
-public static class SaveReader
+internal static class SaveLayout
 {
     // PC BND4 layout, including the 16-byte MD5 at the start of each entry.
     // https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/
-    private const int SlotCount = 10;
-    private const int HeaderSize = 0x300;
-    private const int CharacterSize = 0x280010;
-    private const int GlobalSize = 0x60010;
-    private const int RegulationSize = 0x240020;
-    private const int FileSize = HeaderSize + SlotCount * CharacterSize + GlobalSize + RegulationSize;
-    private const int EntryCount = SlotCount + 2;
-    private const int SummaryOffset = 0x1964;
-    private const int ProfileSize = 0x24C;
+    internal const int SlotCount = 10;
+    internal const int HeaderSize = 0x300;
+    internal const int CharacterSize = 0x280010;
+    internal const int GlobalSize = 0x60010;
+    internal const int RegulationSize = 0x240020;
+    internal const int GlobalOffset = HeaderSize + SlotCount * CharacterSize;
+    internal const int FileSize = GlobalOffset + GlobalSize + RegulationSize;
+    internal const int EntryCount = SlotCount + 2;
+    internal const int SummaryOffset = 0x1964;
+    internal const int ProfileSize = 0x24C;
+}
 
+/// <summary>Reads the PC game's load-screen profiles without opening a save for writing.</summary>
+public static class SaveReader
+{
     public static SaveRoster ReadWithHash(string path, out string hash, ulong? expectedSteamId = null)
     {
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

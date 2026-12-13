@@ -157,22 +157,31 @@ public sealed partial class BackupStore
         return new(entries.OrderByDescending(e => e.Record.CapturedUtc).ToList(), size, invalid);
     }
 
-    public void Export(BackupRecord selected, string destination)
+    private string NewExportPath(string destination)
     {
         string full = Path.GetFullPath(destination);
+        if (File.Exists(full) || Directory.Exists(full))
+            throw new IOException("Choose a new file. Existing files cannot be replaced.");
         string folder = Path.GetDirectoryName(full)!;
         string game = Directory.GetParent(Path.GetDirectoryName(Path.GetFullPath(_profile.FilePath))!)!.FullName;
+        string storage = Directory.GetParent(Path.GetFullPath(_folder))!.FullName;
         for (var parent = new DirectoryInfo(folder); parent != null; parent = parent.Parent)
         {
             if (parent.FullName.Equals(game, StringComparison.OrdinalIgnoreCase)
-                || parent.FullName.Equals(_folder, StringComparison.OrdinalIgnoreCase)
+                || parent.FullName.Equals(storage, StringComparison.OrdinalIgnoreCase)
                 || parent.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 throw new IOException("Choose a regular folder outside EldenRing and the backup store.");
         }
 
+        return full;
+    }
+
+    public void Export(BackupRecord selected, string destination)
+    {
+        string full = NewExportPath(destination);
         using var accountLock = Lock();
         VerifySelection(selected);
-        string temp = TemporaryPath(folder);
+        string temp = TemporaryPath(Path.GetDirectoryName(full)!);
         try
         {
             Copy(Snapshot(selected.Sha256), temp);

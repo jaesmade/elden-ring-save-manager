@@ -4,6 +4,13 @@ This is the master record of completed changes to Elden Ring Save Manager. See t
 
 ## Unreleased
 
+### 2026-12-13 · 2.2 Restore and duplicate on copies
+
+- Added same-account character transfers in Ersm.Core. ERSM starts with a verified copy of the current save, copies one full character and profile, updates occupancy and checksums, then checks every unrelated byte.
+- The shared recovery procedure protects the current save and archives an occupied destination before publishing the copy. Both records survive automatic cleanup. A failed attempt can leave these protective records behind.
+- Only version 260 copies with compatible slot versions and matching Steam account markers are supported. Read-only local inspection found mixed slot versions in a version 251 file. The account marker check does not establish in-game or DLC compatibility. Live replacement remains disabled.
+- The Release build passed 48 synthetic tests. Tests restored an older Mira while preserving Rowan's newer progress, recovered the outgoing Mira after further play, duplicated into an inactive slot and verified byte-identical undo after an interruption. Tests also covered full-roster cancellation, stale previews, missing protection and incompatible inputs.
+
 ### 2026-12-13 · 2.1 Character library
 
 - Added **Save checkpoint** to occupied slots and verified backups. **Open save** can provide an older version without enabling automatic backups for that file. The library supports account filters, search and side-by-side comparison.

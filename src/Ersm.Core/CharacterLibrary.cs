@@ -42,7 +42,11 @@ public sealed partial class BackupStore
     public BackupRecord SaveCheckpoint(BackupRecord source, int slot, string label, string? notes = null)
     {
         using var accountLock = Lock();
-        var roster = VerifySelection(source);
+        return ArchiveLocked(source, VerifySelection(source), slot, label, notes);
+    }
+
+    private BackupRecord ArchiveLocked(BackupRecord source, SaveRoster roster, int slot, string label, string? notes)
+    {
         var selected = roster.Slots.SingleOrDefault(s => s.Number == slot);
         if (selected?.Character == null || string.IsNullOrWhiteSpace(label))
             throw new InvalidDataException("Select an occupied slot and enter a checkpoint label.");
