@@ -23,8 +23,8 @@ public sealed record DeletionComparison(int Slot, bool LastCharacter, RegionDiff
         if (before.Slots[slot - 1].Character == null || after.Slots[slot - 1].Character != null)
             throw new InvalidDataException("The selected slot must go from occupied to empty.");
 
-        byte[] left = ReadVerified(original, initialHash);
-        byte[] right = ReadVerified(result, finalHash);
+        byte[] left = SaveReader.ReadVerified(original, initialHash);
+        byte[] right = SaveReader.ReadVerified(result, finalHash);
         CharacterCopy.ValidateSlot(left.AsSpan(Entry(slot), CharacterSize), before.SteamId, true);
 
         // Partition the entire container. Do not assume that inactive bytes are zero,
@@ -70,14 +70,5 @@ public sealed record DeletionComparison(int Slot, bool LastCharacter, RegionDiff
             }
             return new(changes, first, last, zero);
         }
-    }
-
-    private static byte[] ReadVerified(FileStream file, string expected)
-    {
-        byte[] data = new byte[FileSize];
-        file.ReadExactly(data);
-        if (file.Length != FileSize || Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(data)) != expected)
-            throw new InvalidDataException("A save changed during comparison. Use stable disposable copies.");
-        return data;
     }
 }

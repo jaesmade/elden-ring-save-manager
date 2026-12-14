@@ -33,6 +33,15 @@ internal static class SaveLayout
 /// <summary>Reads the PC game's load-screen profiles without opening a save for writing.</summary>
 public static class SaveReader
 {
+    internal static byte[] ReadVerified(FileStream file, string expected)
+    {
+        byte[] data = new byte[FileSize];
+        file.ReadExactly(data);
+        if (file.Length != FileSize || Convert.ToHexStringLower(SHA256.HashData(data)) != expected)
+            throw new InvalidDataException("A save changed during comparison. Use stable disposable copies.");
+        return data;
+    }
+
     public static SaveRoster ReadWithHash(string path, out string hash, ulong? expectedSteamId = null)
     {
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

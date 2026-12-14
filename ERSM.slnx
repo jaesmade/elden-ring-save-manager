@@ -7,6 +7,7 @@
     <Project Path="tests/Ersm.Core.Tests/Ersm.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/Ersm.CompareCreation/Ersm.CompareCreation.csproj" />
     <Project Path="tools/Ersm.CompareDeletion/Ersm.CompareDeletion.csproj" />
   </Folder>
 </Solution>

@@ -72,6 +72,17 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 
 The automated tests create temporary synthetic saves. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
+### Compare fresh characters
+
+Use disposable offline v260 copies from the same account. Capture a baseline with an empty slot, then create a character in game, quit and capture the result. Repeat from the same baseline with only one choice changed, such as the name. Record the game build, DLC, slot and choices. Keep saves and reports out of Git.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- empty.sl2 first.sl2 03
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- first.sl2 second.sl2 03 --variants
+~~~
+
+The first comparison requires an empty slot becoming occupied. The second requires two occupied slots at the same position. The tool verifies checksums and reports contiguous changes as CSV with absolute hexadecimal offsets and decimal lengths. Exit code 0 means changes stayed within the selected entry, flag, profile and global checksum. Code 2 flags other changes for review. Code 1 means verification failed. Repeat identical choices to identify incidental differences such as playtime before interpreting offsets.
+
 ### Compare a disposable in-game deletion
 
 Use two stable copies of a version 260 Steam save from the same account, captured immediately before and after a single in-game deletion. Supply the original slot number, even when two characters have the same name. Keep personal saves out of the repository.

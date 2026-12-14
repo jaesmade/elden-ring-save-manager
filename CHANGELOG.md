@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Fresh character comparison tool
+
+- Compare an empty v260 slot with a newly occupied slot or compare two occupied variants. The read-only tool lists changed ranges and flags changes elsewhere in the save.
+- Release build and all 54 tests passed, including synthetic creation, variant and invalid-input checks. No in-game creation samples were available to verify field mappings.
+
 ### 2026-12-14 · Create character preview
 
 - Choose an empty v260 slot, draft a character with one of ten base classes and copy the build as text. Drafts never write save data and close without persistence.

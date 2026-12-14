@@ -28,7 +28,7 @@ Show the slot number, name, level and playtime before confirmation. Export a ros
 
 The empty-slot preview supports names, ten base classes, body types, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
 
-Compare fresh in-game characters one choice at a time. Build a versioned initializer for identity, class, appearance, equipment, starting progress and the load-screen profile. Creation must work without a donor character. Test Unicode limits, all supported classes and appearance ranges. Verify a fresh start, save and reload.
+Use the [creation comparison tool](README.md#compare-fresh-characters) on fresh in-game characters one choice at a time. Build a versioned initializer for identity, class, appearance, equipment, starting progress and the load-screen profile. Creation must work without a donor character. Test Unicode limits, all supported classes and appearance ranges. Verify a fresh start, save and reload.
 
 ## 3. Edit an existing character
 
