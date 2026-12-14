@@ -33,4 +33,19 @@ public sealed class DeletionPreview
 public sealed partial class SaveEditor
 {
     public DeletionPreview PreviewDeletion(string expectedHash, int slot) => new(_profile, expectedHash, slot);
+
+    public void ExportDeletion(DeletionPreview preview, string output, bool confirmed) =>
+        WriteDeletion(preview, NewExportPath(output), confirmed, GameProcess.Check);
+
+    public void ApplyDeletion(DeletionPreview preview, bool confirmed) =>
+        WriteDeletion(preview, null, confirmed, GameProcess.Check);
+
+    internal void WriteDeletion(DeletionPreview preview, string? output, bool confirmed,
+        Func<GameState> game, Action? staged = null)
+    {
+        if (!confirmed || preview.Destination != _profile.FilePath || preview.Current.SteamId != SteamId)
+            throw new InvalidDataException("Confirm deletion for the selected save and slot.");
+        WriteVerified(preview.Before, output, game, (current, temp) =>
+            CharacterCopy.StageDeletion(_profile.FilePath, current, preview, temp), staged);
+    }
 }

@@ -79,6 +79,18 @@ internal static class CharacterCopy
         }
     }
 
+    internal static string StageDeletion(string baseline, SaveRoster current, DeletionPreview preview, string temp)
+    {
+        int slot = preview.Selected.Number;
+        if (current.Slots[slot - 1] != preview.Selected || preview.Selected.Character == null)
+            throw new InvalidDataException("The deletion preview no longer matches the selected character.");
+        byte[] bytes = File.ReadAllBytes(baseline);
+        ValidateSlot(bytes.AsSpan(Entry(slot), CharacterSize), current.SteamId, true);
+        // Experimental deactivation. Leave all inactive data and the profile intact.
+        bytes[Flag(slot)] = 0;
+        return Finish(bytes, baseline, temp, current.SteamId, preview.Proposed.Slots[slot - 1]);
+    }
+
     private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, params SaveSlot[] changed)
     {
         MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
@@ -97,8 +109,10 @@ internal static class CharacterCopy
         var ranges = new List<(int Start, int Length)> { (GlobalOffset, 16) };
         foreach (var slot in changed)
         {
-            ranges.Add((Entry(slot.Number), CharacterSize));
             ranges.Add((Flag(slot.Number), 1));
+            // A single slot becoming inactive may only change its flag and the global checksum.
+            if (changed.Length == 1 && slot.Character == null) continue;
+            ranges.Add((Entry(slot.Number), CharacterSize));
             ranges.Add((Profile(slot.Number), ProfileSize));
         }
         int offset = 0;

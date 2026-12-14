@@ -30,7 +30,13 @@ public sealed partial class SaveEditor
     public void ExportSwap(SwapPreview preview, string output, bool confirmed) =>
         ExportSwap(preview, output, confirmed, GameProcess.Check);
 
-    internal void ExportSwap(SwapPreview preview, string output, bool confirmed, Func<GameState> game)
+    public void ApplySwap(SwapPreview preview, bool confirmed) =>
+        WriteSwap(preview, null, confirmed, GameProcess.Check);
+
+    internal void ExportSwap(SwapPreview preview, string output, bool confirmed, Func<GameState> game) =>
+        WriteSwap(preview, NewExportPath(output), confirmed, game);
+
+    internal void WriteSwap(SwapPreview preview, string? output, bool confirmed, Func<GameState> game)
     {
         if (!confirmed || preview.Destination != _profile.FilePath || preview.SteamId != SteamId)
             throw new InvalidDataException("Confirm this swap for the selected Steam save.");

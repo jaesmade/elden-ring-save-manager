@@ -13,5 +13,6 @@ TestResults/
 *.[sS][lL]2
 *.co2
 *.bak
+*.sl2.*.previous
 *.dmp
 *.log

@@ -69,7 +69,14 @@ public sealed partial class SaveEditor
     public void ExportCopy(CopySelection selection, string output, bool confirmed, bool replace) =>
         ExportCopy(selection, output, confirmed, replace, GameProcess.Check);
 
+    public void ApplyCopy(CopySelection selection, bool confirmed, bool replace) =>
+        WriteCopy(selection, null, confirmed, replace, GameProcess.Check);
+
     internal void ExportCopy(CopySelection selection, string output, bool confirmed, bool replace,
+        Func<GameState> game, Action? staged = null) =>
+        WriteCopy(selection, NewExportPath(output), confirmed, replace, game, staged);
+
+    internal void WriteCopy(CopySelection selection, string? output, bool confirmed, bool replace,
         Func<GameState> game, Action? staged = null)
     {
         var preview = selection.Preview;

@@ -47,7 +47,14 @@ public sealed partial class SaveEditor
     public void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed, bool replace) =>
         ExportCharacter(preview, slot, output, confirmed, replace, GameProcess.Check);
 
+    public void ApplyCharacter(PackagePreview preview, int slot, bool confirmed, bool replace) =>
+        WriteCharacter(preview, slot, null, confirmed, replace, GameProcess.Check);
+
     internal void ExportCharacter(PackagePreview preview, int slot, string output, bool confirmed, bool replace,
+        Func<GameState> game) =>
+        WriteCharacter(preview, slot, NewExportPath(output), confirmed, replace, game);
+
+    internal void WriteCharacter(PackagePreview preview, int slot, string? output, bool confirmed, bool replace,
         Func<GameState> game)
     {
         if (!confirmed || slot is < 1 or > SlotCount || preview.Destination != _profile.FilePath

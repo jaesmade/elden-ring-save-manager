@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Experimental Steam save editing
+
+- Added explicit in-place operations to Ersm.Core for copy, move, swap, character import and deletion on a selected version 260 Steam profile. The editor stages each change, rechecks the game and save, replaces `ER0000.sl2` and verifies both the installed and displaced files. A successful edit leaves no undo copy. Existing `.bak` files stay untouched.
+- Experimental deletion clears the selected occupancy flag and updates the global checksum. The inactive entry and load-screen profile stay intact. In-game loading, slot reuse and DLC compatibility are unverified.
+- Four focused tests passed on temporary synthetic profiles, including a full roster, last-character deletion, slot reuse, byte-identical restoration from a package, a stale save and interrupted staging.
+
 ### 2026-12-14 · Edit saves directly from the roster
 
 - Removed manual and scheduled backups, retention, checkpoints, the character library, recovery and undo. Existing files and settings remain on disk. The editor no longer reads that history or prunes it.
