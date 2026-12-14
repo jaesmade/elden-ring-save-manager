@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Faster roster editing
+
+- Save directly from the preview. Replacement and deletion buttons identify the affected Steam slot. The only remaining checkbox confirms a Steam ID change. Successful edits return to the roster automatically and show the result in the footer.
+- The player confirmed v251 to v260 migration in game. Save compatibility, game checks and stale-file protection are unchanged. Steam edits still have no undo or automatic backup. Local files remain export-only.
+- Offscreen checks on temporary profiles covered a direct deletion, automatic close, stale writes, replacement labels, invalid selections and ownership consent resets.
+
 ### 2026-12-14 · Experimental v251 to v260 character migration
 
 - Select the v260 destination and choose **Copy here**. **Use v251 save** selects a single detected older source. **Other save** lets you browse for one. Review both Steam IDs and confirm ownership before transferring between your accounts. Changing either slot or the source resets consent.

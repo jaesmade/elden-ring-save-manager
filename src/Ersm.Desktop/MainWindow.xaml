@@ -236,7 +236,12 @@
                     <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="#9BC5AA" Margin="0,0,7,0"/>
                     <TextBlock Text="Checksums valid" Foreground="#9BC5AA"/>
                 </StackPanel>
-                <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                <Grid>
+                    <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                    <TextBlock x:Name="Result" Visibility="Collapsed" Background="#141A1B" Foreground="#9BC5AA"
+                               TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </Grid>
             </DockPanel>
         </Border>
     </Grid>

@@ -14,8 +14,9 @@ public partial class TransferWindow : Window
     }
     private RosterEdit? _edit;
     private readonly string _saveFileName;
-    private readonly string? _steamTarget;
     public bool RefreshRequired { get; private set; }
+    public string? ResultMessage { get; private set; }
+    public string? DestinationPath { get; }
 
     private TransferWindow(SaveEditor editor, string destination)
     {
@@ -23,27 +24,41 @@ public partial class TransferWindow : Window
         InitializeComponent();
         if (editor.CanApply)
         {
-            _steamTarget = $"Steam ID {editor.SteamId}\n{destination}";
+            DestinationPath = destination;
             Apply.Visibility = Visibility.Visible;
-            Apply.ToolTip = _steamTarget;
+            Apply.ToolTip = $"Steam ID {editor.SteamId}\n{destination}";
+            Notice.Text = "Wait for Steam Cloud to finish. Saving updates ER0000.sl2 immediately. Keep your own backup.";
         }
-        Confirm.Checked += UpdateActions;
-        Confirm.Unchecked += UpdateActions;
-        Replace.Checked += UpdateActions;
-        Replace.Unchecked += UpdateActions;
-        ConfirmAccount.Checked += UpdateActions;
-        ConfirmAccount.Unchecked += UpdateActions;
+        else
+        {
+            Notice.Text = "Local save. Export creates a new file and leaves the original untouched.";
+            Export.Background = (System.Windows.Media.Brush)FindResource("Gold");
+            Export.Foreground = Background;
+        }
+        ConfirmAccount.Checked += (_, _) => UpdateActions();
+        ConfirmAccount.Unchecked += (_, _) => UpdateActions();
         Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
     }
 
-    private bool Ready => _edit != null && Confirm.IsChecked == true
-        && (_copy?.ChangesAccount != true || ConfirmAccount.IsChecked == true)
-        && (Replace.Visibility == Visibility.Collapsed || Replace.IsChecked == true);
+    private bool Ready => _edit != null && Panel.IsEnabled
+        && (_copy?.ChangesAccount != true || ConfirmAccount.IsChecked == true);
 
-    private void UpdateActions(object sender, RoutedEventArgs e)
+    private void SetEdit(RosterEdit? edit, string? destructiveAction = null)
+    {
+        _edit = edit;
+        ConfirmAccount.IsChecked = false;
+        ConfirmAccount.Visibility = edit != null && _copy?.ChangesAccount == true
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (edit != null) Status.Text = edit.Summary;
+        Apply.Content = destructiveAction ?? "Save to Steam";
+        Apply.SetResourceReference(BackgroundProperty, destructiveAction == null ? "Gold" : "Warning");
+        UpdateActions();
+    }
+
+    private void UpdateActions()
     {
         Export.IsEnabled = Ready;
-        Apply.IsEnabled = Ready && _steamTarget != null;
+        Apply.IsEnabled = Ready && DestinationPath != null;
     }
 
     private void ShowRosters(SaveRoster current, SaveRoster proposed, int changedSlot)
@@ -63,22 +78,17 @@ public partial class TransferWindow : Window
         Heading.Text = "Delete character";
         Width = 810;
         MinWidth = 690;
-        Height = Math.Min(750, SystemParameters.WorkArea.Height);
+        Height = Math.Min(655, SystemParameters.WorkArea.Height);
         Source.Text = $"Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(preview.Destination)}";
         Source.ToolTip = preview.Destination;
         SlotPickers.Visibility = SlotCards.Visibility = Visibility.Collapsed;
         DeletionSummary.Visibility = RosterComparison.Visibility = Visibility.Visible;
         DeletionSummary.Text = $"Slot {slot.Number}   ·   {slot.Name}   ·   {Stats(slot)}";
         ShowRosters(preview.Current, preview.Proposed, preview.Selected.Number);
-        Notice.Text = $"Slot {slot.Number} will be marked empty. Its inactive data remains in the file until reused. "
-            + "Loading and slot reuse have not been verified in game. Keep a separate copy before testing.";
-        string warning = preview.LastCharacter ? " This is the last character. The roster will be empty." : "";
-        ReplaceLabel.Text = $"Delete {slot.Name} from slot {slot.Number}.{warning}";
-        Replace.Visibility = Visibility.Visible;
-        Status.Text = "Experimental deletion. ERSM has no undo.";
-        _edit = new($"Delete {slot.Name} from slot {slot.Number} (level {slot.Level}).{warning}",
+        string warning = preview.LastCharacter ? " This leaves the roster empty." : "";
+        SetEdit(new($"Delete {slot.Name} from slot {slot.Number}.{warning} ERSM has no undo.",
             path => editor.ExportDeletion(preview, path, confirmed: true),
-            () => editor.ApplyDeletion(preview, confirmed: true));
+            () => editor.ApplyDeletion(preview, confirmed: true)), $"Delete Steam slot {slot.Number}");
     }
 
     public TransferWindow(SaveEditor editor, SaveView view) : this(editor, view,
@@ -92,8 +102,6 @@ public partial class TransferWindow : Window
         Source.ToolTip = view.Path;
         FirstPicker.Visibility = Visibility.Visible;
         TargetLabel.Text = "SECOND SLOT";
-        Notice.Text = "ERSM exchanges both slots. In-game and DLC compatibility are unverified.";
-        Confirm.Content = "I reviewed both slots, closed the game and waited for Steam Cloud to finish.";
         FirstSlot.ItemsSource = view.Slots;
         Targets.ItemsSource = view.Slots;
         FirstSlot.SelectedIndex = first - 1;
@@ -105,8 +113,7 @@ public partial class TransferWindow : Window
 
     private void UpdateSwap(SaveEditor editor, SaveView view)
     {
-        _edit = null;
-        Confirm.IsChecked = Confirm.IsEnabled = false;
+        SetEdit(null);
         CurrentTitle.Text = IncomingTitle.Text = "AFTER SWAP";
         CurrentName.Text = IncomingName.Text = "—";
         CurrentStats.Text = IncomingStats.Text = CurrentDetail.Text = IncomingDetail.Text = "";
@@ -122,11 +129,12 @@ public partial class TransferWindow : Window
         IncomingStats.Text = a.Empty ? "—" : Stats(a);
         CurrentDetail.Text = $"From slot {b.Number}";
         IncomingDetail.Text = $"From slot {a.Number}";
-        Status.Text = "Both slots will move together. The other eight slots stay unchanged.";
-        _edit = new($"Swap slot {a.Number} ({a.Name}) with slot {b.Number} ({b.Name}).",
+        string summary = a.Empty ? $"Move {b.Name} to slot {a.Number}."
+            : b.Empty ? $"Move {a.Name} to slot {b.Number}."
+            : $"Swap slot {a.Number} ({a.Name}) with slot {b.Number} ({b.Name}).";
+        SetEdit(new(summary,
             path => editor.ExportSwap(swap, path, confirmed: true),
-            () => editor.ApplySwap(swap, confirmed: true));
-        Confirm.IsEnabled = true;
+            () => editor.ApplySwap(swap, confirmed: true)));
     }
 
     public TransferWindow(SaveEditor editor, PackagePreview preview) : this(editor, preview.Destination)
@@ -151,10 +159,7 @@ public partial class TransferWindow : Window
 
     private void UpdatePreview(SaveEditor editor, PackagePreview preview)
     {
-        _edit = null;
-        Confirm.IsChecked = Replace.IsChecked = false;
-        Replace.Visibility = Visibility.Collapsed;
-        Confirm.IsEnabled = Targets.SelectedItem != null;
+        SetEdit(null);
         if (Targets.SelectedItem is not SlotView slot)
         {
             CurrentTitle.Text = "CURRENT SLOT";
@@ -165,18 +170,14 @@ public partial class TransferWindow : Window
         }
         CurrentTitle.Text = $"CURRENT SLOT {slot.Number}";
         int target = slot.Slot.Number;
-        _edit = new($"Import {preview.Incoming.Character!.Name} into slot {slot.Number} ({slot.Name}).",
+        string name = preview.Incoming.Character!.Name;
+        SetEdit(new(slot.Empty ? $"Import {name} into slot {slot.Number}."
+                : $"Replace {slot.Name} in slot {slot.Number} with {name}. ERSM has no undo.",
             path => editor.ExportCharacter(preview, target, path, confirmed: true, replace: !slot.Empty),
-            () => editor.ApplyCharacter(preview, target, confirmed: true, replace: !slot.Empty));
+            () => editor.ApplyCharacter(preview, target, confirmed: true, replace: !slot.Empty)),
+            slot.Empty ? null : $"Replace Steam slot {slot.Number}");
         CurrentName.Text = slot.Name;
         CurrentStats.Text = slot.Empty ? "—" : Stats(slot);
-        if (!slot.Empty)
-        {
-            ReplaceLabel.Text = $"Replace {slot.Name} in slot {slot.Number}.";
-            Replace.Visibility = Visibility.Visible;
-        }
-        Status.Text = slot.Empty ? $"Add the character to empty slot {slot.Number}."
-            : $"Replace {slot.Name} in slot {slot.Number}.";
     }
 
     private async void CreateCopy(object sender, RoutedEventArgs e)
@@ -197,14 +198,10 @@ public partial class TransferWindow : Window
 
     private async void ApplyToSteam(object sender, RoutedEventArgs e)
     {
-        if (!Ready || _edit is not { } edit || _steamTarget == null) return;
-        string message = $"{edit.Summary}\n\nReplace the selected Steam save?\n{_steamTarget}\n\n"
-            + "Experimental edit. The game may fail to load this save. Keep your own backup. ERSM has no undo.";
-        if (MessageBox.Show(this, message, "Apply to Steam save", MessageBoxButton.YesNo,
-                MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (!Ready || _edit is not { } edit || DestinationPath == null) return;
         RefreshRequired = true;
         bool accountConfirmed = ConfirmAccount.IsChecked == true;
-        await SaveAsync(() => edit.Apply(accountConfirmed), $"Updated and verified {_saveFileName}. Close to reload the roster.");
+        await SaveAsync(() => edit.Apply(accountConfirmed), $"Saved and verified {_saveFileName}.");
     }
 
     private async Task SaveAsync(Action write, string success)
@@ -214,11 +211,11 @@ public partial class TransferWindow : Window
         try
         {
             await Task.Run(write);
-            Status.Text = success;
+            ResultMessage = success;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            Confirm.IsChecked = ConfirmAccount.IsChecked = false;
+            ConfirmAccount.IsChecked = false;
             if (!RefreshRequired)
             {
                 Status.Text = $"Export failed. {ex.Message}";
@@ -226,11 +223,19 @@ public partial class TransferWindow : Window
             }
             Status.Text = $"Steam edit could not be verified. {ex.Message} Close to reload the roster.";
         }
-        finally { Panel.IsEnabled = true; }
+        finally
+        {
+            Panel.IsEnabled = true;
+            UpdateActions();
+        }
+        if (ResultMessage != null)
+        {
+            Close();
+            return;
+        }
         // Reopen the roster before retrying any in-place edit, including an uncertain replacement.
-        _edit = null;
-        CopySourcePanel.IsEnabled = Replace.IsEnabled = ConfirmAccount.IsEnabled = false;
-        FirstSlot.IsEnabled = Targets.IsEnabled = Confirm.IsEnabled = Export.IsEnabled = Apply.IsEnabled = false;
+        SetEdit(null);
+        CopySourcePanel.IsEnabled = FirstSlot.IsEnabled = Targets.IsEnabled = false;
         Cancel.Content = "Close";
     }
 }

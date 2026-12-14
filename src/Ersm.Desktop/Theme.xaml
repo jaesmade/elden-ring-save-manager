@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     <SolidColorBrush x:Key="Gold" Color="#E3C18B" />
+    <SolidColorBrush x:Key="Warning" Color="#F0AB91" />
     <SolidColorBrush x:Key="Light" Color="#F1ECE1" />
     <SolidColorBrush x:Key="Muted" Color="#A4A9A8" />
     <SolidColorBrush x:Key="Line" Color="#303535" />

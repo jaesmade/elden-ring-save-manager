@@ -6,15 +6,15 @@ See the [usage guide](README.md) for available controls. Track completed work in
 
 ## 1. Roster editing · implemented for version 260
 
-- Edits run without application storage. In-place editing requires a selected Steam profile and separate confirmation. Local files remain export-only.
+- Edits run without application storage. In-place editing uses a single labeled Steam action in the preview. Local files remain export-only.
 - Use the selected Steam save or a file opened from disk as the starting point. Support repeated edits by reopening an exported file.
-- Keep same-account character copy, swap, move and single-character package import and export directly on the roster. Offer empty slots first. Require explicit replacement approval for occupied slots. Identify duplicates by file and slot number.
+- Keep same-account character copy, swap, move and single-character package import and export directly on the roster. Offer empty slots first. Name the affected slot on replacement and deletion buttons. Identify duplicates by file and slot number.
 
 Synthetic checks cover copying, swapping twice and importing an exported character. The player confirmed basic copy and deletion in game. Check the remaining cases on disposable saves.
 
-### Verify v251 to v260 migration in game
+### Extend v251 to v260 migration coverage
 
-Test same-account migration and the separately confirmed transfer between two owned accounts. Check that a migrated character loads, saves and reloads in v260, including a v251 slot with older version history. Compare progress, inventory, appearance, DLC access and an untouched character. Verify subsequent copy and package export after the game updates the slot. Keep other version pairs disabled until tested.
+The player confirmed migration in game. Check more builds, DLC combinations and v251 slots with older version history. Compare progress, inventory, appearance, DLC access and an untouched character. Verify subsequent copy and package export after the game updates the slot. Keep other version pairs disabled until tested.
 
 ## 2. Create and delete characters
 

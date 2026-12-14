@@ -25,11 +25,11 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
 | Export a character | Choose **Export…** beside a character to write a new `.ersmchar` package. It contains that slot, its load-screen profile, Steam ID and format metadata. Keep it private. |
 | Import a character | Choose **Import character** and open a trusted version 1 `.ersmchar` package from the same account. Review the proposed slot. Package checksums detect corruption but cannot authenticate the author. |
-| Delete | Choose the trash icon, review the proposed roster and confirm the character and slot. Experimental deletion marks the slot empty and keeps the inactive character data and profile. Loading, slot reuse and deleting the last character are unverified in game. |
+| Delete | Choose the trash icon and review the proposed roster. **Delete Steam slot** immediately marks the indicated slot empty. Inactive character data and the profile remain until reuse. |
 
-Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Confirm any replacement separately.
+Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Check the character name and number on the preview before using **Replace Steam slot**.
 
-- **Apply to Steam save** is available when you select the Steam account in **Save sources**. Check the exact path and edit in the final prompt. **Yes** replaces that account's `ER0000.sl2` in place. Close the dialog to refresh the roster. ERSM leaves the game's `.bak` alone.
+- **Save to Steam**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
 - **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
 
 If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
@@ -38,9 +38,9 @@ If ERSM reports a verification failure after replacement, close the dialog, avoi
 
 1. Back up the v260 save outside the game folder. Select that save under **Save sources** and choose **Copy here** on an empty slot. For a full roster, choose **Copy character** and select the destination to replace.
 2. Choose **Use v251 save** when ERSM detects a single v251 source, or **Other save** to browse for a v251 `.sl2` or `.bak`. Steam saves are under `%APPDATA%\EldenRing\<Steam ID>`. Hover over unavailable characters to see why ERSM skipped them. A v251 file can still contain v210 characters.
-3. Select the source character and check both slot numbers. For transfers between two accounts you own, verify the two Steam IDs and explicitly approve changing the copied character's owner. Replacing a character requires another confirmation.
-4. Choose **Export new save** or **Apply to Steam save**. ERSM leaves the source untouched and keeps the destination at v260. It preserves the copied character's v251 data and version history for the game to upgrade.
-5. Test offline with the required DLC. Load the character, save, quit and reload. Check progress and an untouched slot. In-game migration and DLC compatibility are unverified.
+3. Select the source character and check both slot numbers. For transfers between two accounts you own, verify the two Steam IDs and check the ownership box. This is the only checkbox.
+4. Choose **Export new save** or use the Steam button. ERSM leaves the source untouched and keeps the destination at v260. It preserves the copied character's v251 data and version history for the game to upgrade.
+5. Test offline with the required DLC. Load the character, save, quit and reload. Check progress and an untouched slot. A player verified migration in game. Other builds and DLC combinations remain unverified.
 
 Only v251 to v260 migration supports changing accounts. Downgrades are unsupported. Until the game saves the character in v260 format, you can move, delete or replace the migrated slot. Regular copying and `.ersmchar` export require a v260 character.
 

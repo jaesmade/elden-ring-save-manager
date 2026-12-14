@@ -11,6 +11,7 @@ namespace Ersm.Desktop;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly DispatcherTimer _resultTimer = new() { Interval = TimeSpan.FromSeconds(6) };
     private bool _polling;
     private string? _localFile;
     private bool _loading;
@@ -21,7 +22,12 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _timer.Tick += async (_, _) => await PollAsync();
-        Profiles.SelectionChanged += (_, _) => CancelSlotDrag();
+        _resultTimer.Tick += (_, _) => ClearResult();
+        Profiles.SelectionChanged += (_, _) =>
+        {
+            CancelSlotDrag();
+            ClearResult();
+        };
         _dragScroll.Tick += (_, _) => ScrollDuringDrag(Mouse.GetPosition(RosterScroll));
         Deactivated += (_, _) => CancelSlotDrag();
         Loaded += async (_, _) =>
@@ -29,10 +35,28 @@ public partial class MainWindow : Window
             _timer.Start();
             await ReloadAsync();
         };
-        Closed += (_, _) => _timer.Stop();
+        Closed += (_, _) =>
+        {
+            _timer.Stop();
+            _resultTimer.Stop();
+        };
     }
 
-    private async Task ReloadAsync(bool selectLocal = false)
+    private void ClearResult()
+    {
+        _resultTimer.Stop();
+        Result.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowResult(string message)
+    {
+        _resultTimer.Stop();
+        Result.Text = message;
+        Result.Visibility = Visibility.Visible;
+        _resultTimer.Start();
+    }
+
+    private async Task ReloadAsync(bool selectLocal = false, string? steamPath = null)
     {
         if (_loading) return;
         CancelSlotDrag();
@@ -45,7 +69,9 @@ public partial class MainWindow : Window
             var previous = Profiles.SelectedItem as SaveView;
             var dashboard = await Task.Run(() => Dashboard.Load(_localFile));
             DataContext = dashboard;
-            Profiles.SelectedItem = dashboard.Sources.FirstOrDefault(s => selectLocal
+            Profiles.SelectedItem = dashboard.Sources.FirstOrDefault(s => steamPath != null
+                ? !s.IsLocal && string.Equals(s.Path, steamPath, StringComparison.OrdinalIgnoreCase)
+                : selectLocal
                 ? s.IsLocal
                 : s.FolderId == previous?.FolderId && s.Path == previous?.Path)
                 ?? dashboard.Sources.MaxBy(s => s.Modified);
@@ -114,7 +140,7 @@ public partial class MainWindow : Window
                 await RunEditAsync(async () =>
                 {
                     await Task.Run(() => editor.ExportPackage(hash, number, output));
-                    if (IsLoaded) MessageBox.Show(this, $"Character exported to {output}", "Export character");
+                    if (IsLoaded) ShowResult($"Exported {slot.Name} to {output}");
                     return null;
                 });
                 break;
@@ -163,7 +189,8 @@ public partial class MainWindow : Window
     {
         dialog.Owner = this;
         dialog.ShowDialog();
-        if (dialog.RefreshRequired && IsLoaded) await ReloadAsync();
+        if (dialog.RefreshRequired && IsLoaded) await ReloadAsync(steamPath: dialog.DestinationPath);
+        if (IsLoaded && dialog.ResultMessage is string message) ShowResult(message);
     }
 
     private async void Browse(object sender, RoutedEventArgs e)

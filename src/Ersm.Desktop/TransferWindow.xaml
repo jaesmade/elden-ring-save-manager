@@ -22,15 +22,19 @@
     </Window.Resources>
     <DockPanel x:Name="Panel" Background="#111617">
         <StackPanel DockPanel.Dock="Bottom" Margin="26,8,26,22">
-            <TextBlock x:Name="Status" Foreground="{StaticResource Gold}" TextWrapping="Wrap"
+            <CheckBox x:Name="ConfirmAccount" Foreground="{StaticResource Light}" VerticalContentAlignment="Center"
+                      Visibility="Collapsed" Margin="0,0,0,12">
+                <TextBlock x:Name="AccountLabel" TextWrapping="Wrap"/>
+            </CheckBox>
+            <TextBlock x:Name="Status" Foreground="{StaticResource Gold}" TextWrapping="Wrap" FontWeight="SemiBold"
                        AutomationProperties.LiveSetting="Polite" Margin="0,0,0,12"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <DockPanel LastChildFill="False">
                 <Button x:Name="Cancel" IsCancel="True" Content="Cancel"/>
-                <Button x:Name="Export" Click="CreateCopy" Content="Export new save…" Margin="12,0,0,0"
-                        IsEnabled="False" Background="{StaticResource Gold}" Foreground="#211D15"/>
-                <Button x:Name="Apply" Click="ApplyToSteam" Content="Apply to Steam save…" Margin="12,0,0,0"
-                        Visibility="Collapsed" IsEnabled="False" Foreground="#F0B79F" BorderBrush="#96644E"/>
-            </StackPanel>
+                <Button x:Name="Apply" DockPanel.Dock="Right" Click="ApplyToSteam" Content="Save to Steam" Margin="12,0,0,0"
+                        Visibility="Collapsed" IsEnabled="False" Background="{StaticResource Gold}" Foreground="#211D15"/>
+                <Button x:Name="Export" DockPanel.Dock="Right" Click="CreateCopy" Content="Export new save…"
+                        IsEnabled="False"/>
+            </DockPanel>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="26,22,26,4">
@@ -108,18 +112,8 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-                <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,16,0,14"
-                           Text="The other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
-                <CheckBox x:Name="ConfirmAccount" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
-                          Visibility="Collapsed" Margin="0,0,0,10">
-                    <TextBlock x:Name="AccountLabel" TextWrapping="Wrap"/>
-                </CheckBox>
-                <CheckBox x:Name="Replace" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
-                          Visibility="Collapsed" Margin="0,0,0,10">
-                    <TextBlock x:Name="ReplaceLabel" TextWrapping="Wrap"/>
-                </CheckBox>
-                <CheckBox x:Name="Confirm" Foreground="{StaticResource Light}" VerticalContentAlignment="Center"
-                          Content="I reviewed this slot, closed the game and waited for Steam Cloud to finish."/>
+                <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,14,0,0" FontSize="13"
+                           Foreground="{StaticResource Muted}"/>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

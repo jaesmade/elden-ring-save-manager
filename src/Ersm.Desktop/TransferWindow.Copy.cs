@@ -80,7 +80,11 @@ public partial class TransferWindow
             CopyDetails.Text = "Source unavailable";
             Status.Text = ex.Message;
         }
-        finally { Panel.IsEnabled = true; }
+        finally
+        {
+            Panel.IsEnabled = true;
+            UpdateActions();
+        }
     }
 
     private void SetCopySource(SaveEditor editor, CopyPreview preview, SlotView clicked)
@@ -98,16 +102,10 @@ public partial class TransferWindow
 
     private void UpdateCopy(SaveEditor editor)
     {
-        _edit = null;
-        Confirm.IsChecked = Replace.IsChecked = ConfirmAccount.IsChecked = false;
-        Confirm.IsEnabled = false;
-        Replace.Visibility = ConfirmAccount.Visibility = Visibility.Collapsed;
+        SetEdit(null);
         bool migration = _copy?.IsMigration == true;
         Heading.Text = migration ? "Migrate character   ·   v251 → v260" : "Copy character";
         Title = $"ERSM  •  {Heading.Text}";
-        Notice.Text = migration
-            ? "Back up your save first. Load and save the character in game to upgrade it. Loading and DLC are unverified."
-            : "The other nine slots stay unchanged. In-game and DLC compatibility are unverified.";
         CopyRows.ItemsSource = _copy?.Current.Slots.Select(slot => new
         {
             Before = new SlotView(slot).Summary, After = "—", Changed = false
@@ -130,29 +128,16 @@ public partial class TransferWindow
         catch (InvalidDataException ex) { Status.Text = ex.Message; return; }
 
         ShowRosters(_copy.Current, selection.After, selection.Target.Number);
-        if (selection.ReplacesCharacter)
-        {
-            ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number}.";
-            Replace.Visibility = Visibility.Visible;
-        }
-        string summary = migration
-            ? $"Migrate {from.Name} from v251 slot {from.Number} to v260 slot {to.Number} ({to.Name})."
-            : $"Copy {from.Name} from slot {from.Number} to slot {to.Number} ({to.Name}).";
+        string summary = selection.ReplacesCharacter
+            ? $"Replace {to.Name} in slot {to.Number} with {from.Name} from slot {from.Number}. ERSM has no undo."
+            : $"{(migration ? "Migrate" : "Copy")} {from.Name} from slot {from.Number} to empty slot {to.Number}.";
         if (_copy.ChangesAccount)
-        {
-            string change = $"Change the copy’s Steam ID from {_copy.Source.SteamId} to {_copy.Current.SteamId}.";
-            AccountLabel.Text = $"I own both accounts. {change}";
-            ConfirmAccount.Visibility = Visibility.Visible;
-            summary += $"\n{change}";
-        }
-        Status.Text = _copy.SameSave
-            ? $"Copy {from.Name} to slot {to.Number}. The original stays in slot {from.Number}."
-            : $"{from.Name}   ·   Slot {from.Number} → {to.Number}. The source save stays unchanged.";
-        _edit = new(summary,
+            AccountLabel.Text = $"I own both accounts. Change the copy’s Steam ID from {_copy.Source.SteamId} to {_copy.Current.SteamId}.";
+        SetEdit(new(summary,
             (path, accountConfirmed) => editor.ExportCopy(selection, path, confirmed: true,
                 replace: selection.ReplacesCharacter, confirmAccountChange: accountConfirmed),
             accountConfirmed => editor.ApplyCopy(selection, confirmed: true,
-                replace: selection.ReplacesCharacter, confirmAccountChange: accountConfirmed));
-        Confirm.IsEnabled = true;
+                replace: selection.ReplacesCharacter, confirmAccountChange: accountConfirmed)),
+            selection.ReplacesCharacter ? $"Replace Steam slot {to.Number}" : null);
     }
 }
