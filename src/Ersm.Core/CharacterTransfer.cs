@@ -32,12 +32,34 @@ internal static class CharacterCopy
         if (!matched) throw new InvalidDataException("Cannot verify the selected slot's Steam account.");
     }
 
-    internal static CharacterPayload Extract(FileStream input, SaveSlot slot, ulong steamId)
+    // A migrated slot can be moved, deleted or overwritten before its first
+    // in-game save. Ordinary copy sources and packages still require v260.
+    internal static void ValidateRosterSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied)
+    {
+        if (ReadUInt32LittleEndian(entry[16..]) == 251)
+            V251Migration.OwnerOffset(entry, steamId);
+        else
+            ValidateSlot(entry, steamId, occupied);
+    }
+
+    internal static byte[] ReadEntry(FileStream input, SaveSlot slot)
     {
         input.Position = Entry(slot.Number);
         byte[] entry = new byte[CharacterSize];
         input.ReadExactly(entry);
-        ValidateSlot(entry, steamId, true);
+        return entry;
+    }
+
+    internal static CharacterPayload Extract(FileStream input, SaveSlot slot, ulong steamId, ulong? migrateTo = null)
+    {
+        byte[] entry = ReadEntry(input, slot);
+        if (migrateTo is ulong destination)
+        {
+            int offset = V251Migration.OwnerOffset(entry, steamId, slot.Character);
+            if (destination != steamId)
+                WriteUInt64LittleEndian(entry.AsSpan(offset), destination);
+        }
+        else ValidateSlot(entry, steamId, true);
         input.Position = Profile(slot.Number);
         byte[] profile = new byte[ProfileSize];
         input.ReadExactly(profile);
@@ -48,11 +70,13 @@ internal static class CharacterCopy
     {
         byte[] bytes = File.ReadAllBytes(baseline);
         var destination = bytes.AsSpan(Entry(slot), CharacterSize);
-        ValidateSlot(destination, steamId, bytes[Flag(slot)] == 1);
+        ValidateRosterSlot(destination, steamId, bytes[Flag(slot)] == 1);
         payload.Entry.CopyTo(destination);
         payload.Profile.CopyTo(bytes.AsSpan(Profile(slot), ProfileSize));
         bytes[Flag(slot)] = 1;
         MD5.HashData(destination[16..], destination[..16]);
+        if (ReadUInt32LittleEndian(destination[16..]) == 251)
+            V251Migration.OwnerOffset(destination, steamId, payload.Slot.Character);
         return Finish(bytes, baseline, temp, steamId, new SaveSlot(slot, payload.Slot.Character));
     }
 
@@ -63,7 +87,7 @@ internal static class CharacterCopy
         {
             if (current.Slots[slot.Number - 1] != slot)
                 throw new InvalidDataException("The swap preview no longer matches the save.");
-            ValidateSlot(bytes.AsSpan(Entry(slot.Number), CharacterSize), current.SteamId, slot.Character != null);
+            ValidateRosterSlot(bytes.AsSpan(Entry(slot.Number), CharacterSize), current.SteamId, slot.Character != null);
         }
         int a = preview.First.Number, b = preview.Second.Number;
         Exchange(Entry(a), Entry(b), CharacterSize);
@@ -85,7 +109,7 @@ internal static class CharacterCopy
         if (current.Slots[slot - 1] != preview.Selected || preview.Selected.Character == null)
             throw new InvalidDataException("The deletion preview no longer matches the selected character.");
         byte[] bytes = File.ReadAllBytes(baseline);
-        ValidateSlot(bytes.AsSpan(Entry(slot), CharacterSize), current.SteamId, true);
+        ValidateRosterSlot(bytes.AsSpan(Entry(slot), CharacterSize), current.SteamId, true);
         // Experimental deactivation. Leave all inactive data and the profile intact.
         bytes[Flag(slot)] = 0;
         return Finish(bytes, baseline, temp, current.SteamId, preview.Proposed.Slots[slot - 1]);

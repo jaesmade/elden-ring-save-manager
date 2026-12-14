@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Experimental v251 to v260 character migration
+
+- Ersm.Core can copy a v251 character from a v251 PC save into a v260 save. It validates each occupied source slot separately and preserves the character's version history for the game to upgrade. Older slots such as v210 and downgrades are unsupported.
+- Transferring between the player's own Steam accounts requires separate confirmation. The editor locates and checks the embedded owner through the v251 layout, changes only that field in the character data and updates checksums. Regular v260 copies and character packages still require matching accounts.
+- Read-only previews accepted eight v251 slots and rejected a v210 slot in a mixed save. Synthetic tests cover whole-file comparisons, malformed fields, stale sources, replacement consent, in-place edits and slot reuse. In-game loading and DLC compatibility are unverified. Keep your own backup before applying an edit.
+
 ### 2026-12-14 · Experimental Steam save editing
 
 - Choose **Apply to Steam save** from a roster preview to edit the selected Steam account in place. A separate confirmation names the edit, account and file. Closing the dialog refreshes the roster. **Export new save** remains available and is the only option for files opened from disk.

@@ -119,12 +119,17 @@ public static class SaveReader
         return new SaveRoster(steamId, version, Array.AsReadOnly(slots));
     }
 
-    internal static Character ReadCharacter(ReadOnlySpan<byte> profile)
+    internal static string ReadName(ReadOnlySpan<byte> field)
     {
         int length = 0;
-        while (length < 32 && ReadUInt16LittleEndian(profile[length..]) != 0)
+        while (length < 32 && ReadUInt16LittleEndian(field[length..]) != 0)
             length += 2;
-        string name = Encoding.Unicode.GetString(profile[..length]);
+        return Encoding.Unicode.GetString(field[..length]);
+    }
+
+    internal static Character ReadCharacter(ReadOnlySpan<byte> profile)
+    {
+        string name = ReadName(profile);
         uint level = ReadUInt32LittleEndian(profile[0x22..]);
         uint seconds = ReadUInt32LittleEndian(profile[0x26..]);
         return new Character(name, level, TimeSpan.FromSeconds(seconds));

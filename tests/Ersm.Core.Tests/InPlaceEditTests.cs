@@ -1,5 +1,7 @@
 namespace Ersm.Core.Tests;
 
+// Apply operations lock the Steam ID even when the synthetic profiles use different folders.
+[Collection("Steam profile edits")]
 public sealed class InPlaceEditTests : EditorFixture
 {
     private SaveEditor Steam => new(Profile, Path.Combine(Root.FullName, "game"));

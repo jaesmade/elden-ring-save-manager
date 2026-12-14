@@ -23,7 +23,7 @@ public sealed class DeletionPreview
         Selected = Current.Slots[slot - 1];
         if (Current.Version != 260 || Selected.Character == null)
             throw new InvalidDataException("Select an occupied slot in a version 260 Steam save.");
-        CharacterCopy.Extract(input, Selected, profile.SteamId);
+        CharacterCopy.ValidateRosterSlot(CharacterCopy.ReadEntry(input, Selected), profile.SteamId, true);
         var slots = Current.Slots.ToArray();
         slots[slot - 1] = new(slot, null);
         Proposed = Current with { Slots = Array.AsReadOnly(slots) };

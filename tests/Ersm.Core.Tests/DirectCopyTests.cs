@@ -156,7 +156,7 @@ public sealed class DirectCopyTests : EditorFixture
 
     // Independent absolute offsets. Compare the entire file, including padding,
     // the header, other profiles, regulation and unused bytes of every slot.
-    private static void AssertTransfer(byte[] current, byte[] source, int from, int to, string path)
+    internal static void AssertTransfer(byte[] current, byte[] source, int from, int to, string path)
     {
         var expected = current.ToArray();
         Array.Copy(source, 768 + 2621456 * (from - 1), expected, 768 + 2621456 * (to - 1), 2621456);
