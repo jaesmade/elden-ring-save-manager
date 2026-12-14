@@ -18,13 +18,13 @@ The player confirmed migration in game. Check more builds, DLC combinations and 
 
 ## 2. Create and delete characters
 
-### Delete
+### Delete · confirmed in game
 
-Experimental deletion clears only the occupancy flag and recomputes the global checksum. Compare disposable version 260 saves before and after in-game deletion with the [comparison tool](README.md#compare-a-disposable-in-game-deletion). Verify inactive data, load-screen profiles and checksums. Validate the last-character case separately.
+The player confirmed character deletion in game. ERSM clears only the occupancy flag and recomputes the global checksum. For additional verification, compare disposable version 260 saves before and after in-game deletion with the [comparison tool](README.md#compare-a-disposable-in-game-deletion). Verify inactive data, load-screen profiles and checksums. Validate the last-character case separately.
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
-### Create
+### Create · next milestone
 
 Offer **Create character** on empty slots. Let players choose a name, starting class, body type, appearance and keepsake. Preview starting stats, equipment and defaults. Explain when all ten slots are occupied.
 

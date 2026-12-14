@@ -4,6 +4,10 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Character deletion confirmed in game
+
+- The player confirmed that character deletion works in game. Deleting the last character and reusing a freed slot still need separate confirmation. This update changes documentation only.
+
 ### 2026-12-14 · Faster roster editing
 
 - Open migration from either listed save with the sidebar button or **Ctrl+M**. The sidebar shows versions and slot usage. Copy and migration now have clickable source and destination rosters side by side with the first free destination suggested.
