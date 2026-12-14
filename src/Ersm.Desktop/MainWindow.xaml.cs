@@ -95,7 +95,7 @@ public partial class MainWindow : Window
         {
             case "Copy":
                 await RunEditAsync(async () => new TransferWindow(editor,
-                    await Task.Run(() => editor.PreviewCopy(hash)), slot));
+                    await Task.Run(() => editor.PreviewCopy(hash)), slot, (DataContext as Dashboard)?.Sources));
                 break;
             case "DeletionPreview" when !slot.Empty:
                 await RunEditAsync(async () => new TransferWindow(editor,

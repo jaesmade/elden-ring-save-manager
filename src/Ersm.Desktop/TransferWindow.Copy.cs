@@ -10,14 +10,14 @@ namespace Ersm.Desktop;
 public partial class TransferWindow
 {
     private CopyPreview? _copy;
+    private readonly string? _olderSource;
 
-    public TransferWindow(SaveEditor editor, CopyPreview current, SlotView clicked) : this(editor, current.Destination)
+    public TransferWindow(SaveEditor editor, CopyPreview current, SlotView clicked,
+        IReadOnlyList<SaveView>? sources = null) : this(editor, current.Destination)
     {
-        Title = "ERSM  •  Copy character";
-        Heading.Text = "Copy character";
         Width = 810;
         MinWidth = 690;
-        Height = Math.Min(780, SystemParameters.WorkArea.Height);
+        Height = Math.Min(810, SystemParameters.WorkArea.Height);
         Source.Text = $"Destination   ·   Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(current.Destination)}";
         Source.ToolTip = current.Destination;
         SlotCards.Visibility = Visibility.Collapsed;
@@ -30,20 +30,33 @@ public partial class TransferWindow
         FirstSlot.SelectionChanged += (_, _) => UpdateCopy(editor);
         Targets.SelectionChanged += (_, _) => UpdateCopy(editor);
         ThisSave.Click += (_, _) => SetCopySource(editor, current, clicked);
+        var older = sources?.Where(s => s.Roster?.Version == 251 && s.Sha256 != null)
+            .DistinctBy(s => s.Path, StringComparer.OrdinalIgnoreCase).ToArray();
+        if (older is [var source])
+        {
+            _olderSource = source.Path;
+            OlderSave.Visibility = Visibility.Visible;
+            OlderSave.ToolTip = $"{source.Account}\n{source.Path}";
+            OlderSave.Click += async (_, _) =>
+                await OpenCopySourceAsync(editor, current.Before, source.Path, clicked, source.Sha256);
+        }
         OtherSave.Click += async (_, _) =>
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Choose a character source from the same Steam account",
+                Title = "Choose a v260 save from this account or a v251 save to migrate",
                 Filter = "Elden Ring saves (*.sl2, *.bak)|*.sl2;*.bak"
             };
+            if (editor.CanApply)
+                dialog.InitialDirectory = Directory.GetParent(current.Destination)!.Parent!.FullName;
             if (dialog.ShowDialog(this) == true)
                 await OpenCopySourceAsync(editor, current.Before, dialog.FileName, clicked);
         };
         SetCopySource(editor, current, clicked);
     }
 
-    private async Task OpenCopySourceAsync(SaveEditor editor, string before, string path, SlotView clicked)
+    private async Task OpenCopySourceAsync(SaveEditor editor, string before, string path, SlotView clicked,
+        string? expectedHash = null)
     {
         Panel.IsEnabled = false;
         _copy = null;
@@ -53,10 +66,13 @@ public partial class TransferWindow
         CopyPath.ToolTip = path;
         CopyDetails.Text = "";
         ThisSave.IsEnabled = true;
+        OlderSave.IsEnabled = true;
         Status.Text = "Verifying both saves…";
         try
         {
             var preview = await Task.Run(() => editor.PreviewCopy(before, path));
+            if (expectedHash != null && preview.SourceHash != expectedHash)
+                throw new InvalidDataException("The v251 save changed. Refresh the dashboard and try again.");
             SetCopySource(editor, preview, clicked);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -71,10 +87,11 @@ public partial class TransferWindow
     {
         _copy = preview;
         ThisSave.IsEnabled = !preview.SameSave;
+        OlderSave.IsEnabled = !preview.SourcePath.Equals(_olderSource, StringComparison.OrdinalIgnoreCase);
         CopyPath.Text = $"{(preview.SameSave ? "This save" : "Other save")}   ·   {Path.GetFileName(preview.SourcePath)}";
         CopyPath.ToolTip = preview.SourcePath;
-        CopyDetails.Text = $"Steam ID {preview.Source.SteamId}   ·   Modified {preview.SourceModified:g}";
-        FirstSlot.ItemsSource = preview.Source.Slots.Select(s => new SlotView(s));
+        CopyDetails.Text = $"SL2 v{preview.Source.Version}   ·   Steam ID {preview.Source.SteamId}   ·   Modified {preview.SourceModified:g}";
+        FirstSlot.ItemsSource = preview.Source.Slots.Select(s => new SlotView(s, preview.SourceIssue(s.Number)));
         FirstSlot.SelectedIndex = preview.SameSave && !clicked.Empty ? clicked.Slot.Number - 1 : -1;
         UpdateCopy(editor);
     }
@@ -82,9 +99,15 @@ public partial class TransferWindow
     private void UpdateCopy(SaveEditor editor)
     {
         _edit = null;
-        Confirm.IsChecked = Replace.IsChecked = false;
+        Confirm.IsChecked = Replace.IsChecked = ConfirmAccount.IsChecked = false;
         Confirm.IsEnabled = false;
-        Replace.Visibility = Visibility.Collapsed;
+        Replace.Visibility = ConfirmAccount.Visibility = Visibility.Collapsed;
+        bool migration = _copy?.IsMigration == true;
+        Heading.Text = migration ? "Migrate character   ·   v251 → v260" : "Copy character";
+        Title = $"ERSM  •  {Heading.Text}";
+        Notice.Text = migration
+            ? "Back up your save first. Load and save the character in game to upgrade it. Loading and DLC are unverified."
+            : "The other nine slots stay unchanged. In-game and DLC compatibility are unverified.";
         CopyRows.ItemsSource = _copy?.Current.Slots.Select(slot => new
         {
             Before = new SlotView(slot).Summary, After = "—", Changed = false
@@ -92,8 +115,9 @@ public partial class TransferWindow
         if (_copy == null) return;
         if (FirstSlot.SelectedItem is not SlotView { Empty: false } from)
         {
-            Status.Text = _copy.Source.Slots.All(s => s.Character == null)
-                ? "This save has no characters. Choose another save." : "Choose a character from the source save.";
+            Status.Text = migration ? "Choose a v251 character. Hover over an unavailable slot to see why it cannot migrate."
+                : _copy.Source.Slots.All(s => s.Character == null)
+                    ? "This save has no characters. Choose another save." : "Choose a character from the source save.";
             return;
         }
         if (Targets.SelectedItem is not SlotView to)
@@ -111,12 +135,24 @@ public partial class TransferWindow
             ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number}.";
             Replace.Visibility = Visibility.Visible;
         }
+        string summary = migration
+            ? $"Migrate {from.Name} from v251 slot {from.Number} to v260 slot {to.Number} ({to.Name})."
+            : $"Copy {from.Name} from slot {from.Number} to slot {to.Number} ({to.Name}).";
+        if (_copy.ChangesAccount)
+        {
+            string change = $"Change the copy’s Steam ID from {_copy.Source.SteamId} to {_copy.Current.SteamId}.";
+            AccountLabel.Text = $"I own both accounts. {change}";
+            ConfirmAccount.Visibility = Visibility.Visible;
+            summary += $"\n{change}";
+        }
         Status.Text = _copy.SameSave
             ? $"Copy {from.Name} to slot {to.Number}. The original stays in slot {from.Number}."
-            : $"Copy {from.Name} from slot {from.Number} to slot {to.Number}. The other save stays unchanged.";
-        _edit = new($"Copy {from.Name} from slot {from.Number} to slot {to.Number} ({to.Name}).",
-            path => editor.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter),
-            () => editor.ApplyCopy(selection, confirmed: true, replace: selection.ReplacesCharacter));
+            : $"{from.Name}   ·   Slot {from.Number} → {to.Number}. The source save stays unchanged.";
+        _edit = new(summary,
+            (path, accountConfirmed) => editor.ExportCopy(selection, path, confirmed: true,
+                replace: selection.ReplacesCharacter, confirmAccountChange: accountConfirmed),
+            accountConfirmed => editor.ApplyCopy(selection, confirmed: true,
+                replace: selection.ReplacesCharacter, confirmAccountChange: accountConfirmed));
         Confirm.IsEnabled = true;
     }
 }

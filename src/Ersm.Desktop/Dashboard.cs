@@ -32,6 +32,7 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     public bool CanCopy => Roster?.Version == 260 && Sha256 != null
         && System.IO.Path.GetExtension(Path).ToLowerInvariant() is ".sl2" or ".bak";
     public string EditHint => Roster == null ? "Open a Windows Steam save to edit its characters."
+        : Roster.Version == 251 ? "To migrate a character, select a v260 save and choose Copy here in an empty slot."
         : CanCopy && !IsLocal ? "Apply edits to this Steam save or export a copy. Keep your own backup."
         : CanCopy ? "Local file. Export edits to a new save."
         : "View only. Editing requires a version 260 .sl2 or .bak file.";
@@ -76,13 +77,15 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     }
 }
 
-public sealed record SlotView(SaveSlot Slot)
+public sealed record SlotView(SaveSlot Slot, string? SourceIssue = null)
 {
     public string Number => Slot.Number.ToString("D2");
     public bool Empty => Slot.Character == null;
+    public bool CanCopyFrom => !Empty && SourceIssue == null;
     public string Name => Slot.Character?.Name ?? "Empty slot";
     public string Level => Slot.Character?.Level.ToString() ?? "—";
-    public string Summary => Empty ? $"{Number}   ·   {Name}" : $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
+    public string Summary => SourceIssue != null ? $"{Number}   ·   {Name}   ·   Unavailable"
+        : Empty ? $"{Number}   ·   {Name}" : $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
     public string Playtime => Slot.Character?.Playtime is TimeSpan time
         ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
 }

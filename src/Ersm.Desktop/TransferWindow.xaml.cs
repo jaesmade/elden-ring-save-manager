@@ -7,7 +7,11 @@ namespace Ersm.Desktop;
 
 public partial class TransferWindow : Window
 {
-    private sealed record RosterEdit(string Summary, Action<string> Export, Action Apply);
+    private sealed record RosterEdit(string Summary, Action<string, bool> Export, Action<bool> Apply)
+    {
+        public RosterEdit(string summary, Action<string> export, Action apply)
+            : this(summary, (path, _) => export(path), _ => apply()) { }
+    }
     private RosterEdit? _edit;
     private readonly string _saveFileName;
     private readonly string? _steamTarget;
@@ -27,10 +31,13 @@ public partial class TransferWindow : Window
         Confirm.Unchecked += UpdateActions;
         Replace.Checked += UpdateActions;
         Replace.Unchecked += UpdateActions;
+        ConfirmAccount.Checked += UpdateActions;
+        ConfirmAccount.Unchecked += UpdateActions;
         Closing += (_, e) => e.Cancel = !Panel.IsEnabled;
     }
 
     private bool Ready => _edit != null && Confirm.IsChecked == true
+        && (_copy?.ChangesAccount != true || ConfirmAccount.IsChecked == true)
         && (Replace.Visibility == Visibility.Collapsed || Replace.IsChecked == true);
 
     private void UpdateActions(object sender, RoutedEventArgs e)
@@ -184,7 +191,8 @@ public partial class TransferWindow : Window
         };
         if (dialog.ShowDialog(this) != true) return;
         string path = dialog.FileName;
-        await SaveAsync(() => edit.Export(path), $"Verified copy saved to {path}");
+        bool accountConfirmed = ConfirmAccount.IsChecked == true;
+        await SaveAsync(() => edit.Export(path, accountConfirmed), $"Verified copy saved to {path}");
     }
 
     private async void ApplyToSteam(object sender, RoutedEventArgs e)
@@ -195,7 +203,8 @@ public partial class TransferWindow : Window
         if (MessageBox.Show(this, message, "Apply to Steam save", MessageBoxButton.YesNo,
                 MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         RefreshRequired = true;
-        await SaveAsync(edit.Apply, $"Updated and verified {_saveFileName}. Close to reload the roster.");
+        bool accountConfirmed = ConfirmAccount.IsChecked == true;
+        await SaveAsync(() => edit.Apply(accountConfirmed), $"Updated and verified {_saveFileName}. Close to reload the roster.");
     }
 
     private async Task SaveAsync(Action write, string success)
@@ -209,7 +218,7 @@ public partial class TransferWindow : Window
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            Confirm.IsChecked = false;
+            Confirm.IsChecked = ConfirmAccount.IsChecked = false;
             if (!RefreshRequired)
             {
                 Status.Text = $"Export failed. {ex.Message}";
@@ -220,7 +229,7 @@ public partial class TransferWindow : Window
         finally { Panel.IsEnabled = true; }
         // Reopen the roster before retrying any in-place edit, including an uncertain replacement.
         _edit = null;
-        CopySourcePanel.IsEnabled = Replace.IsEnabled = false;
+        CopySourcePanel.IsEnabled = Replace.IsEnabled = ConfirmAccount.IsEnabled = false;
         FirstSlot.IsEnabled = Targets.IsEnabled = Confirm.IsEnabled = Export.IsEnabled = Apply.IsEnabled = false;
         Cancel.Content = "Close";
     }

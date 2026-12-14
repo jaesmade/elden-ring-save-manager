@@ -10,8 +10,10 @@
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="CopySourceSlot" TargetType="ComboBoxItem">
+                <Setter Property="ToolTip" Value="{Binding SourceIssue}"/>
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding Empty}" Value="True">
+                    <DataTrigger Binding="{Binding CanCopyFrom}" Value="False">
                         <Setter Property="IsEnabled" Value="False"/>
                     </DataTrigger>
                 </Style.Triggers>
@@ -36,7 +38,10 @@
                 <TextBlock x:Name="Source" Margin="0,6,0,16" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
                 <DockPanel x:Name="CopySourcePanel" Visibility="Collapsed" Margin="0,0,0,16">
                     <Button x:Name="ThisSave" Content="This save" Padding="12,6"/>
-                    <Button x:Name="OtherSave" Content="Other save…" Margin="8,0,12,0" Padding="12,6"/>
+                    <Button x:Name="OlderSave" Content="Use v251 save" Margin="8,0,0,0" Padding="12,6"
+                            Visibility="Collapsed" Foreground="{StaticResource Gold}"/>
+                    <Button x:Name="OtherSave" Content="Other save…" Margin="8,0,12,0" Padding="12,6"
+                            ToolTip="Choose a v260 save from this account or migrate from a v251 save"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="CopyPath" TextTrimming="CharacterEllipsis"/>
                         <TextBlock x:Name="CopyDetails" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
@@ -105,6 +110,10 @@
                 </StackPanel>
                 <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,16,0,14"
                            Text="The other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
+                <CheckBox x:Name="ConfirmAccount" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
+                          Visibility="Collapsed" Margin="0,0,0,10">
+                    <TextBlock x:Name="AccountLabel" TextWrapping="Wrap"/>
+                </CheckBox>
                 <CheckBox x:Name="Replace" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
                           Visibility="Collapsed" Margin="0,0,0,10">
                     <TextBlock x:Name="ReplaceLabel" TextWrapping="Wrap"/>
