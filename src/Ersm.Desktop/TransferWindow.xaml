@@ -9,7 +9,53 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <Style x:Key="CopySourceSlot" TargetType="ComboBoxItem">
+            <Style x:Key="SlotChoice" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{StaticResource Light}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding Summary}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Box" Background="#171D1E" BorderBrush="#252D2D"
+                                    BorderThickness="1" Height="36" Padding="10,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock FontFamily="Consolas" VerticalAlignment="Center" Text="{Binding Number}"/>
+                                    <TextBlock x:Name="Character" Grid.Column="1" FontWeight="SemiBold" Margin="0,0,5,0"
+                                               Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding ChoiceDetail}" VerticalAlignment="Center"
+                                               FontSize="12" Foreground="#BBC0BA"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Empty}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                                    <Setter TargetName="Character" Property="FontWeight" Value="Normal"/>
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#273031"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#393229"/>
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Gold}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Box" Property="Opacity" Value="0.55"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CopySourceSlot" TargetType="ListBoxItem" BasedOn="{StaticResource SlotChoice}">
                 <Setter Property="ToolTip" Value="{Binding SourceIssue}"/>
                 <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
                 <Style.Triggers>
@@ -17,6 +63,16 @@
                         <Setter Property="IsEnabled" Value="False"/>
                     </DataTrigger>
                 </Style.Triggers>
+            </Style>
+            <Style x:Key="SlotList" TargetType="ListBox">
+                <!-- Both columns scroll together in the outer viewer. -->
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBox">
+                            <ItemsPresenter/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Window.Resources>
@@ -51,6 +107,18 @@
                         <TextBlock x:Name="CopyDetails" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
+                <UniformGrid x:Name="CopyPickers" Rows="1" Visibility="Collapsed">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock x:Name="FromLabel" Style="{StaticResource Label}" Text="SOURCE CHARACTER" Margin="0,0,0,8"/>
+                        <ListBox x:Name="CopySources" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource CopySourceSlot}"
+                                 AutomationProperties.Name="Source character" TextSearch.TextPath="Name"/>
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,0">
+                        <TextBlock Style="{StaticResource Label}" Text="DESTINATION SLOT   ·   v260" Margin="0,0,0,8"/>
+                        <ListBox x:Name="CopyTargets" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource SlotChoice}"
+                                 AutomationProperties.Name="Destination slot" TextSearch.TextPath="Name"/>
+                    </StackPanel>
+                </UniformGrid>
                 <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
                            Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"/>
                 <UniformGrid x:Name="SlotPickers" Rows="1">

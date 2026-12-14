@@ -5,6 +5,10 @@ namespace Ersm.Desktop;
 
 public sealed record Dashboard(IReadOnlyList<SaveView> Sources, string? DiscoveryError)
 {
+    public SaveView[] MigrationChoices(SaveView selected) => Sources
+        .Where(s => selected.CanMigrateFrom && s.CanCopy || selected.CanCopy && s.CanMigrateFrom)
+        .DistinctBy(s => s.Path, StringComparer.OrdinalIgnoreCase).ToArray();
+
     public static Dashboard Load(string? localFile)
     {
         var sources = new List<SaveView>();
@@ -29,11 +33,15 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     string? Sha256 = null)
 {
     public bool IsLocal => FolderId == null;
-    public bool CanCopy => Roster?.Version == 260 && Sha256 != null
+    private bool IsSave => Sha256 != null
         && System.IO.Path.GetExtension(Path).ToLowerInvariant() is ".sl2" or ".bak";
+    public bool CanCopy => Roster?.Version == 260 && IsSave;
+    public bool CanMigrateFrom => Roster?.Version == 251 && IsSave && Used > 0;
+    public string SourceLabel => Roster == null ? "Unavailable"
+        : $"{(IsLocal ? "Local" : "Steam")}   ·   v{Roster.Version}   ·   {Used}/10 slots";
     public string EditHint => Roster == null ? "Open a Windows Steam save to edit its characters."
-        : Roster.Version == 251 ? "To migrate a character, select a v260 save and choose Copy here in an empty slot."
-        : CanCopy && !IsLocal ? "Apply edits to this Steam save or export a copy. Keep your own backup."
+        : CanMigrateFrom ? "Migrate to a v260 save. This older save stays unchanged."
+        : CanCopy && !IsLocal ? "Steam edits save immediately. Keep your own backup."
         : CanCopy ? "Local file. Export edits to a new save."
         : "View only. Editing requires a version 260 .sl2 or .bak file.";
     public SaveEditor Editor => FolderId is ulong id
@@ -84,6 +92,7 @@ public sealed record SlotView(SaveSlot Slot, string? SourceIssue = null)
     public bool CanCopyFrom => !Empty && SourceIssue == null;
     public string Name => Slot.Character?.Name ?? "Empty slot";
     public string Level => Slot.Character?.Level.ToString() ?? "—";
+    public string ChoiceDetail => SourceIssue != null ? "Unavailable" : Empty ? "" : $"Lv. {Level}   ·   {Playtime}";
     public string Summary => SourceIssue != null ? $"{Number}   ·   {Name}   ·   Unavailable"
         : Empty ? $"{Number}   ·   {Name}" : $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
     public string Playtime => Slot.Character?.Playtime is TimeSpan time

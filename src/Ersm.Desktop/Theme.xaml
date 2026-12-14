@@ -59,7 +59,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Border x:Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6">
-                        <Grid Margin="14,12">
+                        <Grid Margin="12,9">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="34"/>
                                 <ColumnDefinition/>
@@ -67,6 +67,7 @@
                             <TextBlock x:Name="Icon" Style="{StaticResource Icon}" FontSize="19" Text="&#xE77B;"/>
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SourceLabel}" FontSize="12" Margin="0,3,0,0" Foreground="{StaticResource Gold}"/>
                                 <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis"
                                            FontSize="12" Margin="0,4,0,0" Foreground="{StaticResource Muted}"/>
                             </StackPanel>
@@ -96,11 +97,11 @@
         <Border x:Name="Row" MinHeight="47" BorderThickness="0,0,0,1" BorderBrush="#2A3030" Background="#171D1E">
             <Grid Margin="20,0" VerticalAlignment="Center" TextElement.Foreground="#D9DBD5">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="40"/>
                     <ColumnDefinition/>
-                    <ColumnDefinition Width="55"/>
-                    <ColumnDefinition Width="90"/>
-                    <ColumnDefinition Width="1.3*" MinWidth="154" MaxWidth="276"/>
+                    <ColumnDefinition Width="48"/>
+                    <ColumnDefinition Width="76"/>
+                    <ColumnDefinition Width="1.1*" MinWidth="166" MaxWidth="220"/>
                 </Grid.ColumnDefinitions>
                 <Path x:Name="Grip" Visibility="Collapsed" Fill="{StaticResource Muted}" Margin="-14,0,0,0"
                       HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Drag to swap slots"
@@ -115,7 +116,7 @@
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
                 <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="4,0,0,0">
-                    <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy character"
+                    <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy" ToolTip="Copy this character to another slot"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Copy character · Slot {0}}"/>
                     <Button x:Name="ExportPackage" Visibility="Collapsed" Padding="6,5" Margin="2,2"
@@ -123,7 +124,7 @@
                             Foreground="{StaticResource Gold}" FontSize="13"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Export character · Slot {0}}"/>
                     <Button x:Name="DeletionPreview" Visibility="Collapsed" Padding="5,5" Margin="2,2"
-                            ToolTip="Review experimental character deletion"
+                            ToolTip="Preview deletion"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Preview deletion for slot {0}}">
                         <TextBlock Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Text="&#xE74D;"/>
                     </Button>
@@ -154,6 +155,7 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
                 <Setter TargetName="Copy" Property="Content" Value="Copy here"/>
+                <Setter TargetName="Copy" Property="ToolTip" Value="Choose a character for this empty slot"/>
                 <Setter TargetName="Gem" Property="Fill" Value="#69706E"/>
                 <Setter TargetName="Name" Property="Margin" Value="21,0,3,0"/>
                 <Setter TargetName="Name" Property="FontWeight" Value="Normal"/>

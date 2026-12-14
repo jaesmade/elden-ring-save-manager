@@ -235,7 +235,7 @@ public partial class TransferWindow : Window
         }
         // Reopen the roster before retrying any in-place edit, including an uncertain replacement.
         SetEdit(null);
-        CopySourcePanel.IsEnabled = FirstSlot.IsEnabled = Targets.IsEnabled = false;
+        CopySourcePanel.IsEnabled = CopyPickers.IsEnabled = FirstSlot.IsEnabled = Targets.IsEnabled = false;
         Cancel.Content = "Close";
     }
 }

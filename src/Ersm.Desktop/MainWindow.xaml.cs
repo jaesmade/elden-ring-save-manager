@@ -21,12 +21,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        SizeChanged += (_, _) => EditHint.Visibility = ActualHeight < 620 ? Visibility.Collapsed : Visibility.Visible;
         _timer.Tick += async (_, _) => await PollAsync();
         _resultTimer.Tick += (_, _) => ClearResult();
         Profiles.SelectionChanged += (_, _) =>
         {
             CancelSlotDrag();
             ClearResult();
+            UpdateMigration();
         };
         _dragScroll.Tick += (_, _) => ScrollDuringDrag(Mouse.GetPosition(RosterScroll));
         Deactivated += (_, _) => CancelSlotDrag();
@@ -103,6 +105,50 @@ public partial class MainWindow : Window
     }
 
     private async void Refresh(object sender, RoutedEventArgs e) => await ReloadAsync();
+
+    private void UpdateMigration()
+    {
+        MigrateButton.Visibility = Visibility.Collapsed;
+        if (Profiles.SelectedItem is not SaveView selected || DataContext is not Dashboard dashboard) return;
+        var choices = dashboard.MigrationChoices(selected);
+        if (choices.Length == 0 && !selected.CanMigrateFrom) return;
+        MigrateButton.Visibility = Visibility.Visible;
+        MigrateButton.Content = choices.Length == 0 ? "Open a v260 save first"
+            : selected.CanCopy ? "Migrate from v251…" : "Migrate to v260…";
+        MigrateButton.IsEnabled = choices.Length > 0;
+        MigrateButton.ToolTip = choices is [var single] ? $"Ctrl+M   ·   {single.Path}" : "Choose a save (Ctrl+M)";
+    }
+
+    private async void Migrate(object sender, RoutedEventArgs e)
+    {
+        if (_loading || Profiles.SelectedItem is not SaveView selected || DataContext is not Dashboard dashboard) return;
+        var choices = dashboard.MigrationChoices(selected);
+        if (choices.Length == 0) return;
+        if (choices is [var only])
+        {
+            await OpenMigrationAsync(only);
+            return;
+        }
+
+        var menu = new ContextMenu { PlacementTarget = MigrateButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
+        foreach (var choice in choices)
+        {
+            var item = new MenuItem { Header = $"{choice.Title}   ·   {choice.Preview}", ToolTip = choice.Path };
+            item.Click += async (_, _) => await OpenMigrationAsync(choice);
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
+
+        Task OpenMigrationAsync(SaveView other) => RunEditAsync(async () =>
+        {
+            var (source, destination) = selected.CanCopy ? (other, selected) : (selected, other);
+            var editor = destination.Editor;
+            var preview = await Task.Run(() => editor.PreviewCopy(destination.Sha256!, source.Path));
+            if (preview.SourceHash != source.Sha256)
+                throw new InvalidDataException("The older save changed. Refresh and try again.");
+            return new TransferWindow(editor, preview, null, dashboard.Sources);
+        });
+    }
 
     private async void ShowSwap(object sender, RoutedEventArgs e)
     {
@@ -212,6 +258,11 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             Refresh(this, e);
+        }
+        else if (e.Key == Key.M && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            Migrate(this, e);
         }
         else if (e.Key == Key.O && Keyboard.Modifiers == ModifierKeys.Control)
         {
