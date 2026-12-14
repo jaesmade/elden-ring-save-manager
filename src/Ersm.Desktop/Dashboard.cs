@@ -39,7 +39,8 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     public bool CanMigrateFrom => Roster?.Version == 251 && IsSave && Used > 0;
     public string SourceLabel => Roster == null ? "Unavailable"
         : $"{(IsLocal ? "Local" : "Steam")}   ·   v{Roster.Version}   ·   {Used}/10 slots";
-    public string EditHint => Roster == null ? "Open a Windows Steam save to edit its characters."
+    public string EditHint => (CanCopy && Used == 10 ? "All slots are full. Creation needs an empty slot. " : "") + EditMode;
+    private string EditMode => Roster == null ? "Open a Windows Steam save to edit its characters."
         : CanMigrateFrom ? "Migrate to a v260 save. This older save stays unchanged."
         : CanCopy && !IsLocal ? "Steam edits save immediately. Keep your own backup."
         : CanCopy ? "Local file. Export edits to a new save."

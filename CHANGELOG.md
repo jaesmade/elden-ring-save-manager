@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-14 · Create character preview
+
+- Choose an empty v260 slot, draft a character with one of ten base classes and copy the build as text. Drafts never write save data and close without persistence.
+- Release build and 51 tests passed. An offscreen desktop check covered class selection and copy eligibility for empty, valid and oversized names. No playable slot is generated yet.
+
 ### 2026-12-14 · Character deletion confirmed in game
 
 - The player confirmed that character deletion works in game. Deleting the last character and reusing a freed slot still need separate confirmation. This update changes documentation only.

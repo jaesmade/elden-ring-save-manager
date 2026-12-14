@@ -116,6 +116,10 @@
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
                 <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="4,0,0,0">
+                    <Button x:Name="CreateCharacter" Visibility="Collapsed" Padding="6,5" Margin="2,2"
+                            Content="Create…" Foreground="{StaticResource Gold}" FontSize="13"
+                            ToolTip="Create character · Preview only"
+                            AutomationProperties.Name="{Binding Number, StringFormat=Create character preview · Slot {0}}"/>
                     <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy" ToolTip="Copy this character to another slot"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Copy character · Slot {0}}"/>
@@ -132,6 +136,13 @@
             </Grid>
         </Border>
         <DataTemplate.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True"/>
+                    <Condition Binding="{Binding Empty}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="CreateCharacter" Property="Visibility" Value="Visible"/>
+            </MultiDataTrigger>
             <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                 <Setter TargetName="Row" Property="Background" Value="#212726"/>
             </Trigger>

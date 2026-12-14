@@ -24,9 +24,9 @@ The player confirmed character deletion in game. ERSM clears only the occupancy 
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
-### Create · next milestone
+### Create · preview implemented
 
-Offer **Create character** on empty slots. Let players choose a name, starting class, body type, appearance and keepsake. Preview starting stats, equipment and defaults. Explain when all ten slots are occupied.
+The empty-slot preview supports names, ten base classes, body types, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
 
 Compare fresh in-game characters one choice at a time. Build a versioned initializer for identity, class, appearance, equipment, starting progress and the load-screen profile. Creation must work without a donor character. Test Unicode limits, all supported classes and appearance ranges. Verify a fresh start, save and reload.
 

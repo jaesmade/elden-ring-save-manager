@@ -48,6 +48,12 @@ Only v251 to v260 migration supports changing accounts. Downgrades are unsupport
 
 ERSM no longer schedules or creates backups, saves checkpoints, manages retention or provides recovery. Existing files under `%LOCALAPPDATA%\ERSM` are left untouched. You can open an existing full `.sl2` file directly. The editor does not read the old history or checkpoint labels.
 
+## Preview a new character
+
+On an empty v260 slot, choose **Create…**. Select a name, class, body type, appearance preset and keepsake. **Copy build** copies a text summary for reference in the game. Closing discards the draft. This preview cannot create a playable slot or write to a save.
+
+The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
+
 ## Development
 
 Use Windows and the .NET 10 SDK. From the repository root, run the following commands in PowerShell.

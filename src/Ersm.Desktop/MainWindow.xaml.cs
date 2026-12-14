@@ -165,6 +165,9 @@ public partial class MainWindow : Window
         int number = slot.Slot.Number;
         switch (button.Name)
         {
+            case "CreateCharacter" when slot.Empty:
+                new CreationWindow(number) { Owner = this }.ShowDialog();
+                break;
             case "Copy":
                 await RunEditAsync(async () => new TransferWindow(editor,
                     await Task.Run(() => editor.PreviewCopy(hash)), slot, (DataContext as Dashboard)?.Sources));
