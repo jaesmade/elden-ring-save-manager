@@ -6,6 +6,8 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ### 2026-12-14 · Experimental Steam save editing
 
+- Choose **Apply to Steam save** from a roster preview to edit the selected Steam account in place. A separate confirmation names the edit, account and file. Closing the dialog refreshes the roster. **Export new save** remains available and is the only option for files opened from disk.
+- The Release build and all 44 synthetic tests passed. Offscreen WPF checks covered confirmation resets, local export restrictions and identical deletion results from export and in-place editing on a temporary profile. No player save was edited in testing.
 - Added explicit in-place operations to Ersm.Core for copy, move, swap, character import and deletion on a selected version 260 Steam profile. The editor stages each change, rechecks the game and save, replaces `ER0000.sl2` and verifies both the installed and displaced files. A successful edit leaves no undo copy. Existing `.bak` files stay untouched.
 - Experimental deletion clears the selected occupancy flag and updates the global checksum. The inactive entry and load-screen profile stay intact. In-game loading, slot reuse and DLC compatibility are unverified.
 - Four focused tests passed on temporary synthetic profiles, including a full roster, last-character deletion, slot reuse, byte-identical restoration from a package, a stale save and interrupted staging.

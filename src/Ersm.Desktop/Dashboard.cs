@@ -32,9 +32,12 @@ public sealed record SaveView(string Path, ulong? FolderId, DateTime Modified, S
     public bool CanCopy => Roster?.Version == 260 && Sha256 != null
         && System.IO.Path.GetExtension(Path).ToLowerInvariant() is ".sl2" or ".bak";
     public string EditHint => Roster == null ? "Open a Windows Steam save to edit its characters."
-        : CanCopy ? "Save edits to a new file. Your original stays unchanged."
+        : CanCopy && !IsLocal ? "Apply edits to this Steam save or export a copy. Keep your own backup."
+        : CanCopy ? "Local file. Export edits to a new save."
         : "View only. Editing requires a version 260 .sl2 or .bak file.";
-    public SaveEditor Editor => new(new SteamProfile(Roster!.SteamId, Path));
+    public SaveEditor Editor => FolderId is ulong id
+        ? SaveEditor.ForSteamProfile(new SteamProfile(id, Path))
+        : new SaveEditor(new SteamProfile(Roster!.SteamId, Path));
     public bool CanSwap => CanCopy && Used > 0;
     public string Title => FolderId?.ToString() ?? System.IO.Path.GetFileName(Path);
     public string Account => Roster == null ? "" : $"Steam ID   {Roster.SteamId}";

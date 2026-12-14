@@ -122,7 +122,7 @@
                             Foreground="{StaticResource Gold}" FontSize="13"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Export character · Slot {0}}"/>
                     <Button x:Name="DeletionPreview" Visibility="Collapsed" Padding="5,5" Margin="2,2"
-                            ToolTip="Preview deletion only. No file will be changed."
+                            ToolTip="Review experimental character deletion"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Preview deletion for slot {0}}">
                         <TextBlock Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Text="&#xE74D;"/>
                     </Button>

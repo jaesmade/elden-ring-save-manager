@@ -50,8 +50,8 @@
                     <TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" Margin="0,0,8,0"/>
                     <TextBlock x:Name="GameStatus" VerticalAlignment="Center" FontSize="13"/>
                     <Rectangle Width="1" Height="16" Fill="#434A48" Margin="18,0"/>
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" Margin="0,0,8,0"/>
-                    <TextBlock Text="Export only" VerticalAlignment="Center" FontSize="13"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Margin="0,0,8,0"/>
+                    <TextBlock Text="Experimental" VerticalAlignment="Center" FontSize="13"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -70,7 +70,7 @@
                                 IsEnabled="{Binding CanCopy, FallbackValue=False}" Foreground="{StaticResource Gold}"
                                 ToolTip="Import a .ersmchar file from this Steam account"/>
                         <Button x:Name="SwapButton" Content="Swap slots…" Click="ShowSwap" Margin="0,8,0,0"
-                                IsEnabled="{Binding CanSwap, FallbackValue=False}" ToolTip="Exchange two slots in a new version 260 save"/>
+                                IsEnabled="{Binding CanSwap, FallbackValue=False}" ToolTip="Exchange two slots in a version 260 save"/>
                     </StackPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="17,0,17,0">
                         <TextBlock DockPanel.Dock="Top" Text="SAVE SOURCES" Style="{StaticResource Label}" Margin="11,33,0,18"/>

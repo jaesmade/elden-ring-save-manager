@@ -26,6 +26,8 @@
                 <Button x:Name="Cancel" IsCancel="True" Content="Cancel"/>
                 <Button x:Name="Export" Click="CreateCopy" Content="Export new save…" Margin="12,0,0,0"
                         IsEnabled="False" Background="{StaticResource Gold}" Foreground="#211D15"/>
+                <Button x:Name="Apply" Click="ApplyToSteam" Content="Apply to Steam save…" Margin="12,0,0,0"
+                        Visibility="Collapsed" IsEnabled="False" Foreground="#F0B79F" BorderBrush="#96644E"/>
             </StackPanel>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -49,7 +51,7 @@
                                   Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="First slot"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT IN THE NEW SAVE"/>
+                        <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT"/>
                         <ComboBox x:Name="Targets" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
                                   Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="Destination slot"/>
                     </StackPanel>
@@ -78,7 +80,7 @@
                 <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
                     <UniformGrid Rows="1" Background="#202727">
                         <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT SAVE"/>
-                        <TextBlock x:Name="AfterLabel" Style="{StaticResource Label}" Margin="12,7" Text="EXPORTED SAVE"/>
+                        <TextBlock x:Name="AfterLabel" Style="{StaticResource Label}" Margin="12,7" Text="PROPOSED SAVE"/>
                     </UniformGrid>
                     <ItemsControl x:Name="CopyRows" Background="#171D1E">
                         <ItemsControl.ItemTemplate>
@@ -102,7 +104,7 @@
                     </ItemsControl>
                 </StackPanel>
                 <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,16,0,14"
-                           Text="ERSM exports a new save file. The original and the other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
+                           Text="The other nine slots stay unchanged. In-game and DLC compatibility are unverified."/>
                 <CheckBox x:Name="Replace" Foreground="{StaticResource Gold}" VerticalContentAlignment="Center"
                           Visibility="Collapsed" Margin="0,0,0,10">
                     <TextBlock x:Name="ReplaceLabel" TextWrapping="Wrap"/>

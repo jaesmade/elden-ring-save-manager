@@ -11,7 +11,7 @@ public partial class TransferWindow
 {
     private CopyPreview? _copy;
 
-    public TransferWindow(SaveEditor editor, CopyPreview current, SlotView clicked) : this(editor)
+    public TransferWindow(SaveEditor editor, CopyPreview current, SlotView clicked) : this(editor, current.Destination)
     {
         Title = "ERSM  •  Copy character";
         Heading.Text = "Copy character";
@@ -81,7 +81,7 @@ public partial class TransferWindow
 
     private void UpdateCopy(SaveEditor editor)
     {
-        _export = null;
+        _edit = null;
         Confirm.IsChecked = Replace.IsChecked = false;
         Confirm.IsEnabled = false;
         Replace.Visibility = Visibility.Collapsed;
@@ -98,7 +98,7 @@ public partial class TransferWindow
         }
         if (Targets.SelectedItem is not SlotView to)
         {
-            Status.Text = "All ten slots are occupied. Choose which character to replace in the copy.";
+            Status.Text = "All ten slots are occupied. Choose which character to replace.";
             return;
         }
         CopySelection selection;
@@ -108,13 +108,15 @@ public partial class TransferWindow
         ShowRosters(_copy.Current, selection.After, selection.Target.Number);
         if (selection.ReplacesCharacter)
         {
-            ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number} of the exported save.";
+            ReplaceLabel.Text = $"Replace {to.Name} in slot {to.Number}.";
             Replace.Visibility = Visibility.Visible;
         }
         Status.Text = _copy.SameSave
             ? $"Copy {from.Name} to slot {to.Number}. The original stays in slot {from.Number}."
-            : $"Copy {from.Name} from slot {from.Number} to slot {to.Number}. Both input files stay unchanged.";
-        _export = path => editor.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter);
+            : $"Copy {from.Name} from slot {from.Number} to slot {to.Number}. The other save stays unchanged.";
+        _edit = new($"Copy {from.Name} from slot {from.Number} to slot {to.Number} ({to.Name}).",
+            path => editor.ExportCopy(selection, path, confirmed: true, replace: selection.ReplacesCharacter),
+            () => editor.ApplyCopy(selection, confirmed: true, replace: selection.ReplacesCharacter));
         Confirm.IsEnabled = true;
     }
 }

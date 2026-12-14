@@ -1,12 +1,12 @@
 # ERSM · Elden Ring save editor
 
-ERSM is an offline editor for Windows Steam saves. The player opens a save, chooses a slot, previews changes and exports a new playable save file. The original stays untouched. Backup scheduling, snapshots, retention, checkpoints, a character archive and recovery are outside the product scope.
+ERSM is an offline editor for Windows Steam saves. The player opens a save, chooses a slot, previews changes and exports a new file or explicitly applies the edit to the selected Steam profile. Backup scheduling, snapshots, retention, checkpoints, a character archive and recovery are outside the product scope.
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
 ## 1. Roster editing · implemented for version 260
 
-- Edits run without application storage. Existing user files stay untouched.
+- Edits run without application storage. In-place editing requires a selected Steam profile and separate confirmation. Local files remain export-only.
 - Use the selected Steam save or a file opened from disk as the starting point. Support repeated edits by reopening an exported file.
 - Keep same-account character copy, swap, move and single-character package import and export directly on the roster. Offer empty slots first. Require explicit replacement approval for occupied slots. Identify duplicates by file and slot number.
 
@@ -16,7 +16,7 @@ Synthetic checks cover copying, swapping twice and importing an exported charact
 
 ### Delete
 
-Keep the existing roster preview and last-character warning. Compare disposable version 260 saves before and after in-game deletion with the [comparison tool](README.md#compare-a-disposable-in-game-deletion). Establish how occupancy, inactive data, profiles and checksums change. Support the last character separately when verified.
+Experimental deletion clears only the occupancy flag and recomputes the global checksum. Compare disposable version 260 saves before and after in-game deletion with the [comparison tool](README.md#compare-a-disposable-in-game-deletion). Verify inactive data, load-screen profiles and checksums. Validate the last-character case separately.
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
@@ -51,6 +51,6 @@ Establish each mapping with controlled before-and-after comparisons. Test alread
 ## Verification for every edit
 
 1. Bind the preview to the file path, SHA-256, Steam ID, version and selected slots. Check the game is closed and ask the player to wait for Steam Cloud. Reject stale inputs, incompatible accounts and unsupported layouts.
-2. Work on a new file. Preserve unknown data, update affected integrity fields and compare against an operation-specific list of permitted byte ranges. Reopen the staged file and verify the roster and checksums before publishing. Never overwrite an existing file.
+2. Stage a new file. Preserve unknown data, update affected integrity fields and compare against an operation-specific list of permitted byte ranges. Reopen and verify the roster and checksums. Exports must use unused paths. For confirmed Steam edits, recheck the game and current hash before replacement and verify the installed and displaced files.
 3. Run the [Release build and synthetic tests](README.md#development). Cover invalid inputs, boundaries, interrupted exports and unchanged unrelated slots.
 4. On disposable offline saves, load the changed character and an untouched one, save, quit and reload. Record game build, format, DLC and operation. Keep unverified fields disabled and distinguish synthetic coverage from in-game results. Keep player data out of Git.

@@ -78,10 +78,10 @@ public partial class MainWindow : Window
 
     private async void Refresh(object sender, RoutedEventArgs e) => await ReloadAsync();
 
-    private void ShowSwap(object sender, RoutedEventArgs e)
+    private async void ShowSwap(object sender, RoutedEventArgs e)
     {
         if (_loading || Profiles.SelectedItem is not SaveView { CanSwap: true } view) return;
-        new TransferWindow(view.Editor, view) { Owner = this }.ShowDialog();
+        await ShowEditAsync(new TransferWindow(view.Editor, view));
     }
 
     private async void SlotAction(object sender, RoutedEventArgs e)
@@ -156,8 +156,14 @@ public partial class MainWindow : Window
             _loading = false;
         }
         if (!IsLoaded || dialog == null) return;
+        await ShowEditAsync(dialog);
+    }
+
+    private async Task ShowEditAsync(TransferWindow dialog)
+    {
         dialog.Owner = this;
         dialog.ShowDialog();
+        if (dialog.RefreshRequired && IsLoaded) await ReloadAsync();
     }
 
     private async void Browse(object sender, RoutedEventArgs e)

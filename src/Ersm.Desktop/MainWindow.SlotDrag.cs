@@ -84,14 +84,14 @@ public partial class MainWindow
         UpdateSlotDrag(point);
     }
 
-    private void DropSlot(object sender, MouseButtonEventArgs e)
+    private async void DropSlot(object sender, MouseButtonEventArgs e)
     {
         if (_dragSource?.Content is not SlotView source) return;
         e.Handled = true;
         var target = UpdateSlotDrag(e.GetPosition(RosterScroll));
         CancelSlotDrag();
         if (target == null || _loading || Profiles.SelectedItem is not SaveView { CanSwap: true } view) return;
-        new TransferWindow(view.Editor, view, source.Slot.Number, target.Slot.Number) { Owner = this }.ShowDialog();
+        await ShowEditAsync(new TransferWindow(view.Editor, view, source.Slot.Number, target.Slot.Number));
     }
 
     private void SlotCaptureLost(object sender, MouseEventArgs e) => CancelSlotDrag();

@@ -1,6 +1,6 @@
 # ERSM · Elden Ring Save Editor
 
-ERSM edits character rosters in Windows Steam saves. Copy characters, move or swap slots, and import or export individual characters. Each edit produces a new file. ERSM leaves the original save and the game's own files unchanged.
+ERSM edits character rosters in Windows Steam saves. Copy, move, swap, delete, import or export characters. Apply a roster edit to the selected Steam save or export a separate file.
 
 **Experimental, save version 260 only.** The editor checks the Steam account, save layout, selected slot versions and entry checksums. In-game loading and DLC compatibility remain unverified. Use disposable offline saves. Other readable versions can be viewed. Console and modded formats are outside the current scope.
 
@@ -16,7 +16,7 @@ Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the files in i
 
 ## Edit the roster
 
-Close Elden Ring and wait for Steam Cloud to finish. Check the filename, account and slot numbers, especially when names repeat.
+Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER0000.sl2` outside the game folder before testing.** ERSM has no undo. Check the filename, account and slot numbers, especially when names repeat.
 
 | Action | How to use it |
 | --- | --- |
@@ -24,9 +24,14 @@ Close Elden Ring and wait for Steam Cloud to finish. Check the filename, account
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
 | Export a character | Choose **Export…** beside a character to write a new `.ersmchar` package. It contains that slot, its load-screen profile, Steam ID and format metadata. Keep it private. |
 | Import a character | Choose **Import character** and open a trusted version 1 `.ersmchar` package from the same account. Review the proposed slot. Package checksums detect corruption but cannot authenticate the author. |
-| Preview deletion | Choose the trash icon beside an occupied slot to see the proposed roster. Deletion is preview-only while in-game validation is pending. |
+| Delete | Choose the trash icon, review the proposed roster and confirm the character and slot. Experimental deletion marks the slot empty and keeps the inactive character data and profile. Loading, slot reuse and deleting the last character are unverified in game. |
 
-Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Confirm any replacement separately. Choose **Export new save** and select an unused `.sl2` filename outside the EldenRing save directory. Open the exported file to check the result or continue editing. ERSM never installs the export or overwrites an existing file.
+Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Confirm any replacement separately.
+
+- **Apply to Steam save** is available when you select the Steam account in **Save sources**. Check the exact path and edit in the final prompt. **Yes** replaces that account's `ER0000.sl2` in place. Close the dialog to refresh the roster. ERSM leaves the game's `.bak` alone.
+- **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
+
+If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
 
 ## Upgrading from earlier builds
 
