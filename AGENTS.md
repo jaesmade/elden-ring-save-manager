@@ -1,43 +1,25 @@
 # Git workflow for AI agents
 
-These instructions apply to the entire ERSM repository.
+In every session, read the [git-commit skill](.agents/skills/git-commit/SKILL.md) before the first commit and follow it for every commit in this repository.
 
-## Commit cadence
+## Commit conventions
 
-- Commit locally after each completed feature, fix, or independently verifiable milestone. Make the commit before starting the next unit of work.
-- For a large feature, split the work into smaller, working milestones. Keep related implementation and tests together. Avoid bundling unrelated changes or committing every file separately.
-- Before each commit, inspect `git status` and the diff. Run the relevant checks, stage only the paths or hunks for this milestone, and review `git diff --cached` and `git diff --cached --check`.
-- Preserve unrelated user changes, including staged changes. Never commit personal saves, backups, credentials, or build output.
-- Verify each commit with `git log -1 --oneline` and `git status --short`. If a check or commit fails, resolve the issue or report the blocker. Do not bypass hooks.
-- Keep commits local unless the user requests a push.
+- Keep each commit atomic. Separate unrelated refactoring and formatting.
+- Use `<type>(<scope>): <summary>`. The scope is optional. Use a noun naming the affected area, such as `auth` or `api`, and avoid issue numbers as scopes.
+- Aim for 50 characters or fewer in the subject, with a hard limit of 72. Use the imperative mood and omit the final period.
+- Separate the body with a blank line and wrap it at about 72 characters. Explain why the change matters and any trade-offs. Include relevant issue references in the body or trailers.
+- Mark breaking changes (SemVer MAJOR) with `!` before the colon, a `BREAKING CHANGE:` footer, or both. Example: `feat(api)!: drop legacy tokens`.
+- Protect shared and public history. Only amend or interactively rebase private local commits when explicitly requested, as a separate history cleanup task.
 
-## Maintain the change history
-
-- Update [CHANGELOG.md](CHANGELOG.md) in the same commit as each completed feature, fix or milestone. Put the newest dated entry first under **Unreleased**. Group related changes under one milestone heading.
-- Describe what changed, how it was verified and any limits that matter to players or developers. Call out changes to save compatibility, backup retention or recovery. Keep future work in [PLAN.md](PLAN.md).
-- Reference existing commits when useful. A new entry does not need its own commit hash.
-- When publishing a release, move its entries under the actual version and release date. Leave **Unreleased** at the top for the next changes.
-
-## Commit messages
-
-Use exactly `initial commit` for the first commit in repository history. Do not repeat it on new branches or in new sessions.
-
-For all subsequent commits, use `<type>: <short imperative summary>`. Choose the lowercase type that describes the primary change.
-
-| Type | When to use it |
+| Core type | Use |
 | --- | --- |
-| `feat` | Add a feature for users or libraries. |
-| `fix` | Correct a bug. |
-| `refactor` | Restructure code without changing external behavior or fixing a bug. |
-| `docs` | Change documentation only. |
-| `style` | Change formatting, whitespace, or punctuation without affecting logic. |
-| `perf` | Improve performance. |
-| `test` | Add or update tests. |
-| `chore` | Maintain build scripts, dependencies, or tooling. |
-
-### Examples
-
-- `feat: display character slots for the selected Steam profile`
-- `fix: ignore stale data in inactive slots`
-- `test: cover duplicate character names`
-- `docs: explain how to restore a checkpoint`
+| `feat` | New feature (SemVer MINOR) |
+| `fix` | Bug fix (SemVer PATCH) |
+| `refactor` | Restructuring without behavior changes |
+| `perf` | Performance improvement |
+| `docs` | Documentation only |
+| `style` | Formatting, whitespace, or lint-style edits |
+| `test` | Adding or updating tests |
+| `build` | Build system or dependency changes |
+| `ci` | CI/CD pipeline changes |
+| `chore` | Routine maintenance, including tooling and ignore files |
