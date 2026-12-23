@@ -1,28 +1,38 @@
 using Ersm.Core;
 
-int? faceModel = args is ["--verify-start", _, _, "--appearance", var input] && int.TryParse(input, out int model)
-    ? model : null;
-bool verify = faceModel.HasValue || args is ["--verify-start", _, _] or ["--verify-start", _, _, "--inventory" or "--history"];
+bool verify = args is ["--verify-start", _, _, ..];
+int? faceModel = null;
+if (verify && args is [.., "--appearance", var input] && args.Length >= 5 && int.TryParse(input, out int model))
+{
+    faceModel = model;
+    args = args[..^2];
+}
+StartCheck? check = args switch
+{
+    ["--verify-start", _, _] => StartCheck.Profile,
+    ["--verify-start", _, _, "--inventory"] => StartCheck.Inventory,
+    ["--verify-start", _, _, "--history"] => StartCheck.History,
+    ["--verify-start", _, _, "--world"] => StartCheck.World,
+    _ => null
+};
 bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _, _, "--variants"];
-if ((!verify && !compare) || !int.TryParse(args[2], out int slot))
+if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> --appearance <model>");
+    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <model>]");
     return 1;
 }
 
 try
 {
-    if (verify)
+    if (check is StartCheck level)
     {
-        bool inventory = args.Length == 4;
-        bool history = inventory && args[3] == "--history";
-        byte id = CreationComparison.VerifyStart(args[1], slot, inventory, history, faceModel);
+        byte id = CreationComparison.VerifyStart(args[1], slot, level, faceModel);
         Console.WriteLine($"Slot {slot:D2}, class ID {id}. Player data, equipped IDs and profile match.");
         if (faceModel.HasValue) Console.WriteLine($"Generated face model {faceModel} matches the slot and profile.");
-        if (inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
-        if (history) Console.WriteLine("Gestures, starting region and active item history match.");
+        if (level >= StartCheck.Inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
+        if (level >= StartCheck.History) Console.WriteLine("Gestures, starting region and active item history match.");
+        if (level == StartCheck.World) Console.WriteLine("Tutorials, event flags and area blocks match. Spawn, weather and clock are within observed limits.");
         return 0;
     }
     int other = 0;

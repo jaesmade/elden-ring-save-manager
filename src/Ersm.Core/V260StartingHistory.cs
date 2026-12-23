@@ -51,7 +51,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
         return new(gestures, active);
     }
 
-    internal void Verify(ReadOnlySpan<byte> afterStorage)
+    internal void Verify(ReadOnlySpan<byte> afterStorage, bool checkWorld = false)
     {
         // Limit the walk to the captured start layout. Check the region list
         // before using its end as the base for the menu and history offsets.
@@ -69,5 +69,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             throw new InvalidDataException("Unknown v260 starting history layout.");
         if (!world[historyOffset..].StartsWith(ActiveItems))
             throw new InvalidDataException("Active item history differs from starting defaults.");
+        if (checkWorld)
+            V260StartingWorld.Verify(world[tutorials..]);
     }
 }

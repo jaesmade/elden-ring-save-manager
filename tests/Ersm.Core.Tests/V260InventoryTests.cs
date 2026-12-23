@@ -96,13 +96,13 @@ public class V260InventoryTests
         int storage = face + 288 + 11;
         inventory.Storage.CopyTo(data, storage);
 
-        Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile, inventory: true));
+        Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory));
         foreach (int offset in new[] { 36, player + 0x280, player + 0x350, player + 0x3A4,
                      player + 0x3C4, player + 0x94D0, face - 1, storage, storage + 0x600C })
         {
             data[offset] ^= 1;
             Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile));
-            Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, inventory: true));
+            Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory));
             data[offset] ^= 1;
         }
     }

@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Generate and check v260 starting world data
+
+- Added an experimental read-only world check for the starting map, tutorial data, event flags, five area blocks, position and environment. It accepts the six observed event variants and validates variable inputs from the capture. Network data and global settings are excluded.
+- All nine fresh characters passed the world check. Six also passed combined appearance generation. The Release build and 86 tests passed, including rejection of changed flags, invalid positions, damaged area blocks and invalid times. CLI checks covered older modes, malformed options and an empty slot.
+- Coverage is limited to fresh starts from one DLC-enabled installation. No player saves were written and the desktop creation flow remains preview-only.
+
 ### 2026-12-23 · Generate default v260 appearance
 
 - Added age to the desktop draft and copied summary. The read-only appearance verifier independently builds two observed face models for body code 1, including the slot overrides and load-screen appearance. Age labels remain separate from model IDs.

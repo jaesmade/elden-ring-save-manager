@@ -106,6 +106,14 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verif
 
 The history check recognizes the observed fresh v260 layout. It compares the number of active entries and their sorted item IDs, counting duplicate equipment once. It ignores unused records after that count. A match does not verify event flags or prove that a complete character will load.
 
+Use `--world` to include the history checks and compare the starting map, tutorial block, event flags, five area blocks, position, weather and time. Append `--appearance 0` or `--appearance 2` to also check a generated face.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --world --appearance 0
+~~~
+
+The world comparison is experimental. Nine fresh starts from one DLC-enabled installation shared 329 event bits and each had one of six additional bits. The check rebuilds this pattern using the observed choice. It reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. Unseen variants or a later in-game time may fail even on a valid save. Network data, global settings and the remaining slot tail are outside this comparison. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.
+
 Use disposable offline v260 copies from the same account. Capture a baseline with an empty slot, then create a character in game, quit and capture the result. Repeat from the same baseline with only one choice changed, such as the name. Record the game build, DLC, slot and choices. Keep saves and reports out of Git.
 
 ~~~powershell
