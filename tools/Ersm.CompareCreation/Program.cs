@@ -32,7 +32,7 @@ try
         if (faceModel.HasValue) Console.WriteLine($"Generated face model {faceModel} matches the slot and profile.");
         if (level >= StartCheck.Inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
         if (level >= StartCheck.History) Console.WriteLine("Gestures, starting region and active item history match.");
-        if (level == StartCheck.World) Console.WriteLine("Tutorials, event flags and area blocks match. Spawn, weather and clock are within observed limits.");
+        if (level == StartCheck.World) Console.WriteLine("Tutorials, event flags, area blocks and offline data including seven unlit Sites of Grace match. Spawn, weather and clock are within observed limits.");
         return 0;
     }
     int other = 0;

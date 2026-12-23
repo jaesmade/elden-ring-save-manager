@@ -2,10 +2,9 @@ using static System.Buffers.Binary.BinaryPrimitives;
 
 namespace Ersm.Core;
 
-// Observed v260 starting layout, from the tutorial header through world time.
-// The network section between the two generated regions is deliberately excluded.
+// Observed offline v260 starting layout from the tutorial header through world time.
 // https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/
-internal sealed record V260StartingWorld(byte[] BeforeNetwork, byte[] Environment)
+internal static class V260StartingWorld
 {
     internal const int Map = 0x0A010000;
     private const int TutorialSize = 8 + 0x400;
@@ -13,13 +12,17 @@ internal sealed record V260StartingWorld(byte[] BeforeNetwork, byte[] Environmen
     private const int Blocks = Events + V260StartingEvents.Size;
     private const int Position = Blocks + 0xEC;
     private const int Network = Position + 0x50;
+    private const int Graces = Network + 0x44;
+    private const int GraceCount = 7;
+    private const int GraceSize = 20;
+    private const int FirstGrace = 10001952;
     private const int Weather = Network + 0x20000;
     private const int EnvironmentSize = 24;
 
     internal readonly record struct Parameters(int Lot, int EventBit, float X, float Y, float Z,
         float Heading, int WeatherTimer, int Hour, int Minute, int Second);
 
-    internal static V260StartingWorld Build(Parameters values)
+    internal static byte[] Build(Parameters values)
     {
         // Only accept the observed vicinity of the starting point. Positive
         // range checks also reject NaN and infinities. These are sample bounds,
@@ -33,7 +36,7 @@ internal sealed record V260StartingWorld(byte[] BeforeNetwork, byte[] Environmen
             || values.Hour != 23 || values.Minute is < 0 or > 59 || values.Second is < 0 or > 59)
             throw new InvalidDataException("Unexpected world state, weather timer or starting time.");
 
-        var data = new byte[Network];
+        var data = new byte[Weather + EnvironmentSize];
         V260Start.Put(data, 0, [0x100AE, 0x400]); // empty tutorial list
         WriteInt32LittleEndian(data.AsSpan(TutorialSize + 7), -1);
         data[TutorialSize + 12] = 8;
@@ -52,9 +55,41 @@ internal sealed record V260StartingWorld(byte[] BeforeNetwork, byte[] Environmen
         WriteInt32LittleEndian(position[0x3F..], 0x98C574);
         WriteInt32LittleEndian(position[0x4C..], 2);
 
-        var environment = new byte[EnvironmentSize];
-        V260Start.Put(environment, 0, [10, values.WeatherTimer, 0, values.Hour, values.Minute, values.Second]);
-        return new(data, environment);
+        WriteOfflineState(data.AsSpan(Network, Weather - Network));
+        V260Start.Put(data, Weather, [10, values.WeatherTimer, 0, values.Hour, values.Minute, values.Second]);
+        return data;
+    }
+
+    private static void WriteOfflineState(Span<byte> buffer)
+    {
+        // NetMan chunks have a packed type/version, a byte count and a list
+        // terminated by (0xFFFF, 0). Fresh offline starts have no messages.
+        const int end = 0xFFFF;
+        V260Start.Put(buffer, 0, [2, 8, end, 0, 5, 8, end, 0, (2 << 16) | 6, 8, end, 0]);
+        V260Start.Put(buffer, 0x30, [8, 12 + GraceCount * GraceSize + 8, 1, 1, 1]);
+        int cursor = Graces - Network;
+        for (int i = GraceCount - 1; i >= 0; i--)
+        {
+            V260Start.Put(buffer, cursor, [0, 12, FirstGrace + i, 0, unchecked((int)0xFF000000)]);
+            cursor += GraceSize;
+        }
+        V260Start.Put(buffer, cursor, [end, 0, 9, 8, end, 0, (1 << 16) | 7, 8, end, 0, end, 0]);
+    }
+
+    private static void MatchGraceOrder(ReadOnlySpan<byte> data, Span<byte> expected)
+    {
+        // The game can reorder the records. Accept only a permutation of
+        // the seven observed IDs. All progress fields remain generated.
+        int seen = 0;
+        for (int i = 0; i < GraceCount; i++)
+        {
+            int offset = Graces + i * GraceSize + 8;
+            int id = ReadInt32LittleEndian(data[offset..]);
+            if (id is < FirstGrace or >= FirstGrace + GraceCount || (seen & (1 << (id - FirstGrace))) != 0)
+                throw new InvalidDataException("Unexpected or duplicate starting Site of Grace.");
+            seen |= 1 << (id - FirstGrace);
+            WriteInt32LittleEndian(expected[offset..], id);
+        }
     }
 
     private static void WriteWorldBlocks(Span<byte> blocks)
@@ -106,10 +141,9 @@ internal sealed record V260StartingWorld(byte[] BeforeNetwork, byte[] Environmen
             ReadInt32LittleEndian(environment[4..]), ReadInt32LittleEndian(environment[12..]),
             ReadInt32LittleEndian(environment[16..]), ReadInt32LittleEndian(environment[20..])));
 
-        int match = data.CommonPrefixLength(expected.BeforeNetwork);
-        if (match != Network)
+        MatchGraceOrder(data, expected);
+        int match = data.CommonPrefixLength(expected);
+        if (match != expected.Length)
             throw new InvalidDataException($"World state differs at +0x{match:X} from the tutorial header.");
-        if (!environment.StartsWith(expected.Environment))
-            throw new InvalidDataException("Starting weather or time layout differs.");
     }
 }

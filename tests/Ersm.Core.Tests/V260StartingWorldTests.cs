@@ -9,7 +9,8 @@ public class V260StartingWorldTests
     private const int Events = 0x425;
     private const int Blocks = Events + 0x1BF9A0;
     private const int Spawn = Blocks + 236;
-    private const int Weather = Spawn + 80 + 131072;
+    private const int Network = Spawn + 80;
+    private const int Weather = Network + 131072;
 
     [Theory]
     [InlineData(9800)]
@@ -23,7 +24,7 @@ public class V260StartingWorldTests
     public void BuildsOnlyOneOfTheObservedEventVariants(int bit)
     {
         var world = V260StartingWorld.Build(Start with { EventBit = bit });
-        var events = world.BeforeNetwork.AsSpan(Events, 0x1BF9A0);
+        var events = world.AsSpan(Events, 0x1BF9A0);
         Assert.Equal(bit is 9800 or 9801 ? 328 : 330, CountBits(events));
         Assert.Equal((byte)0x20, events[6]);
         Assert.Equal(0, events[^1]);
@@ -44,10 +45,7 @@ public class V260StartingWorldTests
     [InlineData(9806)]
     public void RequiresTheObservedPairOfWorldFlags(int choice)
     {
-        var world = V260StartingWorld.Build(Start with { EventBit = choice });
-        var data = new byte[Weather + 24];
-        world.BeforeNetwork.CopyTo(data, 0);
-        world.Environment.CopyTo(data, Weather);
+        var data = V260StartingWorld.Build(Start with { EventBit = choice });
         int first = Events + 0x152097;
         int second = Events + 0x152435;
         byte expected = choice == 9806 ? (byte)0x80 : (byte)0;
@@ -62,12 +60,10 @@ public class V260StartingWorldTests
     }
 
     [Fact]
-    public void BuildsAreaChainAndChecksEveryRegionExceptNetwork()
+    public void BuildsAreaChainAndChecksEveryRegion()
     {
-        var world = V260StartingWorld.Build(Start);
-        var data = new byte[Weather + 24];
-        world.BeforeNetwork.CopyTo(data, 0);
-        world.Environment.CopyTo(data, Weather);
+        var data = V260StartingWorld.Build(Start);
+        Assert.Equal(Weather + 24, data.Length);
         int cursor = Blocks;
         foreach (int size in new[] { 4, 96, 56, 56, 4 })
         {
@@ -77,7 +73,6 @@ public class V260StartingWorldTests
         Assert.Equal(Spawn, cursor);
         Assert.Equal(0x0A010000, ReadInt32LittleEndian(data.AsSpan(Spawn + 12)));
         Assert.Equal(23, ReadInt32LittleEndian(data.AsSpan(Weather + 12)));
-        data.AsSpan(Spawn + 80, 131072).Fill(0x5A);
         V260StartingWorld.Verify(data);
         Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data.AsSpan(0, data.Length - 1)));
         foreach (int index in new[] { 0, 8, 0x414, Events + 6, Events + 0x4C9, Blocks - 1, Blocks,
@@ -91,6 +86,45 @@ public class V260StartingWorldTests
         Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
         data[Events + 0x4CA] = 0;
         WriteSingleLittleEndian(data.AsSpan(Spawn), float.NaN);
+        Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
+    }
+
+    [Fact]
+    public void CreatesEmptyOfflineListsAndSevenUnlitGraces()
+    {
+        var data = V260StartingWorld.Build(Start);
+        var network = data.AsSpan(Network, 131072);
+        int cursor = 0;
+        foreach (int header in new[] { 2, 5, 0x20006, 8, 9, 0x10007 })
+        {
+            Assert.Equal(header, ReadInt32LittleEndian(network[cursor..]));
+            int length = ReadInt32LittleEndian(network[(cursor + 4)..]);
+            Assert.Equal(header == 8 ? 160 : 8, length);
+            cursor += 8 + length;
+            Assert.Equal(0xFFFF, ReadInt64LittleEndian(network[(cursor - 8)..]));
+        }
+        Assert.Equal(0xFFFF, ReadInt64LittleEndian(network[cursor..]));
+        Assert.False(network[(cursor + 8)..].ContainsAnyExcept((byte)0));
+        for (int i = 0; i < 7; i++)
+        {
+            int offset = 0x44 + i * 20;
+            Assert.Equal(0, ReadInt32LittleEndian(network[offset..]));
+            Assert.Equal(12, ReadInt32LittleEndian(network[(offset + 4)..]));
+            Assert.Equal(10001958 - i, ReadInt32LittleEndian(network[(offset + 8)..]));
+            Assert.Equal(0xFF00000000000000UL, ReadUInt64LittleEndian(network[(offset + 12)..]));
+        }
+
+        // The game can serialize the same set in a different order.
+        WriteInt32LittleEndian(network[0x4C..], 10001952);
+        WriteInt32LittleEndian(network[0xC4..], 10001958);
+        V260StartingWorld.Verify(data);
+        foreach (int offset in new[] { 0, 0x24, 0x28, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x56, 0xD0, 0xF8, 131071 })
+        {
+            network[offset] ^= 1;
+            Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
+            network[offset] ^= 1;
+        }
+        WriteInt32LittleEndian(network[0x4C..], int.MinValue);
         Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
     }
 
@@ -131,10 +165,9 @@ public class V260StartingWorldTests
         WriteInt32LittleEndian(data.AsSpan(regionEnd + 0x79), 0x1000);
         history.ActiveItems.CopyTo(data, regionEnd + 0x10B1);
         int tutorials = regionEnd + 0x1C639;
-        world.BeforeNetwork.CopyTo(data, tutorials);
-        world.Environment.CopyTo(data, tutorials + Weather);
+        world.CopyTo(data, tutorials);
         Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile, StartCheck.World, 0));
-        foreach (int offset in new[] { 4, tutorials + Events + 500, tutorials + Weather + 12 })
+        foreach (int offset in new[] { 4, tutorials + Events + 500, tutorials + Network + 0x56, tutorials + Weather + 12 })
         {
             data[offset] ^= 1;
             Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile, StartCheck.History));

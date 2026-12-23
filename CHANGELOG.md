@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Generate starting Sites of Grace and offline lists
+
+- The experimental `--world` comparison now checks the full 128 KiB offline block between the spawn data and weather. It accepts any ordering of the seven starting Sites of Grace. It rejects duplicate or unknown IDs, activation, messages and other changes to the observed offline defaults.
+- All twelve fresh characters passed the extended world check. The Release build and 96 tests passed, including a reordered list, malformed records and checks that `--history` remains independent of the world state.
+
 ### 2026-12-23 · Generate Type A Warrior appearance by age
 
 - Three controlled captures confirmed Young (0), Mature (1) and Aged (2). The face model is the only change within both appearance copies. The earlier age sample matched Aged.

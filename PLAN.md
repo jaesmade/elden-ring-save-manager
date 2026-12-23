@@ -30,9 +30,9 @@ The empty-slot preview supports names, ten base classes, body types, age, appear
 
 The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate all three ages for Type A with the default Warrior preset. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes and the first item index.
 
-The experimental world check generates tutorial data, event flags, area blocks, position and environment fields. The variable parameters still come from fresh captures. Validate independent starts across other profiles and DLC configurations, including event variants and the initial clock.
+The experimental world check generates tutorial data, event flags, area blocks, position, offline lists, seven unlit Sites of Grace and environment fields. The variable parameters still come from fresh captures. Validate independent starts across other profiles and DLC configurations, including event variants and the initial clock.
 
-Check Type B across all three ages, then isolate changes to the preset and keepsake. Verify remaining class IDs, item allocation, menu and network defaults, slot tail and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
+Check Type B across all three ages, then isolate changes to the preset and keepsake. Verify remaining class IDs, item allocation, menu defaults, slot tail and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 
 ## 3. Edit an existing character
 
