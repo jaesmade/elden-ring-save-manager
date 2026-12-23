@@ -12,6 +12,8 @@ public class V260StartingWorldTests
     private const int Weather = Spawn + 80 + 131072;
 
     [Theory]
+    [InlineData(9800)]
+    [InlineData(9801)]
     [InlineData(9802)]
     [InlineData(9803)]
     [InlineData(9804)]
@@ -22,7 +24,7 @@ public class V260StartingWorldTests
     {
         var world = V260StartingWorld.Build(Start with { EventBit = bit });
         var events = world.BeforeNetwork.AsSpan(Events, 0x1BF9A0);
-        Assert.Equal(330, CountBits(events));
+        Assert.Equal(bit is 9800 or 9801 ? 328 : 330, CountBits(events));
         Assert.Equal((byte)0x20, events[6]);
         Assert.Equal(0, events[^1]);
         Assert.True((events[bit / 8] & (128 >> (bit % 8))) != 0);
@@ -33,6 +35,29 @@ public class V260StartingWorldTests
             int count = 0;
             foreach (byte value in bytes) count += int.PopCount(value);
             return count;
+        }
+    }
+
+    [Theory]
+    [InlineData(9800)]
+    [InlineData(9801)]
+    [InlineData(9806)]
+    public void RequiresTheObservedPairOfWorldFlags(int choice)
+    {
+        var world = V260StartingWorld.Build(Start with { EventBit = choice });
+        var data = new byte[Weather + 24];
+        world.BeforeNetwork.CopyTo(data, 0);
+        world.Environment.CopyTo(data, Weather);
+        int first = Events + 0x152097;
+        int second = Events + 0x152435;
+        byte expected = choice == 9806 ? (byte)0x80 : (byte)0;
+        Assert.Equal(expected, data[first]);
+        Assert.Equal(expected, data[second]);
+        V260StartingWorld.Verify(data);
+        foreach (int index in new[] { first, second, first })
+        {
+            data[index] ^= 0x80;
+            Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
         }
     }
 

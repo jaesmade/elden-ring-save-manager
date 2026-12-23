@@ -1,11 +1,10 @@
 namespace Ersm.Core;
 
-// Bit positions in the v260 save, not public game flag IDs. Every position
-// below was set in all nine fresh captures from the same DLC-enabled build.
+// Storage positions within the v260 event block. These are not game flag IDs.
 internal static class V260StartingEvents
 {
     internal const int Size = 0x1BF99F + 1; // includes a zero terminator
-    private static ReadOnlySpan<int> ObservedChoices => [9802, 9803, 9804, 9805, 9806, 9808];
+    private static ReadOnlySpan<int> ObservedChoices => [9800, 9801, 9802, 9803, 9804, 9805, 9806, 9808];
 
     internal static int ReadChoice(ReadOnlySpan<byte> events)
     {
@@ -64,9 +63,16 @@ internal static class V260StartingEvents
         Set(events, 11072, 10, 11, 27, 67);
         Set(events, 11073, 452);
         Set(events, 11075, 514, 614);
-        Set(events, 11076, 20, 790, 791, 792);
+        Set(events, 11076, 20, 790, 791);
         Set(events, 11078, 849);
-        Set(events, 11084, 200);
+        // Both bits were clear in the three captures with choices 9800 and
+        // 9801 and set together in the other nine. Treat these as observed
+        // patterns only. Never infer them from the character's age or class.
+        if (choice is not (9800 or 9801))
+        {
+            Set(events, 11076, 792);
+            Set(events, 11084, 200);
+        }
         Set(events, 11336, 464);
         Set(events, 12065, 219);
         Set(events, 12434, 253);

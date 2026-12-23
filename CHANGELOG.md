@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Recognize two more starting world patterns
+
+- The three age captures revealed two additional event choices and two flags that were clear together. The read-only world check accepts both observed patterns and rejects either flag changing independently. The cause of this variation is unknown.
+- All twelve fresh characters passed the world comparison. The Release build and 91 tests passed, including checks for unobserved flag combinations. Save writes are unchanged.
+
 ### 2026-12-23 · Generate and check v260 starting world data
 
 - Added an experimental read-only world check for the starting map, tutorial data, event flags, five area blocks, position and environment. It accepts the six observed event variants and validates variable inputs from the capture. Network data and global settings are excluded.
