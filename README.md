@@ -74,6 +74,16 @@ The automated tests create temporary synthetic saves. See [CHANGELOG.md](CHANGEL
 
 ### Compare fresh characters
 
+To check one fresh v260 character against the observed starting defaults, run the read-only verifier with the occupied slot number.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02
+~~~
+
+The verifier walks the variable-length item and projectile lists. It takes the name, class and option codes, elapsed time and appearance from the character entry. It rebuilds the player block, equipped item IDs and load-screen profile in memory and checks them byte for byte. Exit code 0 means those regions matched. Code 1 reports a mismatch, unsupported input or invalid save. An ordinary character with progress can differ from the starting defaults.
+
+Coverage includes class IDs 0, 1, 2, 3, 7, 9 and 10 from fresh game saves. This check does not establish that the full inventory, appearance presets or world state can be generated independently. It never installs or exports a character.
+
 Use disposable offline v260 copies from the same account. Capture a baseline with an empty slot, then create a character in game, quit and capture the result. Repeat from the same baseline with only one choice changed, such as the name. Record the game build, DLC, slot and choices. Keep saves and reports out of Git.
 
 ~~~powershell

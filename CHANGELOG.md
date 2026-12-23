@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Verify fresh v260 character data
+
+- Added a read-only check for a partial character initializer. It reproduced the 432-byte player block, 88-byte equipment ID list and 588-byte load-screen profile in eight fresh slot 02 captures across seven class IDs. The player reported game version 1.17 with DLC enabled.
+- Appearance bytes and option codes come from each capture. Several samples changed class alongside another choice, so the individual option mappings remain unconfirmed. No save writes or compatibility changes.
+- The Release build and 63 synthetic tests passed. The verifier rejected both empty-slot inputs as expected. The intended repeat was identical to the baseline.
+
 ### 2026-12-14 · Fresh character comparison tool
 
 - Compare an empty v260 slot with a newly occupied slot or compare two occupied variants. The read-only tool lists changed ranges and flags changes elsewhere in the save.

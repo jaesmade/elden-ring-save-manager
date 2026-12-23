@@ -24,11 +24,13 @@ The player confirmed character deletion in game. ERSM clears only the occupancy 
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
-### Create · preview implemented
+### Create · preview and partial v260 initializer
 
 The empty-slot preview supports names, ten base classes, body types, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
 
-Use the [creation comparison tool](README.md#compare-fresh-characters) on fresh in-game characters one choice at a time. Build a versioned initializer for identity, class, appearance, equipment, starting progress and the load-screen profile. Creation must work without a donor character. Test Unicode limits, all supported classes and appearance ranges. Verify a fresh start, save and reload.
+The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. It still takes appearance data and raw option codes from the sample.
+
+Compare repeated identical Wretch starts to separate variable item handles and incidental state from stable defaults. Isolate body, age, preset and keepsake changes one at a time. Verify remaining class IDs, inventory references, world progress and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 
 ## 3. Edit an existing character
 
