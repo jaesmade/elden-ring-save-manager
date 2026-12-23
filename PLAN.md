@@ -26,9 +26,9 @@ Show the slot number, name, level and playtime before confirmation. Export a ros
 
 ### Create · preview and partial v260 initializer
 
-The empty-slot preview supports names, ten base classes, body types, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
+The empty-slot preview supports names, ten base classes, body types, age, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
 
-The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. It still takes appearance data, raw option codes and the first item index from the sample.
+The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The independent appearance check generates two observed face models for body code 1. Other checks take appearance data from the sample. The initializer still uses observed option codes and the first item index.
 
 Isolate body, age, preset and keepsake changes one at a time. Verify remaining class IDs, item allocation, world progress and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 

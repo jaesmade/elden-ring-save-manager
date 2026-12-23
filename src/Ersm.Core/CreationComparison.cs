@@ -7,7 +7,8 @@ public sealed record ChangedRange(string Region, int Offset, int Length);
 
 public static class CreationComparison
 {
-    public static byte VerifyStart(string path, int slot, bool inventory = false, bool history = false)
+    public static byte VerifyStart(string path, int slot, bool inventory = false, bool history = false,
+        int? faceModel = null)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -18,11 +19,11 @@ public static class CreationComparison
         var bytes = SaveReader.ReadVerified(file, hash);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         CharacterCopy.ValidateSlot(entry, roster.SteamId, true);
-        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), inventory, history);
+        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), inventory, history, faceModel);
     }
 
     internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
-        bool inventory = false, bool history = false)
+        bool inventory = false, bool history = false, int? faceModel = null)
     {
         if (data.Length != CharacterSize - 16 || profile.Length != ProfileSize || ReadUInt32LittleEndian(data) != 260)
             throw new InvalidDataException("Expected a complete v260 slot and profile.");
@@ -47,7 +48,17 @@ public static class CreationComparison
         if (count > (projectiles.Length - faceBase - V260Start.FaceSize) / 8)
             throw new InvalidDataException("Invalid projectile list length.");
         int faceOffset = cursor + V260Inventory.ProjectileCount + faceBase + (int)count * 8;
-        var face = data.Slice(faceOffset, V260Start.FaceSize);
+        ReadOnlySpan<byte> face;
+        if (faceModel is int model)
+        {
+            var appearance = V260Appearance.Build(player[0xB6], model);
+            int marker = faceOffset - V260Appearance.MarkerSize;
+            if (marker > data.Length - V260Appearance.Size)
+                throw new InvalidDataException("Truncated appearance data.");
+            Check("Appearance", data.Slice(marker, V260Appearance.Size), appearance.SlotData);
+            face = appearance.ProfileFace;
+        }
+        else face = data.Slice(faceOffset, V260Start.FaceSize);
         ulong seconds = ReadUInt64LittleEndian(data[8..]) / 1000;
         if (seconds > uint.MaxValue) throw new InvalidDataException("Invalid slot playtime.");
         byte classId = player[0xB7];
@@ -65,7 +76,7 @@ public static class CreationComparison
                 generated = V260Inventory.Build(built, firstIndex, alternateTail: true);
             Check("Item table", table, generated.ItemTable);
             Check("Player and inventory", data[cursor..faceOffset], generated.PlayerToFace);
-            int storage = faceOffset + V260Start.FaceSize + V260Inventory.FaceTrailerSize;
+            int storage = faceOffset + V260Start.FaceSize + V260Appearance.TrailerSize;
             if (storage > data.Length - generated.Storage.Length)
                 throw new InvalidDataException("Truncated starting storage.");
             Check("Storage", data.Slice(storage, generated.Storage.Length), generated.Storage);

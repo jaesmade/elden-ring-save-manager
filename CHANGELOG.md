@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Generate default v260 appearance
+
+- Added age to the desktop draft and copied summary. The read-only appearance verifier independently builds two observed face models for body code 1, including the slot overrides and load-screen appearance. Age labels remain separate from model IDs.
+- Six fresh characters matched. The other three used different settings and failed the default comparison as expected. The Release build, 77 tests and an offscreen desktop selection check passed. No save writes changed.
+
 ### 2026-12-23 · Verify starting gestures, region and item history
 
 - The read-only `--history` check includes inventory verification and reconstructs the starting gesture list, initial region and active item history. It excludes inactive history records and event flags.

@@ -10,7 +10,6 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     internal const int EquippedHandles = 0x34C;
     internal const int ProjectileCount = 0x94CC;
     internal const int AfterProjectiles = 0xAC;
-    internal const int FaceTrailerSize = 11;
     private const int InventoryCount = 0x3A4;
     private const int InventoryEntries = 0x3A8;
     private const uint Empty = uint.MaxValue;

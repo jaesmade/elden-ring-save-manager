@@ -27,9 +27,9 @@ public class CharacterDraftTests
     public void SummaryIncludesSelectedOptions()
     {
         var draft = new CharacterDraft(10, "星", StartingClass.BaseClasses.Single(c => c.Name == "Wretch"),
-            "Type B", "Loner", "Golden Seed");
+            "Type B", "Loner", "Golden Seed") { Age = "Mature" };
         Assert.Contains("Slot 10 · 星 · Wretch · Level 1", draft.Summary);
-        Assert.Contains("Type B · Loner · Keepsake: Golden Seed", draft.Summary);
+        Assert.Contains("Type B · Loner · Mature · Keepsake: Golden Seed", draft.Summary);
         Assert.Contains("Club", draft.Summary);
     }
 }

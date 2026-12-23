@@ -23,6 +23,8 @@ public sealed record StartingClass(string Name, int Level, int Vigor, int Mind, 
 public sealed record CharacterDraft(int Slot, string Name, StartingClass Origin,
     string Body, string Appearance, string Keepsake)
 {
+    public string Age { get; init; } = "Young";
+
     public static string? NameError(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "Enter a character name.";
@@ -38,7 +40,7 @@ public sealed record CharacterDraft(int Slot, string Name, StartingClass Origin,
 
     public string Summary => $"""
         Slot {Slot:D2} · {Name} · {Origin.Name} · Level {Origin.Level}
-        {Body} · {Appearance} · Keepsake: {Keepsake}
+        {Body} · {Appearance} · {Age} · Keepsake: {Keepsake}
         Vigor {Origin.Vigor} · Mind {Origin.Mind} · Endurance {Origin.Endurance}
         Strength {Origin.Strength} · Dexterity {Origin.Dexterity} · Intelligence {Origin.Intelligence}
         Faith {Origin.Faith} · Arcane {Origin.Arcane}
