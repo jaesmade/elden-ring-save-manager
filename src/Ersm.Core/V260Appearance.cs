@@ -4,17 +4,40 @@ namespace Ersm.Core;
 
 // Observed fresh-start defaults only. Face model IDs are independent of UI list order.
 // Field layout: https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/
-internal sealed class V260Appearance
+public sealed class V260Appearance
 {
+    private V260Appearance() { }
+
     internal const int MarkerSize = 4;
     internal const int TrailerSize = 11;
     internal const int Size = MarkerSize + V260Start.FaceSize + TrailerSize;
     internal byte[] SlotData { get; } = new byte[Size];
     internal ReadOnlySpan<byte> ProfileFace => SlotData.AsSpan(MarkerSize, V260Start.FaceSize);
 
+    private const int SkinOffset = 0xB7, EyeOffset = 0xE2, HairOffset = 0xFA;
+    public (byte R, byte G, byte B) Skin => ColorAt(SkinOffset);
+    public (byte R, byte G, byte B) Hair => ColorAt(HairOffset);
+    public (byte R, byte G, byte B) Eyes => ColorAt(EyeOffset);
+
+    private (byte, byte, byte) ColorAt(int offset)
+        => (SlotData[offset], SlotData[offset + 1], SlotData[offset + 2]);
+
+    // Confirmed with the three default Type A Warrior captures.
+    public static int? WarriorFaceModel(string? age) => age?.ToUpperInvariant() switch
+    {
+        "YOUNG" => 0,
+        "MATURE" => 1,
+        "AGED" => 2,
+        _ => null
+    };
+
+    public static V260Appearance? FromDraft(CharacterDraft draft)
+        => draft is { Body: "Type A", Appearance: "Warrior" }
+            && WarriorFaceModel(draft.Age) is int model ? Build(1, model) : null;
+
     internal static V260Appearance Build(byte bodyCode, int faceModel)
     {
-        if (bodyCode != 1 || faceModel is not (0 or 2))
+        if (bodyCode != 1 || faceModel is < 0 or > 2)
             throw new InvalidDataException("Unverified body and face model combination.");
 
         var result = new V260Appearance();
@@ -46,12 +69,12 @@ internal sealed class V260Appearance
             0, 0, 100, 50, 25, 0, 30, 40, 20, 30, 20, 255, 87, 87, 128, 210,
             128, 128, 71, 37, 24, 128, 1, 0, 70, 48, 29
         ];
-        cosmetics.CopyTo(slot[0xB7..]);
+        cosmetics.CopyTo(slot[SkinOffset..]);
         ReadOnlySpan<byte> eye = [26, 15, 5, 200, 0, 100, 100, 100, 255, 255, 255, 138];
-        eye.CopyTo(slot[0xE2..]);
+        eye.CopyTo(slot[EyeOffset..]);
         eye.CopyTo(slot[0xEE..]);
         ReadOnlySpan<byte> hair = [70, 48, 29, 78, 128, 80];
-        hair.CopyTo(slot[0xFA..]);
+        hair.CopyTo(slot[HairOffset..]);
         hair.CopyTo(slot[0x100..]);
         hair.CopyTo(slot[0x106..]);
         slot[0x10F..0x112].Fill(60);

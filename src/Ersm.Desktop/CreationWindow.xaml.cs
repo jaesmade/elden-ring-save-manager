@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using Ersm.Core;
 
 namespace Ersm.Desktop;
@@ -6,6 +8,7 @@ namespace Ersm.Desktop;
 public partial class CreationWindow : Window
 {
     private readonly int _slot;
+    private CharacterDraft? _draft;
 
     public CreationWindow(int slot)
     {
@@ -34,18 +37,43 @@ public partial class CreationWindow : Window
     {
         string? error = CharacterDraft.NameError(DraftName.Text);
         Feedback.Text = error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
-        CopyDraft.IsEnabled = error == null && Origin.SelectedItem != null && Body.SelectedItem != null
-            && Age.SelectedItem != null && Appearance.SelectedItem != null && Keepsake.SelectedItem != null;
+        _draft = Origin.SelectedItem is StartingClass origin && Body.SelectedItem is string body
+            && Age.SelectedItem is string age && Appearance.SelectedItem is string preset
+            && Keepsake.SelectedItem is string keepsake
+            ? new CharacterDraft(_slot, DraftName.Text, origin, body, preset, keepsake) { Age = age }
+            : null;
+        CopyDraft.IsEnabled = error == null && _draft != null;
+        PreviewAppearance(_draft);
+    }
+
+    private void PreviewAppearance(CharacterDraft? draft)
+    {
+        var appearance = draft == null ? null : V260Appearance.FromDraft(draft);
+        AppearanceSummary.Text = draft == null ? "" : $"{draft.Body} · {draft.Appearance} · {draft.Age}";
+        Palette.Visibility = appearance == null ? Visibility.Collapsed : Visibility.Visible;
+        if (appearance == null)
+        {
+            if (draft != null) AppearanceSummary.Text += " · Text only";
+            return;
+        }
+
+        SetColor(SkinColor, appearance.Skin);
+        SetColor(HairColor, appearance.Hair);
+        SetColor(EyeColor, appearance.Eyes);
+
+        static void SetColor(Border swatch, (byte R, byte G, byte B) rgb)
+        {
+            swatch.Background = new SolidColorBrush(Color.FromRgb(rgb.R, rgb.G, rgb.B));
+            swatch.ToolTip = $"RGB {rgb.R}, {rgb.G}, {rgb.B}";
+        }
     }
 
     private void CopySummary(object sender, RoutedEventArgs e)
     {
-        var draft = new CharacterDraft(_slot, DraftName.Text, (StartingClass)Origin.SelectedItem,
-            (string)Body.SelectedItem, (string)Appearance.SelectedItem, (string)Keepsake.SelectedItem)
-            { Age = (string)Age.SelectedItem };
+        if (_draft == null || !CopyDraft.IsEnabled) return;
         try
         {
-            Clipboard.SetText(draft.Summary);
+            Clipboard.SetText(_draft.Summary);
             Feedback.Text = "Build copied to clipboard.";
         }
         catch (System.Runtime.InteropServices.ExternalException)

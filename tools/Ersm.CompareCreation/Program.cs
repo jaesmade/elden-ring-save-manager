@@ -2,10 +2,10 @@ using Ersm.Core;
 
 bool verify = args is ["--verify-start", _, _, ..];
 int? faceModel = null;
-if (verify && args is [.., "--appearance", var input] && args.Length >= 5 && int.TryParse(input, out int model))
+if (verify && args is [.., "--appearance", var input] && args.Length >= 5)
 {
-    faceModel = model;
-    args = args[..^2];
+    faceModel = int.TryParse(input, out int model) ? model : V260Appearance.WarriorFaceModel(input);
+    if (faceModel.HasValue) args = args[..^2];
 }
 StartCheck? check = args switch
 {
@@ -19,7 +19,7 @@ bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _,
 if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <model>]");
+    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <Young|Mature|Aged|0|1|2>]");
     return 1;
 }
 

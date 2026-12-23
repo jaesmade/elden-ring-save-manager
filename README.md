@@ -52,6 +52,8 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 On an empty v260 slot, choose **Create…**. Select a name, class, body type, age, appearance preset and keepsake. **Copy build** copies a text summary for reference in the game. Closing discards the draft. This preview cannot create a playable slot or write to a save.
 
+Choose **Type A** and the **Warrior** appearance preset with any starting class to preview the default skin, hair and eye colors. Hover over a swatch for its RGB values. Young, Mature and Aged use different face models and share the same colors. Other body and preset choices remain available as text drafts.
+
 The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
 
 ## Development
@@ -82,13 +84,13 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verif
 
 The verifier walks the variable-length item and projectile lists. It takes the name, class and option codes, elapsed time and appearance from the character entry. It rebuilds the player block, equipped item IDs and load-screen profile in memory and checks them byte for byte. Exit code 0 means those regions matched. Code 1 reports a mismatch, unsupported input or invalid save. An ordinary character with progress can differ from the starting defaults.
 
-Use `--appearance` with an explicit face model to generate the observed default appearance independently. It checks the full 303-byte slot structure, including override settings, and the 288-byte load-screen copy. The [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#appearance-facedata) describes the field layout.
+Use `--appearance` with an age to generate the default Type A Warrior appearance independently. It checks the full 303-byte slot structure, including override settings, and the 288-byte load-screen copy. The [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#appearance-facedata) describes the field layout.
 
 ~~~powershell
-dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --appearance 0
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --appearance Mature
 ~~~
 
-The supported combinations are body code 1 with face model 0 or 2 and the shared default settings. These IDs are independent of the menu order. The age selector affects the text draft only. Other presets, body codes and custom sliders can fail this comparison.
+The three controlled captures used Type A (body code 1), the Warrior appearance preset and default sliders. Age names are case-insensitive. Numeric face models still work. Use `Young` or `0`, `Mature` or `1`, and `Aged` or `2`. Other presets, body codes and custom sliders can fail this comparison.
 
 Add `--inventory` for a stricter check of the 5,120 item records, equipped references, starting inventory, projectile list and empty storage.
 
@@ -106,10 +108,10 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verif
 
 The history check recognizes the observed fresh v260 layout. It compares the number of active entries and their sorted item IDs, counting duplicate equipment once. It ignores unused records after that count. A match does not verify event flags or prove that a complete character will load.
 
-Use `--world` to include the history checks and compare the starting map, tutorial block, event flags, five area blocks, position, weather and time. Append `--appearance 0` or `--appearance 2` to also check a generated face.
+Use `--world` to include the history checks and compare the starting map, tutorial block, event flags, five area blocks, position, weather and time. Append `--appearance` with the chosen age to also check a generated face.
 
 ~~~powershell
-dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --world --appearance 0
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --world --appearance Young
 ~~~
 
 The world comparison is experimental. Twelve fresh starts shared 327 event bits. Each had one of eight additional bits, and six of those variants also had the same pair of flags set. The check compares the entire pattern and reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. Unseen variants or a later in-game time may fail even on a valid save. Network data, global settings and the remaining slot tail are outside this comparison. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.

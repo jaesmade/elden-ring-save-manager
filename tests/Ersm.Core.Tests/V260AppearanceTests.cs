@@ -4,6 +4,40 @@ namespace Ersm.Core.Tests;
 
 public sealed class V260AppearanceTests
 {
+    private static readonly CharacterDraft Warrior = new(2, "Test",
+        StartingClass.BaseClasses.Single(c => c.Name == "Vagabond"), "Type A", "Warrior", "None");
+
+    [Theory]
+    [InlineData("Young", 0)]
+    [InlineData("Mature", 1)]
+    [InlineData("Aged", 2)]
+    public void WarriorAgeChangesOnlyTheModelInBothCopies(string age, int model)
+    {
+        var draft = Warrior with { Age = age };
+        var appearance = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
+        Assert.Equal(model, V260Appearance.WarriorFaceModel(age.ToLowerInvariant()));
+        var expected = V260Appearance.Build(1, 0).SlotData;
+        expected[0x10] = (byte)model;
+        Assert.Equal(expected, appearance.SlotData);
+
+        var start = V260Start.Build(0, draft.Name, 1, 0, 0, 0, appearance.ProfileFace);
+        Assert.True(start.Profile.AsSpan(0x3A, 288).SequenceEqual(expected.AsSpan(4, 288)));
+        Assert.Equal(model, ReadInt32LittleEndian(start.Profile.AsSpan(0x46)));
+        Assert.Equal(((byte)143, (byte)103, (byte)79), appearance.Skin);
+        Assert.Equal(((byte)70, (byte)48, (byte)29), appearance.Hair);
+        Assert.Equal(((byte)26, (byte)15, (byte)5), appearance.Eyes);
+    }
+
+    [Fact]
+    public void UnsupportedDraftsDoNotFallBackToDefaultAppearance()
+    {
+        Assert.Null(V260Appearance.FromDraft(Warrior with { Body = "Type B" }));
+        Assert.Null(V260Appearance.FromDraft(Warrior with { Appearance = "Loner" }));
+        Assert.Null(V260Appearance.FromDraft(Warrior with { Age = "Unknown" }));
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(1, -1));
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(1, 3));
+    }
+
     [Fact]
     public void GeneratesIndependentSlotAndProfileDefaults()
     {

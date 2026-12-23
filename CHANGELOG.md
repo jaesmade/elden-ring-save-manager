@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Generate Type A Warrior appearance by age
+
+- Three controlled captures confirmed Young (0), Mature (1) and Aged (2). The face model is the only change within both appearance copies. The earlier age sample matched Aged.
+- The desktop draft now previews skin, hair and eye colors from the generated appearance. Other combinations still support text drafts. The comparison tool accepts the three age names and numeric models.
+- All nine matching appearances passed alongside their world checks. The Release build, 95 tests and an offscreen desktop check passed. The tool rejected mismatched ages. No saves were written.
+
 ### 2026-12-23 · Recognize two more starting world patterns
 
 - The three age captures revealed two additional event choices and two flags that were clear together. The read-only world check accepts both observed patterns and rejects either flag changing independently. The cause of this variation is unknown.
