@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Rebuild v260 starting inventories
+
+- Added an optional read-only inventory check. ERSM reconstructs the item table, equipped references, quantities, projectile list and empty storage from the observed class and keepsake defaults and the first item index.
+- All nine fresh characters matched byte for byte in the checked regions, including the replacement Wretch in slot 02. Its name and slot 01 also differed, so it cannot isolate global changes. The baseline was rejected as empty.
+- Release build and 73 tests passed, including wraparound, ammunition quantities and mismatched references. Creation remains preview-only. No change to existing save writes.
+
 ### 2026-12-23 · Verify fresh v260 character data
 
 - Added a read-only check for a partial character initializer. It reproduced the 432-byte player block, 88-byte equipment ID list and 588-byte load-screen profile in eight fresh slot 02 captures across seven class IDs. The player reported game version 1.17 with DLC enabled.

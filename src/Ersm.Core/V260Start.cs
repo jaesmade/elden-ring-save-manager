@@ -95,7 +95,7 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         return new(player, equipment, profile);
     }
 
-    private static void Put(Span<byte> target, int offset, ReadOnlySpan<int> values)
+    internal static void Put(Span<byte> target, int offset, ReadOnlySpan<int> values)
     {
         foreach (int value in values)
         {

@@ -28,9 +28,9 @@ Show the slot number, name, level and playtime before confirmation. Export a ros
 
 The empty-slot preview supports names, ten base classes, body types, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
 
-The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. It still takes appearance data and raw option codes from the sample.
+The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional inventory check covers the item table, equipment references, quantities, projectiles and empty storage. It still takes appearance data, raw option codes and the first item index from the sample.
 
-Compare repeated identical Wretch starts to separate variable item handles and incidental state from stable defaults. Isolate body, age, preset and keepsake changes one at a time. Verify remaining class IDs, inventory references, world progress and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
+Isolate body, age, preset and keepsake changes one at a time. Verify remaining class IDs, item allocation, world progress and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 
 ## 3. Edit an existing character
 

@@ -7,8 +7,7 @@ public sealed record ChangedRange(string Region, int Offset, int Length);
 
 public static class CreationComparison
 {
-    // Return the observed class ID only after comparing all three generated regions.
-    public static byte VerifyStart(string path, int slot)
+    public static byte VerifyStart(string path, int slot, bool inventory = false)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -19,17 +18,17 @@ public static class CreationComparison
         var bytes = SaveReader.ReadVerified(file, hash);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         CharacterCopy.ValidateSlot(entry, roster.SteamId, true);
-        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize));
+        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), inventory);
     }
 
-    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile)
+    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile, bool inventory = false)
     {
         if (data.Length != CharacterSize - 16 || profile.Length != ProfileSize || ReadUInt32LittleEndian(data) != 260)
             throw new InvalidDataException("Expected a complete v260 slot and profile.");
 
         // All 5120 item records fit in a full slot even at their maximum size.
         int cursor = 32;
-        for (int i = 0; i < 5120; i++)
+        for (int i = 0; i < V260Inventory.ItemCount; i++)
         {
             cursor += (ReadUInt32LittleEndian(data[cursor..]) >> 28) switch
             {
@@ -41,12 +40,13 @@ public static class CreationComparison
         }
         var player = data.Slice(cursor, V260Start.PlayerSize);
         var equipment = data.Slice(cursor + 0x2F4, V260Start.EquipmentSize);
-        var projectiles = data[(cursor + 0x94CC)..];
+        var projectiles = data[(cursor + V260Inventory.ProjectileCount)..];
         uint count = ReadUInt32LittleEndian(projectiles);
-        const int faceBase = 4 + 0x9C + 0x10;
+        const int faceBase = 4 + V260Inventory.AfterProjectiles;
         if (count > (projectiles.Length - faceBase - V260Start.FaceSize) / 8)
             throw new InvalidDataException("Invalid projectile list length.");
-        var face = projectiles.Slice(faceBase + (int)count * 8, V260Start.FaceSize);
+        int faceOffset = cursor + V260Inventory.ProjectileCount + faceBase + (int)count * 8;
+        var face = data.Slice(faceOffset, V260Start.FaceSize);
         ulong seconds = ReadUInt64LittleEndian(data[8..]) / 1000;
         if (seconds > uint.MaxValue) throw new InvalidDataException("Invalid slot playtime.");
         byte classId = player[0xB7];
@@ -55,12 +55,26 @@ public static class CreationComparison
         Check("Player data", player, built.Player);
         Check("Equipment IDs", equipment, built.Equipment);
         Check("Load-screen profile", profile, built.Profile);
+        if (inventory)
+        {
+            int firstIndex = ReadUInt16LittleEndian(data[(cursor + V260Inventory.EquippedHandles)..]);
+            var generated = V260Inventory.Build(built, firstIndex);
+            var table = data[32..cursor];
+            if (classId == 9 && !table.SequenceEqual(generated.ItemTable))
+                generated = V260Inventory.Build(built, firstIndex, alternateTail: true);
+            Check("Item table", table, generated.ItemTable);
+            Check("Player and inventory", data[cursor..faceOffset], generated.PlayerToFace);
+            int storage = faceOffset + V260Start.FaceSize + V260Inventory.FaceTrailerSize;
+            if (storage > data.Length - generated.Storage.Length)
+                throw new InvalidDataException("Truncated starting storage.");
+            Check("Storage", data.Slice(storage, generated.Storage.Length), generated.Storage);
+        }
         return classId;
 
         static void Check(string region, ReadOnlySpan<byte> actual, ReadOnlySpan<byte> expected)
         {
             int match = actual.CommonPrefixLength(expected);
-            if (match != expected.Length)
+            if (match != expected.Length || match != actual.Length)
                 throw new InvalidDataException($"{region} differs from starting defaults at +0x{match:X}.");
         }
     }
