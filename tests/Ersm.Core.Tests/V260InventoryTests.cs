@@ -108,6 +108,52 @@ public class V260InventoryTests
     }
 
     [Fact]
+    public void ActiveItemHistoryIsSortedAndCountsEachItemOnlyOnce()
+    {
+        var history = V260StartingHistory.Build(Start(1, 3));
+        Assert.Equal(22, ReadInt32LittleEndian(history.ActiveItems));
+        var ids = new List<uint>();
+        for (int i = 8; i < history.ActiveItems.Length; i += 8)
+        {
+            ids.Add(ReadUInt32LittleEndian(history.ActiveItems.AsSpan(i)));
+            Assert.Equal(1, ReadInt32LittleEndian(history.ActiveItems.AsSpan(i + 4)));
+        }
+        Assert.Equal(22, ids.Count);
+        Assert.Equal(ids.Distinct().Order(), ids);
+        Assert.Contains(7140000u, ids); // two starting scimitars
+        Assert.Contains(0x4000271Au, ids);
+        Assert.Equal(16, ReadInt32LittleEndian(V260StartingHistory.Build(Start(9)).ActiveItems));
+    }
+
+    [Fact]
+    public void VerifiesStartingRegionAndHistoryWithoutUsingInactiveRecords()
+    {
+        var history = V260StartingHistory.Build(Start(9));
+        const int world = 0x108;
+        const int items = world + 0x10B1;
+        const int tutorials = world + 0x1C639;
+        byte[] block = new byte[tutorials + 8];
+        history.GesturesAndRegion.CopyTo(block, 0);
+        Assert.Equal(-2, ReadInt32LittleEndian(block.AsSpan(0xFC)));
+        Assert.Equal(1, ReadInt32LittleEndian(block.AsSpan(0x100)));
+        Assert.Equal(1001001, ReadInt32LittleEndian(block.AsSpan(0x104)));
+        block[world + 0x28] = 1;
+        WriteInt32LittleEndian(block.AsSpan(world + 0x79), 0x1000);
+        history.ActiveItems.CopyTo(block, items);
+        block[items + history.ActiveItems.Length] = 0xFF;
+        WriteInt32LittleEndian(block.AsSpan(tutorials), 0x100AE);
+        WriteInt32LittleEndian(block.AsSpan(tutorials + 4), 0x400);
+        history.Verify(block);
+        Assert.Throws<InvalidDataException>(() => history.Verify(block.AsSpan(0, block.Length - 1)));
+        foreach (int index in new[] { 0, 0x100, 0x104, world + 0x28, world + 0x79, items, items + 8, tutorials })
+        {
+            block[index] ^= 1;
+            Assert.Throws<InvalidDataException>(() => history.Verify(block));
+            block[index] ^= 1;
+        }
+    }
+
+    [Fact]
     public void RejectsUnsupportedAllocationsAndKeepsakes()
     {
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 5120));

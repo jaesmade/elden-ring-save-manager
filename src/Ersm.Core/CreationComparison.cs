@@ -7,7 +7,7 @@ public sealed record ChangedRange(string Region, int Offset, int Length);
 
 public static class CreationComparison
 {
-    public static byte VerifyStart(string path, int slot, bool inventory = false)
+    public static byte VerifyStart(string path, int slot, bool inventory = false, bool history = false)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -18,10 +18,11 @@ public static class CreationComparison
         var bytes = SaveReader.ReadVerified(file, hash);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         CharacterCopy.ValidateSlot(entry, roster.SteamId, true);
-        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), inventory);
+        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), inventory, history);
     }
 
-    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile, bool inventory = false)
+    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
+        bool inventory = false, bool history = false)
     {
         if (data.Length != CharacterSize - 16 || profile.Length != ProfileSize || ReadUInt32LittleEndian(data) != 260)
             throw new InvalidDataException("Expected a complete v260 slot and profile.");
@@ -55,7 +56,7 @@ public static class CreationComparison
         Check("Player data", player, built.Player);
         Check("Equipment IDs", equipment, built.Equipment);
         Check("Load-screen profile", profile, built.Profile);
-        if (inventory)
+        if (inventory || history)
         {
             int firstIndex = ReadUInt16LittleEndian(data[(cursor + V260Inventory.EquippedHandles)..]);
             var generated = V260Inventory.Build(built, firstIndex);
@@ -68,6 +69,8 @@ public static class CreationComparison
             if (storage > data.Length - generated.Storage.Length)
                 throw new InvalidDataException("Truncated starting storage.");
             Check("Storage", data.Slice(storage, generated.Storage.Length), generated.Storage);
+            if (history)
+                V260StartingHistory.Build(built).Verify(data[(storage + generated.Storage.Length)..]);
         }
         return classId;
 

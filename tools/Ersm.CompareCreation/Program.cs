@@ -1,12 +1,11 @@
 using Ersm.Core;
 
-bool inventory = args is ["--verify-start", _, _, "--inventory"];
-bool verify = inventory || args is ["--verify-start", _, _];
-if (args.Length is < 3 or > 4 || !int.TryParse(args[2], out int slot)
-    || (!verify && (args[0] == "--verify-start" || (args.Length == 4 && args[3] != "--variants"))))
+bool verify = args is ["--verify-start", _, _] or ["--verify-start", _, _, "--inventory" or "--history"];
+bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _, _, "--variants"];
+if ((!verify && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory]");
+    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history]");
     return 1;
 }
 
@@ -14,9 +13,12 @@ try
 {
     if (verify)
     {
-        byte id = CreationComparison.VerifyStart(args[1], slot, inventory);
+        bool inventory = args.Length == 4;
+        bool history = inventory && args[3] == "--history";
+        byte id = CreationComparison.VerifyStart(args[1], slot, inventory, history);
         Console.WriteLine($"Slot {slot:D2}, class ID {id}. Player data, equipped IDs and profile match.");
-        if (inventory) Console.WriteLine("Item table, equipment links and starting inventory match.");
+        if (inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
+        if (history) Console.WriteLine("Gestures, starting region and active item history match.");
         return 0;
     }
     int other = 0;

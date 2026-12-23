@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-23 · Verify starting gestures, region and item history
+
+- The read-only `--history` check includes inventory verification and reconstructs the starting gesture list, initial region and active item history. It excludes inactive history records and event flags.
+- All nine occupied samples matched. The Release build and 75 tests passed. CLI checks covered the empty baseline, invalid options, ordinary verification and both comparison modes. No changes to playable saves.
+
 ### 2026-12-23 · Rebuild v260 starting inventories
 
 - Added an optional read-only inventory check. ERSM reconstructs the item table, equipped references, quantities, projectile list and empty storage from the observed class and keepsake defaults and the first item index.

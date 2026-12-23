@@ -90,6 +90,14 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verif
 
 The inventory check takes the first item index from the character and reconstructs the remaining references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. Other combinations and allocations can differ. Neither check installs or exports a character. Appearance presets and world state are outside the inventory check.
 
+Use `--history` in place of `--inventory` to include all inventory checks plus the starting gestures, initial region and active item history.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --history
+~~~
+
+The history check recognizes the observed fresh v260 layout. It compares the number of active entries and their sorted item IDs, counting duplicate equipment once. It ignores unused records after that count. A match does not verify event flags or prove that a complete character will load.
+
 Use disposable offline v260 copies from the same account. Capture a baseline with an empty slot, then create a character in game, quit and capture the result. Repeat from the same baseline with only one choice changed, such as the name. Record the game build, DLC, slot and choices. Keep saves and reports out of Git.
 
 ~~~powershell
