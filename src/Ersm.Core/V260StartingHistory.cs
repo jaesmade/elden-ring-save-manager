@@ -7,7 +7,7 @@ namespace Ersm.Core;
 internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems)
 {
     private const int GestureSlots = 64;
-    private const int HistorySize = 0x1B588;
+    internal const int HistorySize = 0x1B588;
 
     internal static V260StartingHistory Build(V260Start start)
     {
@@ -59,7 +59,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             throw new InvalidDataException("Starting gestures or region differ.");
         var world = afterStorage[GesturesAndRegion.Length..];
         const int menuLength = 0x79;
-        const int historyOffset = menuLength + 4 + 0x1000 + 0x34;
+        const int historyOffset = V260StartingMenu.Size;
         const int tutorials = historyOffset + HistorySize;
         if (world.Length < tutorials + 8 || world[0x28] != 1
             || ReadUInt32LittleEndian(world[0x75..]) != 0

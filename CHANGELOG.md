@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate native v260 character slots
+
+- Built all 22 supported starts without a donor, including class-specific world parameters, map defaults, inactive history, DLC flags and player checksums. Native previews keep a stable random header and start at zero playtime. The writer allows native exports only.
+- All 22 disposable exports reopened and preserved unrelated data. Five reference tests compare entire slot bodies and profiles with in-game captures after standardizing names, account, playtime, random words and unused bytes. The Release build and 156 tests passed. Other DLC configurations and in-game loading remain unverified.
+
 ### 2026-12-24 · Create characters from verified fresh saves
 
 - Empty v260 slots now support a named character from a matching same-account start. The form filters all choices to verified combinations in the selected folder. Review the roster before exporting a new save or explicitly creating the character in a selected Steam profile.

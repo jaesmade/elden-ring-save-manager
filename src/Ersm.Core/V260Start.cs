@@ -4,7 +4,7 @@ using static Ersm.Core.SaveLayout;
 
 namespace Ersm.Core;
 
-// Partial initializer for verification only. These three blocks are not a playable slot.
+// Player, equipment and profile blocks shared by generation and comparison.
 internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile)
 {
     internal const int PlayerSize = 0x1B0;
@@ -37,6 +37,8 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
             [151, 151, 188, 133, 188, 126, 126], [31540000, 67530000],
             [5350000, 5350100, 5350200, 5350300])
     };
+
+    internal static StartingClass OriginFor(byte id) => Starts[id].Origin;
 
     internal static V260Start Build(byte classId, string name, byte bodyCode, byte optionCode,
         byte keepsakeCode, uint seconds, ReadOnlySpan<byte> face)
