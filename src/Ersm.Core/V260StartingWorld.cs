@@ -19,7 +19,7 @@ internal static class V260StartingWorld
     private const int Weather = Network + 0x20000;
     private const int EnvironmentSize = 24;
 
-    internal readonly record struct Parameters(int Lot, int EventBit, float X, float Y, float Z,
+    internal readonly record struct Parameters(int Lot, V260StartingEvents.Variant Events, float X, float Y, float Z,
         float Heading, int WeatherTimer, int Hour, int Minute, int Second);
 
     internal static byte[] Build(Parameters values)
@@ -41,7 +41,7 @@ internal static class V260StartingWorld
         WriteInt32LittleEndian(data.AsSpan(TutorialSize + 7), -1);
         data[TutorialSize + 12] = 8;
         WriteInt32LittleEndian(data.AsSpan(Events - 4), values.Lot);
-        V260StartingEvents.Initialize(data.AsSpan(Events, V260StartingEvents.Size), values.EventBit);
+        V260StartingEvents.Initialize(data.AsSpan(Events, V260StartingEvents.Size), values.Events);
         WriteWorldBlocks(data.AsSpan(Blocks, Position - Blocks));
 
         var position = data.AsSpan(Position);
@@ -134,8 +134,8 @@ internal static class V260StartingWorld
         // defaults must match the generated layout at the expected offsets.
         var position = data[Position..];
         var environment = data[Weather..];
-        int choice = V260StartingEvents.ReadChoice(data.Slice(Events, V260StartingEvents.Size));
-        var expected = Build(new(ReadInt32LittleEndian(data[(Events - 4)..]), choice,
+        var variant = V260StartingEvents.ReadVariant(data.Slice(Events, V260StartingEvents.Size));
+        var expected = Build(new(ReadInt32LittleEndian(data[(Events - 4)..]), variant,
             ReadSingleLittleEndian(position), ReadSingleLittleEndian(position[4..]),
             ReadSingleLittleEndian(position[8..]), ReadSingleLittleEndian(position[20..]),
             ReadInt32LittleEndian(environment[4..]), ReadInt32LittleEndian(environment[12..]),

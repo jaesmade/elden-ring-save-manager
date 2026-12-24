@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Check complete starting event patterns
+
+- The Type B captures show that a single event choice cannot predict the other variable flags. The world generator now supports 11 observed combinations across eight choices. It rejects incomplete flag pairs, multiple choices and unseen combinations.
+- All 15 fresh characters passed the combined world and inventory checks. The 13 with default Warrior appearances also passed independent face generation. The Release build and 106 tests passed. No save writes changed.
+
 ### 2026-12-24 · Rebuild two additional Vagabond inventories
 
 - Added the second allocation cycle seen on two fresh Vagabonds. One layout skips four indices after the first three shared weapons. The verifier reconstructs the complete table and checks the equipment and inventory references against it.

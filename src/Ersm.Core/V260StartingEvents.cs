@@ -4,28 +4,45 @@ namespace Ersm.Core;
 internal static class V260StartingEvents
 {
     internal const int Size = 0x1BF99F + 1; // includes a zero terminator
-    private static ReadOnlySpan<int> ObservedChoices => [9800, 9801, 9802, 9803, 9804, 9805, 9806, 9808];
+    internal readonly record struct Variant(int Choice, bool Flag950, bool PairedFlags);
 
-    internal static int ReadChoice(ReadOnlySpan<byte> events)
+    // The same choice can occur with different flags. Only generate complete
+    // combinations seen in fresh captures, regardless of slot, body or age.
+    private static readonly Variant[] Observed =
+    [
+        new(9800, true, false), new(9800, true, true),
+        new(9801, true, false),
+        new(9802, false, false), new(9802, true, true),
+        new(9803, true, true), new(9804, true, true),
+        new(9805, true, false), new(9805, true, true),
+        new(9806, true, true), new(9808, true, true)
+    ];
+
+    internal static Variant ReadVariant(ReadOnlySpan<byte> events)
     {
         int choice = -1;
-        foreach (int bit in ObservedChoices)
+        for (int bit = 9800; bit <= 9809; bit++)
         {
-            if ((events[bit / 8] & (0x80 >> (bit % 8))) == 0) continue;
+            if (!IsSet(events, bit)) continue;
             if (choice != -1) throw new InvalidDataException("Multiple starting event variants are set.");
             choice = bit;
         }
-        if (choice == -1) throw new InvalidDataException("Unrecognized starting event variant.");
-        return choice;
+        bool paired = IsSet(events, 11076792);
+        if (paired != IsSet(events, 11084200))
+            throw new InvalidDataException("Inconsistent starting event flags.");
+        return new(choice, IsSet(events, 950), paired);
+
+        static bool IsSet(ReadOnlySpan<byte> data, int bit) => (data[bit / 8] & (0x80 >> (bit % 8))) != 0;
     }
 
-    internal static void Initialize(Span<byte> events, int choice)
+    internal static void Initialize(Span<byte> events, Variant variant)
     {
-        if (events.Length != Size || !ObservedChoices.Contains(choice))
+        if (events.Length != Size || !Observed.Contains(variant))
             throw new InvalidDataException("Unsupported starting event data.");
         events.Clear();
         Set(events, 0, 50, 100, 160, 180, 200, 532, 551, 571, 700, 701, 705, 707, 710, 720,
-            730, 740, 750, 780, 810, 950, 980);
+            730, 740, 750, 780, 810, 980);
+        if (variant.Flag950) Set(events, 0, 950);
         Set(events, 1, 400, 401, 402, 403, 700);
         Set(events, 2, 0, 30, 100);
         Set(events, 3, 41, 58, 100, 105, 160, 165, 179, 180, 185, 220, 225, 260, 265, 280, 285,
@@ -42,7 +59,7 @@ internal static class V260StartingEvents
             890, 892, 908, 931, 932);
         Set(events, 6, 1, 700, 901, 905, 906, 907, 908, 909, 910, 950, 951, 952, 953);
         events.Slice(6800 / 8, 4).Fill(0xFF);
-        Set(events, 9, 360, choice - 9000);
+        Set(events, 9, 360, variant.Choice - 9000);
         Set(events, 10, 800, 806, 807, 811, 812, 813, 814, 815, 820, 827, 831, 834, 849, 862);
         Set(events, 12, 0);
         Set(events, 15, 600);
@@ -65,10 +82,7 @@ internal static class V260StartingEvents
         Set(events, 11075, 514, 614);
         Set(events, 11076, 20, 790, 791);
         Set(events, 11078, 849);
-        // Both bits were clear in the three captures with choices 9800 and
-        // 9801 and set together in the other nine. Treat these as observed
-        // patterns only. Never infer them from the character's age or class.
-        if (choice is not (9800 or 9801))
+        if (variant.PairedFlags)
         {
             Set(events, 11076, 792);
             Set(events, 11084, 200);

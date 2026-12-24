@@ -5,7 +5,7 @@ namespace Ersm.Core.Tests;
 public class V260StartingWorldTests
 {
     private static readonly V260StartingWorld.Parameters Start =
-        new(28, 9806, -33.405f, 39.083f, -179.2f, -2.07694f, 5000, 23, 48, 0);
+        new(28, new(9806, true, true), -33.405f, 39.083f, -179.2f, -2.07694f, 5000, 23, 48, 0);
     private const int Events = 0x425;
     private const int Blocks = Events + 0x1BF9A0;
     private const int Spawn = Blocks + 236;
@@ -13,23 +13,31 @@ public class V260StartingWorldTests
     private const int Weather = Network + 131072;
 
     [Theory]
-    [InlineData(9800)]
-    [InlineData(9801)]
-    [InlineData(9802)]
-    [InlineData(9803)]
-    [InlineData(9804)]
-    [InlineData(9805)]
-    [InlineData(9806)]
-    [InlineData(9808)]
-    public void BuildsOnlyOneOfTheObservedEventVariants(int bit)
+    [InlineData(9800, true, false)]
+    [InlineData(9800, true, true)]
+    [InlineData(9801, true, false)]
+    [InlineData(9802, false, false)]
+    [InlineData(9802, true, true)]
+    [InlineData(9803, true, true)]
+    [InlineData(9804, true, true)]
+    [InlineData(9805, true, false)]
+    [InlineData(9805, true, true)]
+    [InlineData(9806, true, true)]
+    [InlineData(9808, true, true)]
+    public void BuildsOnlyOneOfTheObservedEventVariants(int bit, bool flag950, bool paired)
     {
-        var world = V260StartingWorld.Build(Start with { EventBit = bit });
+        var variant = new V260StartingEvents.Variant(bit, flag950, paired);
+        var world = V260StartingWorld.Build(Start with { Events = variant });
         var events = world.AsSpan(Events, 0x1BF9A0);
-        Assert.Equal(bit is 9800 or 9801 ? 328 : 330, CountBits(events));
+        Assert.Equal(327 + (flag950 ? 1 : 0) + (paired ? 2 : 0), CountBits(events));
         Assert.Equal((byte)0x20, events[6]);
         Assert.Equal(0, events[^1]);
         Assert.True((events[bit / 8] & (128 >> (bit % 8))) != 0);
-        Assert.Equal(bit, V260StartingEvents.ReadChoice(events));
+        Assert.Equal(flag950 ? 2 : 0, events[0x76]);
+        Assert.Equal(paired ? 128 : 0, events[0x152097]);
+        Assert.Equal(paired ? 128 : 0, events[0x152435]);
+        Assert.Equal(variant, V260StartingEvents.ReadVariant(events));
+        V260StartingWorld.Verify(world);
 
         static int CountBits(ReadOnlySpan<byte> bytes)
         {
@@ -40,23 +48,28 @@ public class V260StartingWorldTests
     }
 
     [Theory]
-    [InlineData(9800)]
-    [InlineData(9801)]
-    [InlineData(9806)]
-    public void RequiresTheObservedPairOfWorldFlags(int choice)
+    [InlineData(9800, true, false)]
+    [InlineData(9801, true, false)]
+    [InlineData(9802, false, false)]
+    [InlineData(9806, true, true)]
+    public void RejectsIncompletePairsAndUnobservedFlagCombinations(int choice, bool flag950, bool paired)
     {
-        var data = V260StartingWorld.Build(Start with { EventBit = choice });
+        var data = V260StartingWorld.Build(Start with { Events = new(choice, flag950, paired) });
         int first = Events + 0x152097;
         int second = Events + 0x152435;
-        byte expected = choice == 9806 ? (byte)0x80 : (byte)0;
-        Assert.Equal(expected, data[first]);
-        Assert.Equal(expected, data[second]);
-        V260StartingWorld.Verify(data);
-        foreach (int index in new[] { first, second, first })
+        foreach (int index in new[] { first, second })
         {
             data[index] ^= 0x80;
             Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
+            data[index] ^= 0x80;
         }
+        data[Events + 0x76] ^= 2;
+        Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
+        data[Events + 0x76] ^= 2;
+        data[first] ^= 0x80;
+        data[second] ^= 0x80;
+        if (choice == 9800) V260StartingWorld.Verify(data);
+        else Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
     }
 
     [Fact]
@@ -133,7 +146,8 @@ public class V260StartingWorldTests
     {
         foreach (var invalid in new[]
         {
-            Start with { Lot = -1 }, Start with { Lot = 100 }, Start with { EventBit = 9807 },
+            Start with { Lot = -1 }, Start with { Lot = 100 }, Start with { Events = new(9807, true, true) },
+            Start with { Events = new(9802, true, false) }, Start with { Events = new(9805, false, true) },
             Start with { X = float.PositiveInfinity }, Start with { Y = float.NaN }, Start with { Z = 0 },
             Start with { Heading = float.NaN }, Start with { WeatherTimer = 100001 },
             Start with { Hour = 24 }, Start with { Minute = 60 }, Start with { Second = -1 }
