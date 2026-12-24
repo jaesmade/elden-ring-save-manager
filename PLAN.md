@@ -36,6 +36,38 @@ The editor checks each staged addition against the previous save. It verifies th
 
 For the next comparison, retain the exported save and a copy after the game has loaded and saved the same slot. Compare menu and world state, equipment, character identity and the slot tail. Expand the catalogue only with verified classes, appearance presets and keepsakes.
 
+### Custom looks · planned for native creation
+
+Start from a supported preset in **Create character** and choose **Customize looks…**. The first milestone is one working facial slider from the game, from editing the draft through reloading the created character. Keep the current 22 preset combinations available. Customization should work without a sample folder.
+
+#### First capture and field mapping
+
+Use one disposable v260 save, suggested filename `18_CustomLooks.sl2`. Create four fresh Vagabonds with Type A, Young, Warrior appearance and no keepsake. Reapply those defaults before each character. Leave voice, colors and all other controls unchanged. Use the **same numeric nose slider** for all three edits.
+
+| Suggested name | Change from the preset |
+| --- | --- |
+| NoseDefault | None. Record the default slider value. |
+| NoseLow | Set the slider to its minimum. |
+| NoseHigh | Set it to its maximum. |
+| NoseCheck | Choose a value between the extremes that differs from the default. |
+
+Record the exact in-game label, displayed values, slot numbers, build and DLC. Note any other control the game adjusts automatically. Keep the save and screenshots out of Git. These captures are development inputs only.
+
+1. Extend the [creation comparison tool](README.md#compare-fresh-characters) to compare the appearance block and corresponding profile data by slot. Identify the changed bytes from the default and extremes. Predict the fourth character's values before comparing them. Investigate any linked changes instead of guessing from byte order.
+2. Record each proven control's label, range, step, preset default, encoding, linked fields and supported combinations. Expose it only for verified combinations. Repeat with a second body type or preset before extending support.
+
+#### Editor and generation
+
+- Pair each slider with an exact numeric input, keyboard controls, the preset value and an individual reset. Include **Reset all**, **Apply to draft** and **Cancel**. Show changed values in **Copy build** and the creation review. Recheck compatibility when the class, body, age or preset changes and warn before discarding edits.
+- Store validated overrides separately from the base preset in `CharacterDraft`. Carry an immutable copy through `CreationPreview` into `V260NativeStart`. Apply them in `V260Appearance` before producing the slot and load-screen face. Sample-based creation keeps its existing appearance.
+- Keep default verification strict. For custom drafts, compare the staged slot and profile against the reviewed values and reject unexpected differences, including changes to the appearance trailer. Preserve the existing roster, world and checksum checks.
+
+#### Release checks and expansion
+
+- Test minimum, maximum, intermediate and invalid values, cancel, reset, preset changes and multiple edits. With the same random header, an untouched or reset draft must match the original preset output byte for byte. Test that a mismatch in either face copy fails verification.
+- Validate a custom export offline. Check the load-screen portrait, the slider in game and an untouched slot, then save and reload. Enable direct Steam creation for confirmed custom combinations after this check. Existing preset-only Steam creation stays available throughout.
+- Add more facial features, body proportions and skin, hair and eye colors in small verified groups. Use the existing color swatches for live feedback. Check linked eyes, brows and facial hair before offering independent adjustments. Treat hairstyles and other discrete choices as selectors. A rendered 3D face preview is a separate milestone.
+
 ## 3. Edit an existing character
 
 Open **Edit character** on an occupied slot. Show current and proposed values side by side, including derived changes. Support resetting individual fields, cancelling all changes and exporting several validated edits together. Start with a lossless reader and writer for variable-length character data. A no-op must produce byte-identical output.
