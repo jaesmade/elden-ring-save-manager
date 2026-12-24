@@ -7,13 +7,13 @@ namespace Ersm.Core;
 internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte[] Storage)
 {
     internal const int ItemCount = 5120;
-    internal const int EquippedHandles = 0x34C;
+    private const int EquippedHandles = 0x34C;
     internal const int ProjectileCount = 0x94CC;
     internal const int AfterProjectiles = 0xAC;
     private const int InventoryCount = 0x3A4;
     private const int InventoryEntries = 0x3A8;
     private const uint Empty = uint.MaxValue;
-    internal enum Allocation { Standard, AlternateTail, NextCycle, NextCycleWithGap }
+    internal enum Allocation { Standard, AlternateOrder, AlternateTail, NextCycle, NextCycleWithGap }
 
     // These are the observed order fields for occupied inventory entries.
     // Keep the Warrior's extra item scoped to its captured keepsake.
@@ -29,10 +29,16 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         _ => throw new InvalidDataException("Unverified starting inventory for this class and keepsake.")
     };
 
-    internal static V260Inventory ForComparison(V260Start start, uint firstHandle, ReadOnlySpan<byte> table)
+    internal static V260Inventory ForComparison(V260Start start, ReadOnlySpan<byte> playerToFace, ReadOnlySpan<byte> table)
     {
+        uint firstHandle = ReadUInt32LittleEndian(playerToFace[EquippedHandles..]);
         int index = (int)(firstHandle & 0xFFFF);
         bool nextCycle = firstHandle >> 16 == 0x8081;
+        // The first order selects a known layout. All twelve orders and
+        // both counters are generated independently of appearance.
+        if (!nextCycle && start.Player[0xB7] == 0 && ReadUInt32LittleEndian(playerToFace[(InventoryEntries + 8)..]) == 363)
+            return Build(start, index, Allocation.AlternateOrder);
+
         var inventory = Build(start, index, nextCycle ? Allocation.NextCycle : Allocation.Standard);
         if (table.SequenceEqual(inventory.ItemTable)) return inventory;
 
@@ -55,10 +61,13 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         int cycle = allocation switch
         {
             Allocation.Standard => 0,
+            Allocation.AlternateOrder when classId == 0 => 0,
             Allocation.AlternateTail when classId == 9 => 0,
             Allocation.NextCycle or Allocation.NextCycleWithGap when classId == 0 => 1,
             _ => throw new InvalidDataException("Unverified item allocation for this class.")
         };
+        if (allocation == Allocation.AlternateOrder)
+            for (int i = 0; i < order.Length; i++) order[i] += 128;
 
         uint[] projectiles = classId switch
         {
@@ -96,7 +105,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         Set(InventoryCount, (uint)used);
         for (int i = used; i < 26; i++) Set(InventoryEntries + i * 12 + 8, 1);
         for (int i = 0; i < 3; i++) Set(0x81B4 + i * 12, 1);
-        Set(0x93AC, classId is 1 or 2 ? 0x18Fu : 0x193u);
+        Set(0x93AC, classId is 1 or 2 || allocation == Allocation.AlternateOrder ? 0x18Fu : 0x193u);
         Set(0x93B0, (order[^1] + 1) / 2);
 
         // Empty spells, quick items, projectile list and the second equipment list.

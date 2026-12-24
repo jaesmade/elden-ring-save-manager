@@ -82,11 +82,11 @@ public static class CreationComparison
         Check("Load-screen profile", profile, built.Profile);
         if (check >= StartCheck.Inventory)
         {
-            uint firstHandle = ReadUInt32LittleEndian(data[(cursor + V260Inventory.EquippedHandles)..]);
             var table = data[32..cursor];
-            var generated = V260Inventory.ForComparison(built, firstHandle, table);
+            var playerToFace = data[cursor..faceOffset];
+            var generated = V260Inventory.ForComparison(built, playerToFace, table);
             Check("Item table", table, generated.ItemTable);
-            Check("Player and inventory", data[cursor..faceOffset], generated.PlayerToFace);
+            Check("Player and inventory", playerToFace, generated.PlayerToFace);
             int storage = faceOffset + V260Start.FaceSize + V260Appearance.TrailerSize;
             if (storage > data.Length - generated.Storage.Length)
                 throw new InvalidDataException("Truncated starting storage.");

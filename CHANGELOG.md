@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Verify an alternate Vagabond inventory order
+
+- A fresh slot 10 character had the same Vagabond gear with all twelve inventory order values shifted by 128 and two different counters. The generator reconstructs this layout independently of the appearance preset.
+- All 16 fresh characters passed the inventory, history and world checks. The Release build and 107 tests passed, including rejection of inconsistent order values and counters.
+
 ### 2026-12-24 · Check complete starting event patterns
 
 - The Type B captures show that a single event choice cannot predict the other variable flags. The world generator now supports 11 observed combinations across eight choices. It rejects incomplete flag pairs, multiple choices and unseen combinations.

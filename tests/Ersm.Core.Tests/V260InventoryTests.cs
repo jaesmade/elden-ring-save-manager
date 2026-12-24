@@ -119,6 +119,37 @@ public class V260InventoryTests
     }
 
     [Fact]
+    public void AcceptsTheCompleteAlternateVagabondOrderOnly()
+    {
+        var start = Start(0);
+        var inventory = V260Inventory.Build(start, 1234);
+        var data = new byte[2621440];
+        WriteInt32LittleEndian(data, 260);
+        inventory.ItemTable.CopyTo(data, 32);
+        int player = 32 + inventory.ItemTable.Length;
+        inventory.PlayerToFace.CopyTo(data, player);
+        int face = player + inventory.PlayerToFace.Length;
+        start.Profile.AsSpan(58, 288).CopyTo(data.AsSpan(face));
+        inventory.Storage.CopyTo(data, face + 288 + 11);
+
+        int Check() => CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory);
+        Assert.Equal(0, Check());
+        int[] orders = [363, 365, 367, 369, 371, 373, 374, 376, 379, 381, 383, 385];
+        for (int i = 0; i < orders.Length; i++)
+            WriteInt32LittleEndian(data.AsSpan(player + 0x3B0 + 12 * i), orders[i]);
+        Assert.Throws<InvalidDataException>(() => Check());
+        WriteInt32LittleEndian(data.AsSpan(player + 0x93AC), 399);
+        WriteInt32LittleEndian(data.AsSpan(player + 0x93B0), 193);
+        Assert.Equal(0, Check());
+        foreach (int offset in new[] { 0x3B0, 0x3F8, 0x434, 0x93AC, 0x93B0 })
+        {
+            data[player + offset] ^= 1;
+            Assert.Throws<InvalidDataException>(() => Check());
+            data[player + offset] ^= 1;
+        }
+    }
+
+    [Fact]
     public void ActiveItemHistoryIsSortedAndCountsEachItemOnlyOnce()
     {
         var history = V260StartingHistory.Build(Start(1, 3));
@@ -174,5 +205,6 @@ public class V260InventoryTests
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(3), 0, AlternateTail));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, NextCycle));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(0), 0, AlternateTail));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(2), 0, AlternateOrder));
     }
 }
