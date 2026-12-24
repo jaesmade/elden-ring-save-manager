@@ -2,10 +2,12 @@ using Ersm.Core;
 
 bool verify = args is ["--verify-start", _, _, ..];
 int? faceModel = null;
+string? warriorAge = null;
 if (verify && args is [.., "--appearance", var input] && args.Length >= 5)
 {
-    faceModel = int.TryParse(input, out int model) ? model : V260Appearance.WarriorFaceModel(input);
-    if (faceModel.HasValue) args = args[..^2];
+    if (int.TryParse(input, out int model)) faceModel = model;
+    else warriorAge = input;
+    args = args[..^2];
 }
 StartCheck? check = args switch
 {
@@ -19,7 +21,7 @@ bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _,
 if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <Young|Mature|Aged|0|1|2>]");
+    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <Young|Mature|Aged|0|1|2|10|11|12>]");
     return 1;
 }
 
@@ -27,8 +29,9 @@ try
 {
     if (check is StartCheck level)
     {
-        byte id = CreationComparison.VerifyStart(args[1], slot, level, faceModel);
+        byte id = CreationComparison.VerifyStart(args[1], slot, level, faceModel, warriorAge);
         Console.WriteLine($"Slot {slot:D2}, class ID {id}. Player data, equipped IDs and profile match.");
+        if (warriorAge != null) Console.WriteLine($"Generated {warriorAge} Warrior appearance matches the slot and profile.");
         if (faceModel.HasValue) Console.WriteLine($"Generated face model {faceModel} matches the slot and profile.");
         if (level >= StartCheck.Inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
         if (level >= StartCheck.History) Console.WriteLine("Gestures, starting region and active item history match.");

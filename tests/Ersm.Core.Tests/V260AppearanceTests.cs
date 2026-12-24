@@ -29,9 +29,58 @@ public sealed class V260AppearanceTests
     }
 
     [Fact]
+    public void TypeBUsesItsOwnWarriorDefaults()
+    {
+        var draft = Warrior with { Body = "Type B" };
+        var young = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
+        Assert.Equal(10, ReadInt32LittleEndian(young.ProfileFace[12..]));
+        Assert.Equal(105, ReadInt32LittleEndian(young.ProfileFace[16..]));
+        Assert.Equal(15, ReadInt32LittleEndian(young.ProfileFace[24..]));
+        Assert.Equal(0, ReadInt32LittleEndian(young.ProfileFace[28..]));
+        Assert.Equal(75, young.SlotData[0x30]);
+        Assert.Equal(160, young.SlotData[0x6F]);
+        Assert.Equal(((byte)171, (byte)125, (byte)99), young.Skin);
+        Assert.Equal(((byte)70, (byte)48, (byte)29), young.Hair);
+        Assert.Equal(((byte)78, (byte)103, (byte)44), young.Eyes);
+        Assert.True(young.SlotData.AsSpan(0xE2, 12).SequenceEqual(young.SlotData.AsSpan(0xEE, 12)));
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(1, 10));
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(0, 13));
+    }
+
+    [Theory]
+    [InlineData("Young", 10)]
+    [InlineData("Mature", 11)]
+    [InlineData("Aged", 12)]
+    public void ResolvesTypeBAgeFromBodyAndChecksBothCopies(string age, int model)
+    {
+        var draft = Warrior with { Body = "Type B", Age = age };
+        var appearance = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
+        var expected = V260Appearance.Build(0, 10).SlotData;
+        expected[0x10] = (byte)model;
+        Assert.Equal(expected, appearance.SlotData);
+        var start = V260Start.Build(0, draft.Name, 0, 0, 0, 0, appearance.ProfileFace);
+        Assert.Equal(model, ReadInt32LittleEndian(start.Profile.AsSpan(0x46)));
+        var inv = V260Inventory.Build(start, 123);
+        var data = new byte[2621440];
+        WriteInt32LittleEndian(data, 260);
+        inv.ItemTable.CopyTo(data, 32);
+        inv.PlayerToFace.CopyTo(data, 32 + inv.ItemTable.Length);
+        int marker = 32 + inv.ItemTable.Length + inv.PlayerToFace.Length - 4;
+        appearance.SlotData.CopyTo(data, marker);
+        Assert.Equal(0, CreationComparison.CheckBlocks(data, start.Profile, warriorAge: age.ToLowerInvariant()));
+        Assert.Equal(0, CreationComparison.CheckBlocks(data, start.Profile, faceModel: model));
+        Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, faceModel: model - 10));
+        Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, warriorAge: "Unknown"));
+        Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, warriorAge: age == "Young" ? "Mature" : "Young"));
+        start.Profile[0x46] ^= 1;
+        Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, warriorAge: age));
+    }
+
+    [Fact]
     public void UnsupportedDraftsDoNotFallBackToDefaultAppearance()
     {
-        Assert.Null(V260Appearance.FromDraft(Warrior with { Body = "Type B" }));
+        Assert.Null(V260Appearance.FromDraft(Warrior with { Body = "Unknown" }));
+        Assert.Null(V260Appearance.FromDraft(Warrior with { Body = "Type B", Appearance = "Loner" }));
         Assert.Null(V260Appearance.FromDraft(Warrior with { Appearance = "Loner" }));
         Assert.Null(V260Appearance.FromDraft(Warrior with { Age = "Unknown" }));
         Assert.Throws<InvalidDataException>(() => V260Appearance.Build(1, -1));

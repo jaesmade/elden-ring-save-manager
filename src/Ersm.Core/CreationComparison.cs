@@ -13,7 +13,8 @@ public static class CreationComparison
         int? faceModel = null) => VerifyStart(path, slot,
             history ? StartCheck.History : inventory ? StartCheck.Inventory : StartCheck.Profile, faceModel);
 
-    public static byte VerifyStart(string path, int slot, StartCheck check, int? faceModel = null)
+    public static byte VerifyStart(string path, int slot, StartCheck check, int? faceModel = null,
+        string? warriorAge = null)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -24,11 +25,11 @@ public static class CreationComparison
         var bytes = SaveReader.ReadVerified(file, hash);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         CharacterCopy.ValidateSlot(entry, roster.SteamId, true);
-        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), check, faceModel);
+        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), check, faceModel, warriorAge);
     }
 
     internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
-        StartCheck check = StartCheck.Profile, int? faceModel = null)
+        StartCheck check = StartCheck.Profile, int? faceModel = null, string? warriorAge = null)
     {
         if (!Enum.IsDefined(check)) throw new InvalidDataException("Unknown starting check.");
         if (data.Length != CharacterSize - 16 || profile.Length != ProfileSize || ReadUInt32LittleEndian(data) != 260)
@@ -55,6 +56,12 @@ public static class CreationComparison
             throw new InvalidDataException("Invalid projectile list length.");
         int faceOffset = cursor + V260Inventory.ProjectileCount + faceBase + (int)count * 8;
         ReadOnlySpan<byte> face;
+        if (warriorAge != null)
+        {
+            if (faceModel.HasValue) throw new InvalidDataException("Specify either an age or a face model.");
+            faceModel = V260Appearance.WarriorFaceModel(player[0xB6], warriorAge)
+                ?? throw new InvalidDataException("Unknown body or Warrior age. Choose Young, Mature or Aged.");
+        }
         if (faceModel is int model)
         {
             var appearance = V260Appearance.Build(player[0xB6], model);

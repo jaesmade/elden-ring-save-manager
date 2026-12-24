@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate Type B Warrior appearance by age
+
+- Added the default Type B face, hair, cosmetics and colors to the desktop draft and comparison tool. The requested Young, Mature and Aged sequence matched models 10, 11 and 12 in slots 02, 05 and 06 of one save. The earlier body sample also matched Young.
+- All three generated appearances matched both the slot and load-screen profile. The Release build, 100 tests and an offscreen check of the desktop colors passed. Numeric models for the wrong body and mismatched ages were rejected. Character creation remains preview-only.
+
 ### 2026-12-23 · Generate starting Sites of Grace and offline lists
 
 - The experimental `--world` comparison now checks the full 128 KiB offline block between the spawn data and weather. It accepts any ordering of the seven starting Sites of Grace. It rejects duplicate or unknown IDs, activation, messages and other changes to the observed offline defaults.
