@@ -36,13 +36,19 @@ The editor checks each staged addition against the previous save. It verifies th
 
 For the next comparison, retain the exported save and a copy after the game has loaded and saved the same slot. Compare menu and world state, equipment, character identity and the slot tail. Expand the catalogue only with verified classes, appearance presets and keepsakes.
 
-### Custom looks · planned for native creation
+### Next in native creation · keepsakes and all ten classes
 
-Start from a supported preset in **Create character** and choose **Customize looks…**. The first milestone is one working facial slider from the game, from editing the draft through reloading the created character. Keep the current 22 preset combinations available. Customization should work without a sample folder.
+- Make every keepsake and **None** selectable in **Create character**. Confirm the in-game names, saved codes and starting effects, including item quantities where applicable.
+- Add Hero, Astrologer, Prophet, Prisoner and Confessor to the five supported classes. Verify each class's starting stats, equipment, inventory and world state.
+- Keep the picker limited to verified combinations. Check that selections survive review, saving and reloading without a sample folder.
 
-#### First capture and field mapping
+### Custom looks · deferred until keepsakes and all ten classes are available
 
-Use one disposable v260 save, suggested filename `18_CustomLooks.sl2`. Create four fresh Vagabonds with Type A, Young, Warrior appearance and no keepsake. Reapply those defaults before each character. Leave voice, colors and all other controls unchanged. Use the **same numeric nose slider** for all three edits.
+Begin slider development and request appearance samples only after both priorities above are complete. Start from a supported preset in **Create character** and choose **Customize looks…**. Verify one facial slider from draft through in-game reload. Preserve all supported preset combinations and keep native creation independent of a sample folder.
+
+#### Later capture and field mapping
+
+Use one disposable v260 save, suggested filename `CustomLooks.sl2`. Create four fresh Vagabonds with Type A, Young, Warrior appearance and no keepsake. Reapply those defaults before each character. Leave voice, colors and all other controls unchanged. Use the **same numeric nose slider** for all three edits.
 
 | Suggested name | Change from the preset |
 | --- | --- |
