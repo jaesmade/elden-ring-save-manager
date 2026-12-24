@@ -18,11 +18,11 @@ public partial class TransferWindow : Window
     public string? ResultMessage { get; private set; }
     public string? DestinationPath { get; }
 
-    private TransferWindow(SaveEditor editor, string destination, bool exportOnly = false)
+    private TransferWindow(SaveEditor editor, string destination)
     {
         _saveFileName = editor.SaveFileName;
         InitializeComponent();
-        if (editor.CanApply && !exportOnly)
+        if (editor.CanApply)
         {
             DestinationPath = destination;
             Apply.Visibility = Visibility.Visible;
@@ -71,7 +71,7 @@ public partial class TransferWindow : Window
         });
     }
 
-    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination, preview.Template.IsNative)
+    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination)
     {
         var draft = preview.Draft;
         Title = "ERSM  •  Create character";
@@ -86,7 +86,7 @@ public partial class TransferWindow : Window
         DeletionSummary.Text = $"{draft.Origin.Name}   ·   {draft.Body}   ·   {draft.Appearance}   ·   {draft.Age}   ·   Keepsake {draft.Keepsake}";
         ShowRosters(preview.Current, preview.Proposed, draft.Slot);
         string summary = preview.Template.IsNative
-            ? "Experimental native start · v260 with DLC · Zero playtime. Test offline on a disposable copy."
+            ? $"Native start · v260 with DLC · Slot {draft.Slot:D2} · 0s playtime"
             : $"Uses the world and playtime from {Path.GetFileName(preview.Template.FilePath)}, slot {preview.Template.SourceSlot:D2}. Experimental. Test an export offline first.";
         SetEdit(new(summary,
             path => editor.ExportCreation(preview, path, confirmed: true),

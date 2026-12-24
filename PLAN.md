@@ -24,9 +24,9 @@ The player confirmed character deletion in game. ERSM clears only the occupancy 
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
-### Create · native v260 exports and verified starting saves
+### Create · native v260 creation confirmed in game
 
-The [creation workflow](README.md#create-a-character) generates 22 supported combinations without a donor. Native creation exports a new file only. The optional sample mode preserves the selected same-account start and still supports explicit Steam edits. Confirm a native export in game, save, reload and check an untouched slot before enabling direct native Steam writes. Verify the name of keepsake code 3 before labeling it.
+The player confirmed native creation in game. The [creation workflow](README.md#create-a-character) generates 22 supported combinations without a donor. Native and sample-based creation both support explicit writes to a selected Steam profile and export to a new file. Local files remain export-only. Confirm the Steam workflow in game and check an untouched character. Verify the name of keepsake code 3 before labeling it.
 
 The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate Warrior, Truth-Seeker and Aristocrat for both body types at all three ages. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes, item allocation and inventory order.
 

@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Save native characters to Steam
+
+- After the player confirmed native creation in game, enabled **Create in Steam slot** for native starts on a selected Steam profile. Files opened manually still require a separate export.
+- Verified on a temporary profile that the installed save matches the reviewed export, preserves the game backup and refuses a write if the game starts or the destination changes during staging.
+
 ### 2026-12-24 · Open Create in native mode
 
 - The desktop form now offers native generation immediately without scanning a sample folder. The review shows the new character at zero playtime and offers a separate export. Select **Use sample folder…** for the existing capture-based workflow.

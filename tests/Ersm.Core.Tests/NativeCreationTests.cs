@@ -69,10 +69,11 @@ public sealed class NativeGenerationTests
     }
 }
 
-public sealed class NativeExportTests : EditorFixture
+[Collection("Steam profile edits")]
+public sealed class NativeCreationTests : EditorFixture
 {
     [Fact]
-    public void NativePreviewIsStableAndExportOnlyEvenForSteam()
+    public void AppliesTheSameNativeCharacterAsTheReviewedExport()
     {
         var editor = new SaveEditor(Profile, Path.Combine(Root.FullName, "game"));
         var before = CurrentHash;
@@ -81,7 +82,8 @@ public sealed class NativeExportTests : EditorFixture
         var second = editor.PreviewCreation(before, 10, option, "雪");
         var entry = preview.CreatePayload().Entry;
         Assert.False(entry.AsSpan(32, 16).SequenceEqual(second.CreatePayload().Entry.AsSpan(32, 16)));
-        Assert.Throws<InvalidDataException>(() => editor.WriteCreation(preview, null, true, Closed));
+        Assert.Throws<InvalidDataException>(() => Editor.WriteCreation(preview, null, true, Closed));
+        Assert.Throws<InvalidDataException>(() => editor.WriteCreation(preview, null, false, Closed));
         Assert.Throws<InvalidDataException>(() => editor.WriteCreation(preview, Destination, false, Closed));
         editor.WriteCreation(preview, Destination, true, Closed);
         Assert.Equal(before, CurrentHash);
@@ -89,6 +91,34 @@ public sealed class NativeExportTests : EditorFixture
         Assert.Equal(preview.Proposed.Slots, SaveReader.Read(Destination).Slots);
         Assert.True(entry.AsSpan().SequenceEqual(File.ReadAllBytes(Destination).AsSpan(Entry(10), CharacterSize)));
         Assert.Throws<IOException>(() => editor.ExportCreation(preview, Destination, true));
+        string backup = Profile.FilePath + ".bak";
+        File.WriteAllText(backup, "game-owned");
+        editor.WriteCreation(preview, null, true, Closed);
+        Assert.Equal(Hash(Destination), CurrentHash);
+        Assert.Equal(preview.Proposed.Slots, SaveReader.Read(Profile.FilePath).Slots);
+        Assert.Equal("game-owned", File.ReadAllText(backup));
+        Assert.Throws<InvalidDataException>(() => editor.WriteCreation(second, null, true, Closed));
+        Assert.Empty(Root.GetFiles("*.previous", SearchOption.AllDirectories));
+        Assert.Empty(Root.GetFiles("*.tmp", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public void RefusesNativeSteamWriteIfGameStartsOrSaveChangesDuringStaging()
+    {
+        var steam = new SaveEditor(Profile, Path.Combine(Root.FullName, "game"));
+        string before = CurrentHash;
+        var preview = steam.PreviewCreation(before, 2, CreationTemplate.NativeStarts(Profile.SteamId).Last(), "A");
+        int checks = 0;
+        Assert.Throws<InvalidDataException>(() => steam.WriteCreation(preview, null, true,
+            () => ++checks == 1 ? GameState.Closed : GameState.Running));
+        Assert.Equal(before, CurrentHash);
+        Assert.Throws<InvalidDataException>(() => steam.WriteCreation(preview, null, true, Closed, () =>
+        {
+            Save.SetCharacter(2, "New arrival", 12, 61);
+            Save.Write(Profile.FilePath);
+        }));
+        Assert.Equal("New arrival", SaveReader.Read(Profile.FilePath).Slots[1].Character!.Name);
+        Assert.Empty(Root.GetFiles("*.tmp", SearchOption.AllDirectories));
     }
 
     [Fact]

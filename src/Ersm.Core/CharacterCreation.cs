@@ -164,8 +164,6 @@ public sealed partial class SaveEditor
     {
         if (!confirmed || preview.Destination != _profile.FilePath || preview.Current.SteamId != SteamId)
             throw new InvalidDataException("Confirm creation in the selected save.");
-        if (output == null && preview.Template.IsNative)
-            throw new InvalidDataException("Experimental native starts can only be exported to a new save.");
         var draft = preview.Draft;
         WriteVerified(preview.Before, output, game, (current, temp) =>
         {

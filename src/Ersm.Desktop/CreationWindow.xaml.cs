@@ -36,7 +36,7 @@ public partial class CreationWindow : Window
     private void ShowNativeStarts()
     {
         _templates = CreationTemplate.NativeStarts(_owner);
-        SourceInfo.Text = "Native generation · v260 with DLC · Export only";
+        SourceInfo.Text = "Native generation · v260 with DLC";
         SourceInfo.ToolTip = null;
         ChooseFolder.Content = "Use sample folder…";
         UseNative.Visibility = Visibility.Collapsed;
@@ -116,7 +116,7 @@ public partial class CreationWindow : Window
         _draft = source == null ? null : source.Options with { Slot = _slot, Name = CharacterName };
         Feedback.Text = source == null ? "" : error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
         StartSummary.Text = source == null ? "" :
-            source.IsNative ? "New start · 0s playtime. Experimental. Test the exported save offline with the matching DLC." :
+            source.IsNative ? "New start · 0s playtime. Review the roster before saving." :
             $"Inherits the starting world and {source.Playtime.TotalSeconds:0}s playtime from {Path.GetFileName(source.FilePath)}, slot {source.SourceSlot:D2}.";
         StartSummary.ToolTip = source?.FilePath;
         Review.IsEnabled = CopyDraft.IsEnabled = error == null && _draft != null;

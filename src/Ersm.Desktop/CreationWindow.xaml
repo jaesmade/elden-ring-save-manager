@@ -14,7 +14,7 @@
                 <Button DockPanel.Dock="Right" x:Name="ChooseFolder" Click="ChooseStarts" Content="Use sample folder…" Margin="14,0,0,0"/>
                 <Button DockPanel.Dock="Right" x:Name="UseNative" Click="UseNativeStarts" Content="Use native" Margin="14,0,0,0" Visibility="Collapsed"/>
                 <TextBlock x:Name="SourceInfo" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
-                           Text="Native generation · v260 with DLC · Export only"/>
+                           Text="Native generation · v260 with DLC"/>
             </DockPanel>
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">

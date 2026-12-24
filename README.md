@@ -51,15 +51,16 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 ## Create a character
 
-**Native generation is experimental and export-only.** It starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The 22 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested. Check the exported character offline on a disposable copy before relying on it.
+Native generation starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The player confirmed native creation in game. The 22 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested.
 
 1. Choose **Create…** on an empty slot. Native generation is selected by default.
 2. Enter a name up to 16 UTF-16 units and select an available combination. **Copy build** copies a text summary.
-3. Choose **Review creation…** to compare both rosters, then **Export new save…** to write a separate file. Reopen the export with **Open save** to add another character.
+3. Choose **Review creation…** to compare both rosters. Check the account and slot number.
+4. For a selected Steam profile, **Create in Steam slot** writes the character immediately and refreshes the roster. **Export new save…** creates a separate file and is the only action for files opened through **Open save**.
 
 Native starts have zero playtime, fresh random header words and fixed starting parameters per class. ERSM builds the inventory, appearance, map, world and slot tail in memory. It sets the owner from the destination, computes the [player checksums](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#playergamedatahash-0x80) and leaves unused storage zeroed. Both modes update the profile, occupied flag, selected slot index and entry checksums.
 
-**Optional sample mode.** Choose **Use sample folder…** to select trusted fresh v260 saves from this Steam account. The form shows verified combinations present in those saves. The new character inherits the selected start's world, menu, recorded playtime and unknown fields. Only this mode offers **Create in Steam slot** for a selected Steam profile. Choose **Use native** to return to independent generation.
+**Optional sample mode.** Choose **Use sample folder…** to select trusted fresh v260 saves from this Steam account. The form shows verified combinations present in those saves. The new character inherits the selected start's world, menu, recorded playtime and unknown fields. Choose **Use native** to return to independent generation.
 
 | Starting class | Body | Preset | Age | Keepsake |
 | --- | --- | --- | --- | --- |
