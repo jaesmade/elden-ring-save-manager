@@ -31,7 +31,7 @@ public static class KeepsakeComparison
                 || !player.Slice(0x94, 32).SequenceEqual(profile[..32]))
                 throw new InvalidDataException($"Slot {slot.Number:D2} and its profile disagree.");
             var history = ReadHistory(data, cursor);
-            var items = ReadCandidates(player, history);
+            var items = ReadCandidates(player, history, V260Start.StartingSpells(player[0xB7]));
             captures.Add(new(slot.Number, character.Name, player[0xB7], player[0xBB], items));
         }
         return captures;
@@ -55,7 +55,8 @@ public static class KeepsakeComparison
         return ids;
     }
 
-    private static List<KeepsakeItem> ReadCandidates(ReadOnlySpan<byte> player, HashSet<uint> history)
+    private static List<KeepsakeItem> ReadCandidates(ReadOnlySpan<byte> player, HashSet<uint> history,
+        ReadOnlySpan<uint> spells)
     {
         uint count = ReadUInt32LittleEndian(player[V260Inventory.InventoryCount..]);
         uint keys = ReadUInt32LittleEndian(player[V260Inventory.KeyCount..]);
@@ -70,6 +71,7 @@ public static class KeepsakeComparison
             uint handle = ReadUInt32LittleEndian(item);
             // Skip the two standard flasks and allocated weapons/armor.
             if (handle is 0xB0000073 or 0xB00000A6 || handle >> 28 is 8 or 9) continue;
+            if (handle >> 28 == 11 && spells.Contains(handle & 0x0FFFFFFF)) continue;
             uint kind = (handle >> 28) switch
             {
                 10 => 0x20000000u, // talisman

@@ -30,11 +30,13 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         (0, 0) => [235, 237, 239, 241, 243, 245, 246, 248, 251, 253, 255, 257],
         (0, _) => VagabondOrder(V260Keepsake.FromCode(keepsake)),
         (1, 3) => [433, 435, 437, 438, 441, 443, 444, 446, 449, 451, 453, 455, 457],
-        (2, 0) => [363, 365, 367, 369, 371, 372, 374, 376, 379, 381, 383, 385],
+        (2 or 10, 0) => [235, 237, 239, 241, 243, 244, 246, 248, 251, 253, 255, 257],
         (3, 0) => [239, 241, 243, 245, 247, 249, 250, 252, 255, 257, 259, 261, 263],
-        (7, 0) => [243, 245, 247, 249, 251, 253, 254, 256, 259, 261, 263, 265, 267, 269],
+        (4 or 6 or 7, 0) => [243, 245, 247, 249, 251, 253, 254, 256, 259, 261, 263, 265, 267, 269],
+        (5, 0) => [239, 241, 243, 245, 247, 249, 250, 252, 255, 257, 259, 261, 263, 265],
+        (8, 0) => [235, 237, 239, 241, 243, 245, 246, 248, 251, 253, 255, 257, 259],
         (9, 0) => [219, 221, 223, 225, 226, 228, 230, 232, 235, 237, 239, 241],
-        (10, 0) => [235, 237, 239, 241, 243, 244, 246, 248, 251, 253, 255, 257],
+        (11, 0) => [235, 237, 239, 241, 242, 244, 246, 248, 251, 253, 255, 257],
         _ => throw new InvalidDataException("Unverified starting inventory for this class and keepsake.")
     };
 
@@ -50,13 +52,16 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     {
         uint firstHandle = ReadUInt32LittleEndian(playerToFace[EquippedHandles..]);
         int index = (int)(firstHandle & 0xFFFF);
-        if (start.Player[0xB7] == 0 && start.Player[0xBB] != 0 && firstHandle >> 16 is >= 0x8081 and <= 0x8087)
+        bool captured = (start.Player[0xB7], start.Player[0xBB], firstHandle >> 16) is
+            (0, > 0, >= 0x8081 and <= 0x8087) or (4 or 5 or 8, 0, 0x8081)
+            or (6 or 10, 0, 0x8082) or (11, 0, 0x8083);
+        if (captured)
             return Build(start, index, Allocation.Standard, new CapturedPositions(table, playerToFace));
         bool alternate = ReadUInt32LittleEndian(playerToFace[(InventoryEntries + 8)..]) == 363;
         ReadOnlySpan<Allocation> layouts = (start.Player[0xB7], firstHandle >> 16) switch
         {
             (9, 0x8080) => [Allocation.Standard, Allocation.AlternateTail],
-            (0, 0x8080) when alternate => [Allocation.AlternateOrder],
+            (0 or 2, 0x8080) when alternate => [Allocation.AlternateOrder],
             (_, 0x8080) => [Allocation.Standard],
             (0, 0x8081) => [Allocation.NextCycle, Allocation.NextCycleWithGap, Allocation.NextCycleReordered],
             (0, 0x8082) => [alternate ? Allocation.ThirdCycleAlternateOrder : Allocation.ThirdCycle],
@@ -85,7 +90,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         int cycle = allocation switch
         {
             Allocation.Standard => 0,
-            Allocation.AlternateOrder when classId == 0 => 0,
+            Allocation.AlternateOrder when classId is 0 or 2 => 0,
             Allocation.AlternateTail when classId == 9 => 0,
             Allocation.NextCycle or Allocation.NextCycleWithGap or Allocation.NextCycleReordered when classId == 0 => 1,
             Allocation.ThirdCycle or Allocation.ThirdCycleAlternateOrder when classId == 0 => 2,
@@ -129,6 +134,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Set(equipped + slot * 4, tagged);
             AddEntry(handle, id switch { 50000000 => 20, 50010000 => 10, 50030000 => 30, _ => 1 });
         }
+        foreach (uint spell in start.Spells) AddEntry(0xB0000000 | spell, 1);
         bool keyItem = gift.Slot == V260Keepsake.Placement.KeyItem;
         uint giftIndex = 0x180u + (uint)used;
         if (gift.Quantity > 0 && !keyItem) AddEntry(gift.Handle, gift.Quantity);
@@ -145,12 +151,19 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Set(KeyEntries + 8, gift.Order);
         }
         if (start.Player[0xBB] == 2) Set(KeyEntries + 8, 0);
-        Set(0x93AC, keyItem ? 0x18Eu : gift.Quantity > 0 || classId == 2 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
+        Set(0x93AC, keyItem ? 0x18Eu : gift.Quantity > 0 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
             ? 0x18Fu : 0x193u);
         Set(0x93B0, ((keyItem ? gift.Order : order[^1]) + 1) / 2);
 
-        // Empty spells, quick items, projectile list and the second equipment list.
+        // Spells have untagged IDs with an unused link word. The selector
+        // after the fourteen slots is zero when the first spell is active.
         for (int offset = 0x93B4; offset <= 0x9474; offset += 8) Set(offset, Empty);
+        for (int i = 0; i < start.Spells.Length; i++)
+        {
+            Set(0x93B4 + i * 8, start.Spells[i]);
+            Set(0x93B8 + i * 8, Empty);
+        }
+        if (!start.Spells.IsEmpty) Set(0x9424, 0);
         Set(0x9478, Empty);
         if (gift.Slot == V260Keepsake.Placement.Talisman)
         {
@@ -195,7 +208,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
 
     private readonly record struct Item(uint Handle, uint Id, uint Attachment);
 
-    // Later Vagabond captures split equipment and shared records across
+    // Later captures split equipment and shared records across
     // allocation cycles. Recover positions only. The builder regenerates the
     // IDs, counts, attachment links and empty records for full comparison.
     private sealed class CapturedPositions

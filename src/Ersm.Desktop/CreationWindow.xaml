@@ -74,7 +74,7 @@
                             <TextBlock Margin="0,3" Text="{Binding Arcane, StringFormat=Arcane   {0}}"/>
                         </UniformGrid>
                         <TextBlock Style="{StaticResource Label}" Text="STARTING GEAR"/>
-                        <TextBlock Text="{Binding Gear}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                        <TextBlock Text="{Binding Loadout}" TextWrapping="Wrap" Margin="0,6,0,12"/>
                         <TextBlock Style="{StaticResource Label}" Text="APPEARANCE"/>
                         <TextBlock x:Name="AppearanceSummary" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <WrapPanel x:Name="Palette" Margin="0,8,0,0">

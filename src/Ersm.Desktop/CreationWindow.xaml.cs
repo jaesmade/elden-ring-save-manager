@@ -84,7 +84,7 @@ public partial class CreationWindow : Window
         try
         {
             IEnumerable<CreationTemplate> matches = _templates;
-            Select(Origin, StartingClass.BaseClasses.Where(c => matches.Any(t => t.Options.Origin == c)));
+            Select(Origin, StartingClass.All.Where(c => matches.Any(t => t.Options.Origin == c)));
             matches = matches.Where(t => t.Options.Origin == Origin.SelectedItem as StartingClass);
             Select(Body, new[] { "Type A", "Type B" }.Where(b => matches.Any(t => t.Options.Body == b)));
             matches = matches.Where(t => t.Options.Body == Body.SelectedItem as string);

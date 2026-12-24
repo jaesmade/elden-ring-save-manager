@@ -243,6 +243,21 @@ public class V260InventoryTests
     }
 
     [Fact]
+    public void BothHeroOrderVariantsRoundTripWithoutMixingCounters()
+    {
+        var start = Start(2);
+        foreach (var allocation in new[] { Standard, AlternateOrder })
+        {
+            var source = V260Inventory.Build(start, 3757, allocation);
+            var data = source.PlayerToFace;
+            Assert.Equal(allocation == Standard ? 235 : 363, ReadInt32LittleEndian(data.AsSpan(0x3B0)));
+            Assert.Equal(allocation == Standard ? 403 : 399, ReadInt32LittleEndian(data.AsSpan(0x93AC)));
+            var rebuilt = V260Inventory.ForComparison(start, data, source.ItemTable);
+            Assert.Equal(data, rebuilt.PlayerToFace);
+        }
+    }
+
+    [Fact]
     public void LaterKeepsakeAllocationsStillRequireOriginalItemsAndLinks()
     {
         var start = Start(0, 5);
@@ -273,6 +288,6 @@ public class V260InventoryTests
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, NextCycle));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, ThirdCycle));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(0), 0, AlternateTail));
-        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(2), 0, AlternateOrder));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(4), 0, AlternateOrder));
     }
 }

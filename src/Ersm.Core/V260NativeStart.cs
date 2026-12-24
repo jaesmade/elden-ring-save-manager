@@ -24,8 +24,8 @@ internal sealed record V260CreationOption(CharacterDraft Draft, byte ClassId, by
             yield return Option(0, 1, "Warrior", "Young", 0, gift);
         yield return Option(1, 1, "Warrior", "Young", 0, 3);
         yield return Option(3, 1, "Warrior", "Aged", 0, 0);
-        yield return Option(7, 1, "Warrior", "Young", 0, 0);
-        yield return Option(9, 1, "Warrior", "Young", 0, 0);
+        foreach (byte id in new byte[] { 2, 4, 5, 6, 7, 8, 9, 10, 11 })
+            yield return Option(id, 1, "Warrior", "Young", 0, 0);
 
         static V260CreationOption Option(byte id, byte body, string preset, string age, byte voice, byte gift)
         {
@@ -49,12 +49,26 @@ internal static class V260NativeStart
             new(75, new(9800, true, false), -33.405804f, 39.083103f, -179.20007f, -2.0769417f, 5331, 23, 46, 56)),
         1 => new(4449, 6533.53076f, 3039.97754f,
             new(0, new(9802, true, true), -33.40536f, 39.083103f, -179.19983f, -2.0769417f, 5653, 23, 48, 16)),
+        2 => new(3757, 6533.53076f, 3039.977294921875f,
+            new(69, new(9802, false, false), -33.40562f, 39.083103f, -179.199966f, -2.0769417f, 6121, 23, 46, 0)),
         3 => new(1755, 6533.611f, 3039.833f,
             new(10, new(9805, true, true), -33.55f, 39.083103f, -179.28f, -2.0769417f, 5049, 23, 48, 28)),
+        4 => new(565, 6533.53076f, 3039.977294921875f,
+            new(63, new(9806, false, false), -33.405594f, 39.083103f, -179.19995f, -2.0769417f, 4225, 23, 46, 3)),
+        5 => new(2553, 6533.53076f, 3039.977294921875f,
+            new(79, new(9807, false, false), -33.4056f, 39.083107f, -179.19995f, -2.0769417f, 4011, 23, 46, 0)),
+        6 => new(1621, 6533.53076f, 3039.977294921875f,
+            new(63, new(9803, false, false), -33.4056f, 39.083107f, -179.19995f, -2.0769417f, 6907, 23, 45, 57)),
         7 => new(2413, 6533.611f, 3039.833f,
             new(1, new(9804, true, true), -33.55f, 39.083103f, -179.28f, -2.0769417f, 4702, 23, 48, 33)),
+        8 => new(4973, 6533.53076f, 3039.97754f,
+            new(47, new(9808, true, true), -33.405544f, 39.0831f, -179.19992f, -2.0769417f, 6708, 23, 47, 3)),
         9 => new(4399, 6533.53076f, 3039.97754f,
             new(97, new(9808, true, true), -33.405415f, 39.083103f, -179.19986f, -2.0769417f, 5720, 23, 48, 3)),
+        10 => new(3519, 6533.53076f, 3039.97754f,
+            new(25, new(9805, true, false), -33.40554f, 39.083103f, -179.19992f, -2.0769417f, 4345, 23, 46, 21)),
+        11 => new(187, 6533.53076f, 3039.97754f,
+            new(19, new(9802, true, false), -33.405544f, 39.083103f, -179.19992f, -2.0769417f, 3986, 23, 46, 17)),
         _ => throw new InvalidDataException("This class has no verified native start.")
     };
 
@@ -85,7 +99,7 @@ internal static class V260NativeStart
         Append(ref remaining, V260StartingMenu.Build(defaults.MapTop, defaults.MapRight));
         history.ActiveItems.CopyTo(remaining[..V260StartingHistory.HistorySize]);
         remaining = remaining[V260StartingHistory.HistorySize..];
-        Append(ref remaining, V260StartingWorld.Build(defaults.World, option.Gift));
+        Append(ref remaining, V260StartingWorld.Build(defaults.World, option.Gift, option.ClassId));
         Append(ref remaining, V260StartingTail.Build(start, owner));
 
         // Inactive history entries and the unused serializer buffer remain zero.

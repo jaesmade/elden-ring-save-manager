@@ -6,7 +6,8 @@ public class CharacterDraftTests
     public void BaseClassesHaveConsistentLevels()
     {
         Assert.Equal(10, StartingClass.BaseClasses.Select(c => c.Name).Distinct().Count());
-        foreach (var c in StartingClass.BaseClasses)
+        Assert.Equal(12, StartingClass.All.Select(c => c.Name).Distinct().Count());
+        foreach (var c in StartingClass.All)
         {
             Assert.Equal(79 + c.Level, c.Vigor + c.Mind + c.Endurance + c.Strength +
                 c.Dexterity + c.Intelligence + c.Faith + c.Arcane);

@@ -19,9 +19,14 @@ public sealed class V260StartTests
     [InlineData(1, 8, 434, 7140000)]
     [InlineData(2, 7, 499, 14000000)]
     [InlineData(3, 5, 414, 1090000)]
+    [InlineData(4, 6, 396, 33130000)]
+    [InlineData(5, 7, 414, 16000000)]
+    [InlineData(6, 10, 414, 2020000)]
     [InlineData(7, 9, 455, 9000000)]
+    [InlineData(8, 9, 434, 5000000)]
     [InlineData(9, 1, 414, 11010000)]
     [InlineData(10, 7, 414, 67530000)]
+    [InlineData(11, 10, 499, 8530000)]
     public void InitializesObservedStarts(byte id, int level, int hp, int rightHand)
     {
         string name = new string('星', 14) + "🌙";
@@ -54,7 +59,7 @@ public sealed class V260StartTests
     public void RejectsUnverifiedOrInvalidInputs()
     {
         var face = Face();
-        Assert.Throws<InvalidDataException>(() => V260Start.Build(4, "A", 1, 0, 0, 0, face));
+        Assert.Throws<InvalidDataException>(() => V260Start.Build(12, "A", 1, 0, 0, 0, face));
         Assert.Throws<InvalidDataException>(() => V260Start.Build(9, "A\0B", 1, 0, 0, 0, face));
         Assert.Throws<InvalidDataException>(() => V260Start.Build(9, "A", 1, 0, 4, 0, face));
         Assert.Throws<InvalidDataException>(() => V260Start.Build(9, "A", 1, 0, 0, 0, face[..^1]));

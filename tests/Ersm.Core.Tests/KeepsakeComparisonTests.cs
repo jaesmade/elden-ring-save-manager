@@ -16,6 +16,16 @@ public sealed class KeepsakeComparisonTests : EditorFixture
     }
 
     [Fact]
+    public void ClassSpellsAreNotKeepsakeCandidates()
+    {
+        foreach (byte id in new byte[] { 4, 5, 6, 8 }) AddStart(id, "Spell", id);
+        Save.Write(Profile.FilePath);
+        var rows = KeepsakeComparison.Read(Profile.FilePath);
+        Assert.Equal(4, rows.Count);
+        Assert.All(rows, row => Assert.Empty(row.Items));
+    }
+
+    [Fact]
     public void IdentifiesAllTenChoicesInOneSaveIncludingKeyItems()
     {
         for (byte code = 0; code <= 9; code++) AddStart(code + 1, $"K{code}", 0, code);

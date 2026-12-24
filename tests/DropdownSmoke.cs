@@ -71,6 +71,19 @@ internal static class DropdownSmoke
             if (gifts.Items.Count != 1 || creation.SelectedTemplate?.Options.Keepsake != "None")
                 throw new InvalidOperationException("An unverified keepsake survived a body type change.");
             Console.WriteLine("All ten Vagabond choices and body-type filtering passed.");
+            var classes = (ComboBox)creation.FindName("Origin");
+            if (classes.Items.Count != 12) throw new InvalidOperationException("Expected all twelve classes.");
+            ((TextBox)creation.FindName("DraftName")).Text = "Test";
+            foreach (string label in new[] { "Hero", "Astrologer", "Prophet", "Prisoner", "Confessor", "Idus Knight", "Heavy Knight" })
+            {
+                classes.SelectedItem = classes.Items.Cast<StartingClass>().Single(c => c.Name == label);
+                var draft = creation.SelectedTemplate?.Options;
+                if (draft?.Origin.Name != label || draft.Body != "Type A" || draft.Age != "Young"
+                    || draft.Appearance != "Warrior" || draft.Keepsake != "None" || gifts.Items.Count != 1
+                    || !((Button)creation.FindName("Review")).IsEnabled)
+                    throw new InvalidOperationException($"Unexpected options for {label}.");
+            }
+            Console.WriteLine("All seven new classes can be selected and reviewed.");
         }
         window.Close();
     }

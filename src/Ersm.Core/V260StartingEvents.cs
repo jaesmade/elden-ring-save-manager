@@ -38,11 +38,13 @@ internal static class V260StartingEvents
         static bool IsSet(ReadOnlySpan<byte> data, int bit) => (data[bit / 8] & (0x80 >> (bit % 8))) != 0;
     }
 
-    internal static void Initialize(Span<byte> events, Variant variant, byte gift = 0)
+    internal static void Initialize(Span<byte> events, Variant variant, byte gift = 0, byte classId = 0)
     {
-        // Additional combinations observed only on specific Vagabond starts.
-        bool captured = (gift, variant) is (2, (9800, false, false)) or (5, (9801, true, true))
-            or (6, (9806, false, false)) or (7, (9807, false, false)) or (9, (9809, true, false));
+        // Additional combinations observed only on specific starts.
+        bool captured = (classId, gift, variant) is
+            (0, 2, (9800, false, false)) or (0, 5, (9801, true, true)) or (0, 6, (9806, false, false))
+            or (0, 7, (9807, false, false)) or (0, 9, (9809, true, false))
+            or (4, 0, (9806, false, false)) or (5, 0, (9807, false, false)) or (11, 0, (9802, true, false));
         if (events.Length != Size || (!Observed.Contains(variant) && !captured))
             throw new InvalidDataException("Unsupported starting event data.");
         events.Clear();

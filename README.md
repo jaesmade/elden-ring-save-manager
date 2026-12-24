@@ -51,7 +51,7 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 ## Create a character
 
-Native generation starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The player confirmed native creation in game. The 31 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested.
+Native generation starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The player confirmed native creation in game. The 38 supported combinations across 12 classes use the DLC configuration observed in the fresh starts. Other DLC configurations are untested.
 
 1. Choose **Create…** on an empty slot. Native generation is selected by default.
 2. Enter a name up to 16 UTF-16 units and select an available combination. **Copy build** copies a text summary.
@@ -71,6 +71,8 @@ Native starts have zero playtime, fresh random header words and fixed starting p
 | Warrior | A | Warrior | Young | Golden Seed ×1 |
 | Bandit | A | Warrior | Aged | None |
 | Samurai or Wretch | A | Warrior | Young | None |
+| Hero, Astrologer, Prophet, Prisoner or Confessor | A | Warrior | Young | None |
+| Idus Knight or Heavy Knight | A | Warrior | Young | None |
 
 For all ten choices, select **Vagabond → Type A → Young → Warrior**. Changing any of these fields filters the available keepsakes, so check your selection before saving.
 
@@ -81,7 +83,7 @@ For all ten choices, select **Vagabond → Type A → Young → Warrior**. Chang
 | Carried item | Golden Seed ×1 |
 | Key items | Cracked Pot ×3 or Stonesword Key ×2 |
 
-The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
+The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. It lists hand-held equipment and memorized spells. See the [Idus Knight equipment reference](https://eldenring.wiki.gg/wiki/Silver_Grooved_Set) and [Heavy Knight weapon reference](https://www.gamesradar.com/games/action-rpg/elden-ring-new-weapons-armor-tarnished-edition/). Use the same game content as the captured starts. The editor cannot verify what content your game has installed.
 
 ## Development
 
@@ -152,7 +154,7 @@ Add `--inventory` for a stricter check of the 5,120 item records, equipped refer
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --inventory
 ~~~
 
-The inventory check covers class IDs 0, 2, 3, 7, 9 and 10 with code 0, class 1 with code 3 and class 0 with codes 1 through 9. For later Vagabond keepsake captures the checker recovers item positions from the table, then regenerates and compares the equipment links, attachments, records, quantities and counters. Native generation uses a fresh first-cycle allocation.
+The inventory check covers all twelve classes with the keepsake combinations listed above. For later captures the checker recovers item positions from the table, then regenerates and compares the equipment links, attachments, spell slots, records, quantities and counters. Native generation uses a fresh first-cycle allocation. The keepsake report excludes known starting spells.
 
 Use `--history` in place of `--inventory` to include all inventory checks plus the starting gestures, initial region and active item history.
 

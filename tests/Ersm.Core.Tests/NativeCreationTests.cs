@@ -39,7 +39,8 @@ public sealed class NativeGenerationTests
     public void BuildsEveryAllowedCombinationWithoutFiles()
     {
         var starts = CreationTemplate.NativeStarts(Owner);
-        Assert.Equal(31, starts.Select(t => t.Options).Distinct().Count());
+        Assert.Equal(38, starts.Select(t => t.Options).Distinct().Count());
+        Assert.Equal(12, starts.Select(t => t.Options.Origin).Distinct().Count());
         Assert.Equal(27, starts.Count(t => t.Options.Origin.Name == "Vagabond"));
         foreach (var start in starts)
         {
@@ -54,6 +55,66 @@ public sealed class NativeGenerationTests
             var face = V260Appearance.FromDraft(start.Options)!;
             Assert.True(face.ProfileFace.SequenceEqual(payload.Profile.AsSpan(58, 288)));
         }
+    }
+
+    [Fact]
+    public void RejectsDamagedAstrologerSpellReferences()
+    {
+        var option = Assert.Single(V260CreationOption.All, o => o.ClassId == 4);
+        var payload = V260NativeStart.Build(option, 2, "Test", Owner, Header);
+        int player = 16 + CreationComparison.PlayerOffset(payload.Entry.AsSpan(16));
+        foreach (int offset in new[] { 0x438, 0x444, 0x93B4, 0x93BC, 0x9424 })
+        {
+            payload.Entry[player + offset] ^= 1;
+            Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(
+                payload.Entry.AsSpan(16), payload.Profile, StartCheck.World));
+            payload.Entry[player + offset] ^= 1;
+        }
+    }
+
+    [Fact]
+    public void NewClassChoicesAreLimitedToTheCapturedSettings()
+    {
+        var starts = CreationTemplate.NativeStarts(Owner);
+        foreach (string name in new[] { "Hero", "Astrologer", "Prophet", "Prisoner", "Confessor", "Idus Knight", "Heavy Knight" })
+        {
+            var draft = Assert.Single(starts, t => t.Options.Origin.Name == name).Options;
+            Assert.Equal(("Type A", "Warrior", "Young", "None"), (draft.Body, draft.Appearance, draft.Age, draft.Keepsake));
+        }
+    }
+
+    // Reference profiles and player data through the final player checksum
+    // from the seven fresh class captures. Omit the variable item table and
+    // normalize its references, both names, time, inactive history and owner.
+    [Theory]
+    [InlineData(2, "46B3CCBC3960BAC20FCB1B1592C7C7D6CECF412B8B665A4C5871194FD6C54332")]
+    [InlineData(4, "22DC3E827CF0E7C89B01088AA2C31F2339A320801EC40CC14594924AEFD323B0")]
+    [InlineData(5, "3B61C5C1446FD1A1F3E8AF49358103C39A1525B673719C2D86AC14D0B800BE6A")]
+    [InlineData(8, "A4845B86C427B079BBCA00B5EF0FC16259FB19334A11B95D68DC3F28C4F7ED60")]
+    [InlineData(6, "88033D7E21E06640BFDC4EB18F67C3A14700BA1AAD0329F967D495F769D54E20")]
+    [InlineData(10, "1630E42205CD743FB688FC4EDB6F3439CCB1EB4D5BCDD9E49DBAD7CF23C3D1DB")]
+    [InlineData(11, "AF40607813096D288A99A6275472704030340F23A86716B2E40E3DEF9D53C4AC")]
+    public void ReproducesNewClassStart(byte id, string expected)
+    {
+        var option = Assert.Single(V260CreationOption.All, o => o.ClassId == id);
+        var payload = V260NativeStart.Build(option, 2, "Test", Owner, Header);
+        var data = payload.Entry.AsSpan(16);
+        int cursor = CreationComparison.PlayerOffset(data);
+        var player = data[cursor..];
+        payload.Profile.AsSpan(0, 32).Clear();
+        player.Slice(0x94, 32).Clear();
+        int n = 2;
+        foreach (int slot in new[] { 0, 1, 2, 3, 4, 5, 12, 13, 14, 15 })
+        {
+            player.Slice(0x34C + 4 * slot, 4).Clear();
+            player.Slice(0x3A8 + 12 * n++, 4).Clear();
+        }
+        const int tail = 0x21613F;
+        data.Slice(tail + 16, 8).Clear();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(payload.Profile);
+        hash.AppendData(data[cursor..(tail + 150)]);
+        Assert.Equal(expected, Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     [Fact]

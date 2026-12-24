@@ -4,7 +4,7 @@ namespace Ersm.Core;
 
 // Only fields shared by the observed v260 starts. Menu settings, inactive
 // history records and event flags are deliberately outside this initializer.
-internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems, byte Gift)
+internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems, byte Gift, byte ClassId)
 {
     private const int GestureSlots = 64;
     internal const int GesturesAndRegionSize = GestureSlots * 4 + 8;
@@ -38,6 +38,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             uint id = ReadUInt32LittleEndian(start.Equipment.AsSpan(slot * 4));
             if (id != uint.MaxValue) ids.Add(slot < 12 ? id : id | 0x10000000);
         }
+        foreach (uint spell in start.Spells) ids.Add(0x40000000 | spell);
         if (start.Keepsake is { Quantity: > 0 } gift) ids.Add(gift.HistoryId);
 
         var active = new byte[8 + ids.Count * 8];
@@ -49,7 +50,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             WriteInt32LittleEndian(active.AsSpan(offset + 4), 1);
             offset += 8;
         }
-        return new(gestures, active, start.Player[0xBB]);
+        return new(gestures, active, start.Player[0xBB], start.Player[0xB7]);
     }
 
     internal void Verify(ReadOnlySpan<byte> afterStorage, bool checkWorld = false, ulong? creationOwner = null)
@@ -71,7 +72,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
         if (!world[historyOffset..].StartsWith(ActiveItems))
             throw new InvalidDataException("Active item history differs from starting defaults.");
         if (checkWorld)
-            V260StartingWorld.Verify(world[tutorials..], Gift);
+            V260StartingWorld.Verify(world[tutorials..], Gift, ClassId);
         if (creationOwner is ulong owner)
         {
             // Check the native version tuple and owner at their structural offset.

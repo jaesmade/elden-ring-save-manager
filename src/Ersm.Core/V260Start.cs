@@ -11,12 +11,23 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
     internal const int FaceSize = 0x120;
     internal const int EquipmentSize = 22 * 4;
     internal V260Keepsake Keepsake => V260Keepsake.FromCode(Player[0xBB]);
+    // Untagged goods IDs, in memorized slot order. The same list drives
+    // carried goods, spell slots, acquisition history and the player checksum.
+    internal ReadOnlySpan<uint> Spells => StartingSpells(Player[0xB7]);
+    internal static ReadOnlySpan<uint> StartingSpells(byte classId) => classId switch
+    {
+        4 => [4000, 4070],
+        5 => [6421, 6000],
+        6 => [6420, 6510],
+        8 => [4390],
+        _ => []
+    };
 
     // Observed fresh starts. IDs are independent of the order in the desktop menu.
     private sealed record Defaults(StartingClass Origin, int Hp, int Fp, int Stamina,
         int[] Defenses, int[] Weapons, int[] Armor);
 
-    private static StartingClass Origin(string name) => StartingClass.BaseClasses.Single(c => c.Name == name);
+    private static StartingClass Origin(string name) => StartingClass.All.Single(c => c.Name == name);
 
     private static readonly Dictionary<byte, Defaults> Starts = new()
     {
@@ -29,14 +40,23 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         [3] = new(Origin("Bandit"), 414, 82, 96, [222, 222, 165, 227, 165, 211, 211],
             [30000000, 1090000, 40000000, 110000, 110000, 110000, 50030000],
             [1401000, 931100, 930200, 930300]),
+        [4] = new(Origin("Astrologer"), 396, 95, 94, [204, 204, 146, 271, 146, 292, 292],
+            [30080000, 33130000, 110000, 2010000], [630000, 630100, 630200, 630300]),
+        [5] = new(Origin("Prophet"), 414, 91, 92, [178, 178, 136, 270, 136, 249, 249],
+            [34000000, 16000000, 30030000], [620000, 622100, 10200, 620300]),
+        [6] = new(Origin("Confessor"), 414, 88, 96, [239, 239, 208, 227, 208, 208, 208],
+            [31300000, 2020000, 34000000], [880000, 880100, 880200, 880300]),
         [7] = new(Origin("Samurai"), 455, 82, 101, [227, 227, 204, 220, 204, 182, 182],
             [41000000, 9000000, 30070000, 110000, 110000, 110000, 50000000, -1, 50010000],
             [870000, 871100, 870200, 870300]),
+        [8] = new(Origin("Prisoner"), 434, 85, 97, [189, 189, 173, 223, 173, 229, 229],
+            [33000000, 5000000, 30110000], [890000, 890100, 10200, 890300]),
         [9] = new(Origin("Wretch"), 414, 78, 96, [90, 90, 90, 100, 90, 90, 90],
             [110000, 11010000], [10000, 10100, 10200, 10300]),
-        [10] = new(new("Class 10", 7, 10, 12, 11, 13, 15, 8, 11, 6, ""), 414, 85, 97,
-            [151, 151, 188, 133, 188, 126, 126], [31540000, 67530000],
-            [5350000, 5350100, 5350200, 5350300])
+        [10] = new(Origin("Idus Knight"), 414, 85, 97, [151, 151, 188, 133, 188, 126, 126],
+            [31540000, 67530000], [5350000, 5350100, 5350200, 5350300]),
+        [11] = new(Origin("Heavy Knight"), 499, 72, 108, [189, 189, 272, 188, 272, 169, 169],
+            [110000, 8530000], [5370000, 5370100, 5370200, 5370300])
     };
 
     internal static StartingClass OriginFor(byte id) => Starts[id].Origin;

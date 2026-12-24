@@ -26,9 +26,9 @@ Show the slot number, name, level and playtime before confirmation. Export a ros
 
 ### Create · native v260 creation confirmed in game
 
-The player confirmed native creation in game. The [creation workflow](README.md#create-a-character) generates 31 supported combinations without a donor. Native and sample-based creation both support explicit writes to a selected Steam profile and export to a new file. Local files remain export-only. Confirm the Steam workflow in game and check an untouched character.
+The player confirmed native creation in game. The [creation workflow](README.md#create-a-character) generates 38 supported combinations across twelve classes without a donor. Native and sample-based creation both support explicit writes to a selected Steam profile and export to a new file. Local files remain export-only. Confirm the Steam workflow in game and check an untouched character.
 
-The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate Warrior, Truth-Seeker and Aristocrat for both body types at all three ages. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes, item allocation and inventory order.
+The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for all twelve captured class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate Warrior, Truth-Seeker and Aristocrat for both body types at all three ages. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes, item allocation and inventory order.
 
 The native generator uses one observed set of initial world parameters per class. It constructs the menu, fog mask, tutorial data, event flags, area blocks, position, offline lists, seven unlit Sites of Grace, environment, version history, activity, DLC flags and player checksums. It sets playtime to zero. Validate independent starts across other profiles and DLC configurations, including event variants and the initial clock.
 
@@ -36,15 +36,15 @@ The editor checks each staged addition against the previous save. It verifies th
 
 For the next comparison, retain the exported save and a copy after the game has loaded and saved the same slot. Compare menu and world state, equipment, character identity and the slot tail. Expand the catalogue only with verified classes, appearance presets and keepsakes.
 
-### Next in native creation · keepsakes and all ten classes
+### Native creation · twelve classes and all keepsake types available
 
 - All nine keepsakes and **None** are available on Type A, Young Vagabonds with the Warrior preset. The Warrior class retains Golden Seed. Confirm the generated keepsake starts in game, particularly pot crafting flags, key quantities, quick items and equipped talismans. Expand to other combinations only after verification.
-- Add Hero, Astrologer, Prophet, Prisoner and Confessor to the five supported classes. Verify each class's starting stats, equipment, inventory and world state.
+- Hero, Astrologer, Prophet, Prisoner, Confessor, Idus Knight and Heavy Knight now support Type A, Young, Warrior appearance and no keepsake. Confirm the generated starts in game, including memorized spells, both knights' gear and an untouched character.
 - Keep the picker limited to verified combinations. Check that selections survive review, saving and reloading without a sample folder.
 
-### Custom looks · deferred until keepsakes and all ten classes are available
+### Next in native creation · custom looks
 
-Begin slider development and request appearance samples only after both priorities above are complete. Start from a supported preset in **Create character** and choose **Customize looks…**. Verify one facial slider from draft through in-game reload. Preserve all supported preset combinations and keep native creation independent of a sample folder.
+Start from a supported preset in **Create character** and choose **Customize looks…**. Verify one facial slider from draft through in-game reload. Preserve all supported preset combinations and keep native creation independent of a sample folder.
 
 #### Later capture and field mapping
 

@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Add the remaining five base classes and both knights
+
+- Enabled Hero, Astrologer, Prophet, Prisoner, Confessor, Idus Knight and Heavy Knight with the captured Type A, Young, Warrior appearance and no keepsake. The editor now offers 38 combinations across 12 classes.
+- Added starting spells to the preview, copied build, inventory, memorized slots, acquisition history and player checksums. The keepsake report filters these spells. Both observed Hero inventory orders remain supported.
+- Verified the seven original starts and reopened seven temporary native exports. In-game confirmation of these generated starts is pending.
+
 ### 2026-12-24 · Generate all nine Vagabond keepsakes
 
 - Added the nine tested choices for Type A, Young Vagabonds with the Warrior preset. The 31 supported combinations include the existing no-keepsake starts.

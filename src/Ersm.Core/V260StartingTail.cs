@@ -47,6 +47,8 @@ internal static class V260StartingTail
         WriteInt32LittleEndian(items[40..], 115);
         WriteUInt32LittleEndian(output[36..], Checksum(items));
         items.Fill(0xFF);
+        for (int i = 0; i < start.Spells.Length; i++)
+            WriteUInt32LittleEndian(items[(i * 4)..], start.Spells[i]);
         WriteUInt32LittleEndian(output[40..], Checksum(items[..(14 * 4)]));
     }
 
