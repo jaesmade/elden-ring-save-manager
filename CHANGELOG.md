@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate every default Truth-Seeker appearance
+
+- Added Mature and Aged for Type A and all three ages for Type B. Both body types use models 140–142. The desktop preview and verifier choose the face settings, body proportions and colors by body type.
+- All six combinations matched both the character slot and load-screen profile. All 26 fresh starts passed the world and inventory comparisons, including 24 with independently generated appearances. The Release build, 128 tests and offscreen preview checks passed. Creating a playable slot remains unavailable.
+
 ### 2026-12-24 · Verify additional Vagabond starts
 
 - The new Truth-Seeker samples showed three more starting event patterns and a third inventory allocation cycle. ERSM now checks 16 observed flag combinations and reconstructs the third cycle for Vagabonds, including equipment and attachment references.

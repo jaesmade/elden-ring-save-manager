@@ -115,15 +115,51 @@ public sealed class V260AppearanceTests
         Assert.Throws<InvalidDataException>(() => Check());
     }
 
-    [Fact]
-    public void RejectsUnobservedTruthSeekerCombinations()
+    [Theory]
+    [InlineData("Type A", 1, "Young", 140)]
+    [InlineData("Type A", 1, "Mature", 141)]
+    [InlineData("Type A", 1, "Aged", 142)]
+    [InlineData("Type B", 0, "Young", 140)]
+    [InlineData("Type B", 0, "Mature", 141)]
+    [InlineData("Type B", 0, "Aged", 142)]
+    public void TruthSeekerSharesAgeModelsButChecksBodySpecificDefaults(string body, byte code, string age, int model)
     {
-        var draft = Warrior with { Appearance = "Truth-Seeker" };
-        Assert.Null(V260Appearance.FromDraft(draft with { Age = "Mature" }));
-        Assert.Null(V260Appearance.FromDraft(draft with { Age = "Aged" }));
-        Assert.Null(V260Appearance.FromDraft(draft with { Body = "Type B" }));
-        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(0, 140));
-        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(1, 141));
+        var draft = Warrior with { Body = body, Age = age, Appearance = "Truth-Seeker" };
+        var appearance = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
+        var expected = V260Appearance.Build(code, 140).SlotData;
+        WriteInt32LittleEndian(expected.AsSpan(0x10), model);
+        Assert.Equal(expected, appearance.SlotData);
+        Assert.Equal(((byte)103, (byte)70, (byte)52), appearance.Skin);
+        if (code == 0)
+        {
+            Assert.Equal(115, ReadInt32LittleEndian(appearance.ProfileFace[16..]));
+            Assert.Equal(11, ReadInt32LittleEndian(appearance.ProfileFace[24..]));
+            Assert.Equal(127, appearance.SlotData[0x70]);
+            Assert.Equal(new byte[] { 128, 88, 88, 128, 128, 128, 128 }, appearance.SlotData[0xB0..0xB7]);
+            Assert.Equal(((byte)35, (byte)27, (byte)19), appearance.Hair);
+            Assert.Equal(((byte)37, (byte)15, (byte)5), appearance.Eyes);
+        }
+
+        var start = V260Start.Build(0, draft.Name, code, 0, 0, 0, appearance.ProfileFace);
+        var inv = V260Inventory.Build(start, 123);
+        var data = new byte[2621440];
+        WriteInt32LittleEndian(data, 260);
+        inv.ItemTable.CopyTo(data, 32);
+        inv.PlayerToFace.CopyTo(data, 32 + inv.ItemTable.Length);
+        int marker = 32 + inv.ItemTable.Length + inv.PlayerToFace.Length - V260Appearance.MarkerSize;
+        appearance.SlotData.CopyTo(data, marker);
+        int Check() => CreationComparison.CheckBlocks(data, start.Profile, age: age, preset: "truth-seeker");
+        Assert.Equal(0, Check());
+        Assert.Equal(0, CreationComparison.CheckBlocks(data, start.Profile, faceModel: model));
+
+        // The same model ID with both copies from the other body must fail.
+        var other = V260Appearance.Build((byte)(1 - code), model);
+        other.SlotData.CopyTo(data, marker);
+        other.ProfileFace.CopyTo(start.Profile.AsSpan(0x3A));
+        Assert.Equal(0, CreationComparison.CheckBlocks(data, start.Profile));
+        Assert.Throws<InvalidDataException>(() => Check());
+        Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, faceModel: model));
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(code, 143));
     }
 
     [Fact]

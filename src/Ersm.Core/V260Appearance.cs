@@ -22,15 +22,17 @@ public sealed class V260Appearance
     private (byte, byte, byte) ColorAt(int offset)
         => (SlotData[offset], SlotData[offset + 1], SlotData[offset + 2]);
 
-    // The save uses 1 for Type A and 0 for Type B. An absent model means
-    // that the preset has not been verified for that age.
+    // The save uses 1 for Type A and 0 for Type B. Truth-Seeker shares
+    // model IDs across body types but uses distinct settings for each.
     private sealed record Template(byte BodyCode, string Name, int Young, int? Mature, int? Aged,
-        int[] Models, byte Head, byte[] Structure, byte[] Cosmetics, byte[] Eye, byte[] Hair, byte[] FinalColors);
+        int[] Models, byte[] BodyShape, byte[] Structure, byte[] Cosmetics, byte[] Eye, byte[] Hair, byte[] FinalColors,
+        byte FaceGenBase = 128);
 
     // Model order after the face is hair, eyes, brows, beard, accessory, decal and lashes.
     private static readonly Template[] Templates =
     [
-        new(1, "Warrior", 0, 1, 2, Models: [9, 0, 3, 1, 0, 0, 2], Head: 128,
+        new(1, "Warrior", 0, 1, 2, Models: [9, 0, 3, 1, 0, 0, 2],
+            BodyShape: [128, 128, 128, 128, 128, 128, 128],
             Structure: [
                 205, 108, 0, 0, 118, 168, 108, 88, 188, 98, 148, 78, 168, 98, 68, 128,
                 138, 108, 108, 138, 138, 198, 58, 128, 178, 0, 128, 78, 68, 115, 0, 178,
@@ -44,7 +46,8 @@ public sealed class V260Appearance
             ],
             Eye: [26, 15, 5, 200, 0, 100, 100, 100, 255, 255, 255, 138],
             Hair: [70, 48, 29, 78, 128, 80], FinalColors: [0, 0, 0, 60, 60, 60]),
-        new(0, "Warrior", 10, 11, 12, Models: [105, 0, 15, 0, 0, 0, 2], Head: 128,
+        new(0, "Warrior", 10, 11, 12, Models: [105, 0, 15, 0, 0, 0, 2],
+            BodyShape: [128, 128, 128, 128, 128, 128, 128],
             Structure: [
                 75, 165, 0, 0, 120, 115, 178, 140, 105, 128, 108, 110, 128, 128, 128, 128,
                 128, 128, 128, 188, 118, 228, 88, 128, 178, 0, 128, 78, 68, 92, 0, 38,
@@ -58,7 +61,8 @@ public sealed class V260Appearance
             ],
             Eye: [78, 103, 44, 220, 0, 100, 100, 100, 255, 255, 255, 128],
             Hair: [70, 48, 29, 148, 128, 30], FinalColors: [0, 0, 0, 60, 60, 60]),
-        new(1, "Truth-Seeker", 140, null, null, Models: [113, 0, 7, 1, 0, 0, 1], Head: 88,
+        new(1, "Truth-Seeker", 140, 141, 142, Models: [113, 0, 7, 1, 0, 0, 1],
+            BodyShape: [88, 128, 128, 128, 128, 128, 128],
             Structure: [
                 155, 60, 0, 0, 100, 148, 75, 135, 138, 108, 210, 48, 128, 128, 128, 128,
                 128, 128, 138, 120, 138, 0, 190, 128, 10, 0, 141, 80, 188, 148, 0, 158,
@@ -71,7 +75,23 @@ public sealed class V260Appearance
                 128, 128, 71, 37, 24, 128, 1, 0, 25, 14, 5
             ],
             Eye: [11, 5, 2, 220, 0, 100, 100, 100, 255, 255, 255, 158],
-            Hair: [25, 14, 5, 88, 128, 0], FinalColors: [30, 20, 5, 60, 60, 60])
+            Hair: [25, 14, 5, 88, 128, 0], FinalColors: [30, 20, 5, 60, 60, 60]),
+        new(0, "Truth-Seeker", 140, 141, 142, Models: [115, 0, 11, 0, 0, 0, 2],
+            BodyShape: [128, 88, 88, 128, 128, 128, 128],
+            Structure: [
+                128, 128, 0, 128, 155, 114, 110, 125, 110, 110, 121, 127, 131, 121, 100, 139,
+                113, 112, 93, 138, 114, 110, 118, 126, 71, 0, 110, 119, 116, 128, 0, 0,
+                100, 0, 132, 58, 104, 119, 205, 138, 82, 215, 124, 101, 138, 95, 109, 205,
+                100, 121, 153, 120, 141, 30, 129, 128, 152, 128, 57, 155, 155, 185, 92, 127
+            ],
+            Cosmetics: [
+                103, 70, 52, 160, 255, 0, 100, 23, 30, 50, 40, 58, 13, 13, 35, 25,
+                8, 3, 155, 0, 0, 0, 80, 50, 80, 100, 120, 23, 23, 23, 128, 210,
+                128, 128, 71, 37, 24, 128, 1, 0, 35, 27, 19
+            ],
+            Eye: [37, 15, 5, 220, 0, 100, 100, 100, 255, 255, 255, 128],
+            Hair: [35, 27, 19, 80, 155, 0], FinalColors: [46, 46, 46, 60, 60, 60],
+            FaceGenBase: 127)
     ];
 
     public static int? WarriorFaceModel(string? age) => FaceModel(1, "Warrior", age);
@@ -110,12 +130,11 @@ public sealed class V260Appearance
         V260Start.Put(slot, 0x14, template.Models);
         template.Structure.CopyTo(slot[0x30..]);
         var faceGen = slot.Slice(0x70, 64);
-        faceGen[0] = 128;
+        faceGen[0] = template.FaceGenBase;
         faceGen[5..10].Fill(128);
         faceGen[19..23].Fill(128);
         faceGen[27..63].Fill(128);
-        slot[0xB0] = template.Head;
-        slot[0xB1..0xB7].Fill(128);
+        template.BodyShape.CopyTo(slot[0xB0..0xB7]);
 
         template.Cosmetics.CopyTo(slot[SkinOffset..]);
         template.Eye.CopyTo(slot[EyeOffset..]);
