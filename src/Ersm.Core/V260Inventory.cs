@@ -13,6 +13,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     private const int InventoryCount = 0x3A4;
     private const int InventoryEntries = 0x3A8;
     private const uint Empty = uint.MaxValue;
+    internal enum Allocation { Standard, AlternateTail, NextCycle, NextCycleWithGap }
 
     // These are the observed order fields for occupied inventory entries.
     // Keep the Warrior's extra item scoped to its captured keepsake.
@@ -28,12 +29,36 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         _ => throw new InvalidDataException("Unverified starting inventory for this class and keepsake.")
     };
 
-    internal static V260Inventory Build(V260Start start, int firstIndex, bool alternateTail = false)
+    internal static V260Inventory ForComparison(V260Start start, uint firstHandle, ReadOnlySpan<byte> table)
+    {
+        int index = (int)(firstHandle & 0xFFFF);
+        bool nextCycle = firstHandle >> 16 == 0x8081;
+        var inventory = Build(start, index, nextCycle ? Allocation.NextCycle : Allocation.Standard);
+        if (table.SequenceEqual(inventory.ItemTable)) return inventory;
+
+        // Only retry the other complete layout observed for this class.
+        // The caller still compares every record and all equipment links.
+        return (start.Player[0xB7], nextCycle) switch
+        {
+            (9, false) => Build(start, index, Allocation.AlternateTail),
+            (0, true) => Build(start, index, Allocation.NextCycleWithGap),
+            _ => inventory
+        };
+    }
+
+    internal static V260Inventory Build(V260Start start, int firstIndex, Allocation allocation = Allocation.Standard)
     {
         byte classId = start.Player[0xB7];
         var order = Order(classId, start.Player[0xBB]);
-        if ((uint)firstIndex >= ItemCount || (alternateTail && classId != 9))
+        if ((uint)firstIndex >= ItemCount)
             throw new InvalidDataException("Unsupported starting item allocation.");
+        int cycle = allocation switch
+        {
+            Allocation.Standard => 0,
+            Allocation.AlternateTail when classId == 9 => 0,
+            Allocation.NextCycle or Allocation.NextCycleWithGap when classId == 0 => 1,
+            _ => throw new InvalidDataException("Unverified item allocation for this class.")
+        };
 
         uint[] projectiles = classId switch
         {
@@ -54,7 +79,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         int used = 0;
         AddEntry(0xB0000073, 1);
         AddEntry(0xB00000A6, 1);
-        var items = new ItemTableBuilder(firstIndex);
+        var items = new ItemTableBuilder(firstIndex + cycle * ItemCount);
         for (int slot = 0; slot < 16; slot++)
         {
             uint id = ReadUInt32LittleEndian(start.Equipment.AsSpan(slot * 4));
@@ -88,7 +113,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Set(ProjectileCount + 8 + i * 8, projectiles[i] == 0x40000BAE ? 0u : 1u);
         }
         Set(equipped + 0x80, 0x40000073);
-        items.AddSharedRecords(alternateTail);
+        items.AddSharedRecords(allocation);
         var storage = new byte[0x6010];
         WriteUInt32LittleEndian(storage.AsSpan(0x600C), 1);
         return new(items.Serialize(), data, storage);
@@ -131,11 +156,15 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
 
         // Shared records beyond the character's own gear. Gaps in the allocation
         // participate in handle numbering. The last groups have two observed orders.
-        internal void AddSharedRecords(bool alternateTail)
+        internal void AddSharedRecords(Allocation allocation)
         {
             const uint bare = 110000, weapon = 14140003;
             _next += 5;
-            Weapons(bare, bare, bare, bare, bare, bare);
+            Weapons(bare, bare, bare);
+            // One Vagabond skipped four indices here. All later records,
+            // including the four attachment handles, move together.
+            if (allocation == Allocation.NextCycleWithGap) _next += 4;
+            Weapons(bare, bare, bare);
             Armor(902000, 904100, 10200, 902300);
             for (int i = 0; i < 2; i++)
             {
@@ -157,7 +186,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             _next += 5;
             Weapons(bare, bare, weapon, weapon, bare, bare);
             Armor(730000, 730100, 730200, 730300);
-            if (alternateTail)
+            if (allocation == Allocation.AlternateTail)
             {
                 _next++;
                 Add(weapon);

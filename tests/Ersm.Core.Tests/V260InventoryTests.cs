@@ -1,4 +1,5 @@
 using static System.Buffers.Binary.BinaryPrimitives;
+using static Ersm.Core.V260Inventory.Allocation;
 
 namespace Ersm.Core.Tests;
 
@@ -80,12 +81,22 @@ public class V260InventoryTests
     }
 
     [Theory]
-    [InlineData(100, false)]
-    [InlineData(5080, true)]
-    public void VerifierRejectsChangesOutsideTheOriginalProfileCheck(int firstIndex, bool alternate)
+    [InlineData(9, 100, false)]
+    [InlineData(9, 5080, true)]
+    [InlineData(0, 4717, false)]
+    [InlineData(0, 2299, true)]
+    public void VerifierRejectsChangesOutsideTheOriginalProfileCheck(byte classId, int firstIndex, bool alternate)
     {
-        var start = Start(9);
-        var inventory = V260Inventory.Build(start, firstIndex, alternate);
+        var start = Start(classId);
+        var allocation = classId == 9 ? (alternate ? AlternateTail : Standard) : (alternate ? NextCycleWithGap : NextCycle);
+        var inventory = V260Inventory.Build(start, firstIndex, allocation);
+        if (classId == 0)
+        {
+            uint first = 0x80810000u + (uint)firstIndex;
+            Assert.Equal(first, ReadUInt32LittleEndian(inventory.PlayerToFace.AsSpan(0x34C)));
+            uint attachment = 0xC0810000u + (uint)firstIndex + (alternate ? 65u : 61u);
+            Assert.Equal(attachment, ReadUInt32LittleEndian(inventory.ItemTable));
+        }
         var data = new byte[2621440];
         WriteInt32LittleEndian(data, 260);
         inventory.ItemTable.CopyTo(data, 32);
@@ -96,12 +107,12 @@ public class V260InventoryTests
         int storage = face + 288 + 11;
         inventory.Storage.CopyTo(data, storage);
 
-        Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory));
-        foreach (int offset in new[] { 36, player + 0x280, player + 0x350, player + 0x3A4,
+        Assert.Equal(classId, CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory));
+        foreach (int offset in new[] { 32, 34, 36, player + 0x280, player + 0x34E, player + 0x350, player + 0x3A4,
                      player + 0x3C4, player + 0x94D0, face - 1, storage, storage + 0x600C })
         {
             data[offset] ^= 1;
-            Assert.Equal(9, CreationComparison.CheckBlocks(data, start.Profile));
+            Assert.Equal(classId, CreationComparison.CheckBlocks(data, start.Profile));
             Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory));
             data[offset] ^= 1;
         }
@@ -160,6 +171,8 @@ public class V260InventoryTests
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), -1));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9, 3), 0));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(1), 0));
-        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(3), 0, true));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(3), 0, AlternateTail));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, NextCycle));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(0), 0, AlternateTail));
     }
 }

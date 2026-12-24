@@ -104,7 +104,7 @@ Add `--inventory` for a stricter check of the 5,120 item records, equipped refer
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --inventory
 ~~~
 
-The inventory check takes the first item index from the character and reconstructs the remaining references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. Other combinations and allocations can differ. Neither check installs or exports a character. Appearance presets and world state are outside the inventory check.
+The inventory check uses the first equipped item's index and allocation cycle to reconstruct the references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. For Vagabonds it also checks the two observed second-cycle layouts, including a four-index gap in one of them. Other combinations and allocations can differ. Neither check installs or exports a character. Appearance presets and world state are outside the inventory check.
 
 Use `--history` in place of `--inventory` to include all inventory checks plus the starting gestures, initial region and active item history.
 

@@ -82,11 +82,9 @@ public static class CreationComparison
         Check("Load-screen profile", profile, built.Profile);
         if (check >= StartCheck.Inventory)
         {
-            int firstIndex = ReadUInt16LittleEndian(data[(cursor + V260Inventory.EquippedHandles)..]);
-            var generated = V260Inventory.Build(built, firstIndex);
+            uint firstHandle = ReadUInt32LittleEndian(data[(cursor + V260Inventory.EquippedHandles)..]);
             var table = data[32..cursor];
-            if (classId == 9 && !table.SequenceEqual(generated.ItemTable))
-                generated = V260Inventory.Build(built, firstIndex, alternateTail: true);
+            var generated = V260Inventory.ForComparison(built, firstHandle, table);
             Check("Item table", table, generated.ItemTable);
             Check("Player and inventory", data[cursor..faceOffset], generated.PlayerToFace);
             int storage = faceOffset + V260Start.FaceSize + V260Appearance.TrailerSize;

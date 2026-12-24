@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Rebuild two additional Vagabond inventories
+
+- Added the second allocation cycle seen on two fresh Vagabonds. One layout skips four indices after the first three shared weapons. The verifier reconstructs the complete table and checks the equipment and inventory references against it.
+- All 15 fresh characters passed the inventory and history checks. The Release build and 102 tests passed, including rejection of changed attachment and equipment references.
+
 ### 2026-12-24 · Generate Type B Warrior appearance by age
 
 - Added the default Type B face, hair, cosmetics and colors to the desktop draft and comparison tool. The requested Young, Mature and Aged sequence matched models 10, 11 and 12 in slots 02, 05 and 06 of one save. The earlier body sample also matched Young.
