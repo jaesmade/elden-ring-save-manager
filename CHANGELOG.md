@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Verify a single character addition
+
+- Added a read-only `--roster` comparison. It checks the new character's starting profile, the observed slot index, and preservation of every other entry, occupancy flag and profile. It counts changed global bytes after the profile table separately.
+- Nine isolated additions passed, including the new character in slot 10. Four earlier comparisons correctly reported a second change in slot 01. The Release build and 110 tests passed.
+
 ### 2026-12-24 · Generate the Young Type A Truth-Seeker preset
 
 - Added Truth-Seeker model 140, face and body settings, and color swatches. The desktop draft and read-only verifier share the same preset definitions. The verifier accepts a preset and age, an age alone for Warrior, or a numeric model.

@@ -24,10 +24,10 @@ StartCheck? check = args switch
     ["--verify-start", _, _, "--world"] => StartCheck.World,
     _ => null
 };
-bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _, _, "--variants"];
+bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _, _, "--variants" or "--roster"];
 if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
-    Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
+    Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants|--roster]");
     Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance [preset] <age> | --appearance <model>]");
     Console.Error.WriteLine("       Warrior (default) supports Young, Mature and Aged. Truth-Seeker supports Type A Young.");
     return 1;
@@ -46,6 +46,13 @@ try
         if (level >= StartCheck.Inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
         if (level >= StartCheck.History) Console.WriteLine("Gestures, starting region and active item history match.");
         if (level == StartCheck.World) Console.WriteLine("Tutorials, event flags, area blocks and offline data including seven unlit Sites of Grace match. Spawn, weather and clock are within observed limits.");
+        return 0;
+    }
+    if (args is [_, _, _, "--roster"])
+    {
+        int changed = CreationComparison.VerifyRoster(args[0], args[1], slot);
+        Console.WriteLine($"Slot {slot:D2} was added. Its starting profile and slot index match. All other slots are unchanged.");
+        Console.WriteLine($"Changed global bytes after the profile table, outside this check: {changed}");
         return 0;
     }
     int other = 0;

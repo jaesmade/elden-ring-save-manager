@@ -128,6 +128,16 @@ The check also reconstructs the [NetMan block](https://elden-ring-save-manager.r
 
 Use disposable offline v260 copies from the same account. Capture a baseline with an empty slot, then create a character in game, quit and capture the result. Repeat from the same baseline with only one choice changed, such as the name. Record the game build, DLC, slot and choices. Keep saves and reports out of Git.
 
+For an isolated addition, compare the saves immediately before and after character creation. Specify the newly occupied slot.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- before.sl2 after.sl2 10 --roster
+~~~
+
+The experimental roster check verifies the new starting profile and the observed zero-based slot index. It requires the other nine entries, occupancy flags and profiles to remain byte-identical. It also checks the header, regulation data and global data preceding the roster apart from the checksum and slot index. Exit code 0 means these checks passed. The tool reports the number of changed global bytes after the profiles separately. Their meaning remains unverified. Use `--verify-start` for individual characters if several slots changed.
+
+To inspect all byte differences, use the CSV comparison modes.
+
 ~~~powershell
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- empty.sl2 first.sl2 03
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- first.sl2 second.sl2 03 --variants

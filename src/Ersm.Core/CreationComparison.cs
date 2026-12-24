@@ -118,8 +118,7 @@ public static class CreationComparison
         }
     }
 
-    // Stream offsets only. Even highly fragmented differences need bounded memory.
-    public static IEnumerable<ChangedRange> Compare(string first, string second, int slot, bool variants = false)
+    private static (byte[] Before, byte[] After) ReadPair(string first, string second, int slot, bool variants)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -138,7 +137,44 @@ public static class CreationComparison
         byte[] right = SaveReader.ReadVerified(result, finalHash);
         if (variants) CharacterCopy.ValidateSlot(left.AsSpan(Entry(slot), CharacterSize), before.SteamId, true);
         CharacterCopy.ValidateSlot(right.AsSpan(Entry(slot), CharacterSize), after.SteamId, true);
+        return (left, right);
+    }
 
+    // Compare an isolated creation. Return the number of changed bytes in
+    // the global data following the profile table, whose contents can vary.
+    public static int VerifyRoster(string first, string second, int slot)
+    {
+        var (left, right) = ReadPair(first, second, slot, variants: false);
+        if (!Same(0, HeaderSize) || !Same(GlobalOffset + GlobalSize, RegulationSize))
+            throw new InvalidDataException("The container header or regulation data changed.");
+        for (int other = 1; other <= SlotCount; other++)
+        {
+            if (other == slot) continue;
+            if (!Same(Entry(other), CharacterSize) || !Same(Flag(other), 1) || !Same(Profile(other), ProfileSize))
+                throw new InvalidDataException($"Slot {other:D2} also changed. Use an isolated creation pair.");
+        }
+
+        // Across the captures this global field holds the zero-based index
+        // of the newly created slot. Only check it on a before/after pair.
+        const int index = GlobalOffset + 0x1344;
+        if (ReadUInt32LittleEndian(right.AsSpan(index)) != slot - 1)
+            throw new InvalidDataException("The observed global slot index differs from the new slot.");
+        if (!Same(GlobalOffset + 16, index - GlobalOffset - 16) || !Same(index + 4, Flag(1) - index - 4))
+            throw new InvalidDataException("Other global data ahead of the roster changed.");
+
+        CheckBlocks(right.AsSpan(Entry(slot) + 16, CharacterSize - 16), right.AsSpan(Profile(slot), ProfileSize));
+        int changed = 0;
+        for (int i = Profile(SlotCount) + ProfileSize; i < GlobalOffset + GlobalSize; i++)
+            if (left[i] != right[i]) changed++;
+        return changed;
+
+        bool Same(int offset, int size) => left.AsSpan(offset, size).SequenceEqual(right.AsSpan(offset, size));
+    }
+
+    // Stream offsets only. Even highly fragmented differences need bounded memory.
+    public static IEnumerable<ChangedRange> Compare(string first, string second, int slot, bool variants = false)
+    {
+        var (left, right) = ReadPair(first, second, slot, variants);
         int cursor = 0;
         foreach (var (region, end) in new (string, int)[]
         {

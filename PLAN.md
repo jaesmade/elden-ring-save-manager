@@ -32,6 +32,8 @@ The [creation comparison tool](README.md#compare-fresh-characters) verifies gene
 
 The experimental world check generates tutorial data, event flags, area blocks, position, offline lists, seven unlit Sites of Grace and environment fields. The variable parameters still come from fresh captures. Validate independent starts across other profiles and DLC configurations, including event variants and the initial clock.
 
+The read-only roster check compares an isolated addition against the previous save. It verifies the observed slot index, the new starting profile and preservation of other slots. Investigate global changes after the profile table and confirm the slot index on other installations.
+
 Isolate changes to the appearance preset and keepsake. Verify remaining class IDs, item allocation, menu defaults, slot tail and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 
 ## 3. Edit an existing character
