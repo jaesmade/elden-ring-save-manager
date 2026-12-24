@@ -122,6 +122,50 @@ public class V260InventoryTests
     }
 
     [Fact]
+    public void SplitLayoutPlacesFourWeaponsInThePreviousCycle()
+    {
+        var inventory = V260Inventory.Build(Start(0), 59, FourthCycleSplit);
+        var table = inventory.ItemTable;
+        int offset = table.Length - (5120 - 4835) * 8 - 4 * 21;
+        for (int i = 0; i < 4; i++, offset += 21)
+        {
+            Assert.Equal(0x808212DFu + (uint)i, ReadUInt32LittleEndian(table.AsSpan(offset)));
+            Assert.Equal(i < 2 ? 14140003 : 110000, ReadInt32LittleEndian(table.AsSpan(offset + 4)));
+        }
+    }
+
+    [Theory]
+    [InlineData(nameof(NextCycleReordered), 1513, 0xC081067Cu, 235)]
+    [InlineData(nameof(ThirdCycleAlternateOrder), 799, 0xC082035Cu, 363)]
+    [InlineData(nameof(FourthCycleSplit), 59, 0xC0830082u, 235)]
+    [InlineData(nameof(FourthCycle), 2327, 0xC0830954u, 235)]
+    public void VerifiesLaterVagabondAllocations(string layout, int index, uint attachment, int order)
+    {
+        var allocation = Enum.Parse<V260Inventory.Allocation>(layout);
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), index, allocation));
+        var start = Start(0);
+        var inventory = V260Inventory.Build(start, index, allocation);
+        Assert.Equal(attachment, ReadUInt32LittleEndian(inventory.ItemTable));
+        Assert.Equal(order, ReadInt32LittleEndian(inventory.PlayerToFace.AsSpan(0x3B0)));
+        var data = new byte[2621440];
+        WriteInt32LittleEndian(data, 260);
+        inventory.ItemTable.CopyTo(data, 32);
+        int player = 32 + inventory.ItemTable.Length;
+        inventory.PlayerToFace.CopyTo(data, player);
+        int face = player + inventory.PlayerToFace.Length;
+        start.Profile.AsSpan(58, 288).CopyTo(data.AsSpan(face));
+        inventory.Storage.CopyTo(data, face + 288 + 11);
+        int Check() => CreationComparison.CheckBlocks(data, start.Profile, StartCheck.Inventory);
+        Assert.Equal(0, Check());
+        foreach (int offset in new[] { 32, 34, 48, player + 0x34E, player + 0x350, player + 0x3B0, player + 0x93AC })
+        {
+            data[offset] ^= 1;
+            Assert.Throws<InvalidDataException>(() => Check());
+            data[offset] ^= 1;
+        }
+    }
+
+    [Fact]
     public void AcceptsTheCompleteAlternateVagabondOrderOnly()
     {
         var start = Start(0);

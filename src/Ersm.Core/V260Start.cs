@@ -44,7 +44,9 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         if (!Starts.TryGetValue(classId, out var defaults))
             throw new InvalidDataException($"No verified starting data for class ID {classId}.");
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
-        if (bodyCode > 1 || optionCode > 1 || keepsakeCode is not (0 or 3))
+        // Code 2 has only been seen on Type A Vagabonds without a keepsake.
+        bool knownOption = optionCode <= 1 || (optionCode, classId, bodyCode, keepsakeCode) == (2, 0, 1, 0);
+        if (bodyCode > 1 || !knownOption || keepsakeCode is not (0 or 3))
             throw new InvalidDataException("Unrecognized starting options.");
         if (face.Length != FaceSize || !face.StartsWith("FACE"u8)
             || ReadUInt32LittleEndian(face[4..]) != 4 || ReadUInt32LittleEndian(face[8..]) != FaceSize)

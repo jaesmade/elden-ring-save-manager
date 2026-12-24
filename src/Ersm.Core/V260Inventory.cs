@@ -13,7 +13,11 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     private const int InventoryCount = 0x3A4;
     private const int InventoryEntries = 0x3A8;
     private const uint Empty = uint.MaxValue;
-    internal enum Allocation { Standard, AlternateOrder, AlternateTail, NextCycle, NextCycleWithGap, ThirdCycle }
+    internal enum Allocation
+    {
+        Standard, AlternateOrder, AlternateTail, NextCycle, NextCycleWithGap, NextCycleReordered,
+        ThirdCycle, ThirdCycleAlternateOrder, FourthCycle, FourthCycleSplit
+    }
 
     // These are the observed order fields for occupied inventory entries.
     // Keep the Warrior's extra item scoped to its captured keepsake.
@@ -33,25 +37,25 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     {
         uint firstHandle = ReadUInt32LittleEndian(playerToFace[EquippedHandles..]);
         int index = (int)(firstHandle & 0xFFFF);
-        if (firstHandle >> 16 == 0x8082)
-            return Build(start, index, Allocation.ThirdCycle);
-        bool nextCycle = firstHandle >> 16 == 0x8081;
-        // The first order selects a known layout. All twelve orders and
-        // both counters are generated independently of appearance.
-        if (!nextCycle && start.Player[0xB7] == 0 && ReadUInt32LittleEndian(playerToFace[(InventoryEntries + 8)..]) == 363)
-            return Build(start, index, Allocation.AlternateOrder);
-
-        var inventory = Build(start, index, nextCycle ? Allocation.NextCycle : Allocation.Standard);
-        if (table.SequenceEqual(inventory.ItemTable)) return inventory;
-
-        // Only retry the other complete layout observed for this class.
-        // The caller still compares every record and all equipment links.
-        return (start.Player[0xB7], nextCycle) switch
+        bool alternate = ReadUInt32LittleEndian(playerToFace[(InventoryEntries + 8)..]) == 363;
+        ReadOnlySpan<Allocation> layouts = (start.Player[0xB7], firstHandle >> 16) switch
         {
-            (9, false) => Build(start, index, Allocation.AlternateTail),
-            (0, true) => Build(start, index, Allocation.NextCycleWithGap),
-            _ => inventory
+            (9, 0x8080) => [Allocation.Standard, Allocation.AlternateTail],
+            (0, 0x8080) when alternate => [Allocation.AlternateOrder],
+            (_, 0x8080) => [Allocation.Standard],
+            (0, 0x8081) => [Allocation.NextCycle, Allocation.NextCycleWithGap, Allocation.NextCycleReordered],
+            (0, 0x8082) => [alternate ? Allocation.ThirdCycleAlternateOrder : Allocation.ThirdCycle],
+            (0, 0x8083) => [Allocation.FourthCycle, Allocation.FourthCycleSplit],
+            _ => throw new InvalidDataException("Unverified starting inventory cycle.")
         };
+        // Compare complete candidate tables. The caller checks all links, orders
+        // and counters and reports the first differing byte for the last candidate.
+        for (int i = 0; i < layouts.Length - 1; i++)
+        {
+            var inventory = Build(start, index, layouts[i]);
+            if (table.SequenceEqual(inventory.ItemTable)) return inventory;
+        }
+        return Build(start, index, layouts[^1]);
     }
 
     internal static V260Inventory Build(V260Start start, int firstIndex, Allocation allocation = Allocation.Standard)
@@ -65,11 +69,12 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Allocation.Standard => 0,
             Allocation.AlternateOrder when classId == 0 => 0,
             Allocation.AlternateTail when classId == 9 => 0,
-            Allocation.NextCycle or Allocation.NextCycleWithGap when classId == 0 => 1,
-            Allocation.ThirdCycle when classId == 0 => 2,
+            Allocation.NextCycle or Allocation.NextCycleWithGap or Allocation.NextCycleReordered when classId == 0 => 1,
+            Allocation.ThirdCycle or Allocation.ThirdCycleAlternateOrder when classId == 0 => 2,
+            Allocation.FourthCycle or Allocation.FourthCycleSplit when classId == 0 => 3,
             _ => throw new InvalidDataException("Unverified item allocation for this class.")
         };
-        if (allocation == Allocation.AlternateOrder)
+        if (allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder)
             for (int i = 0; i < order.Length; i++) order[i] += 128;
 
         uint[] projectiles = classId switch
@@ -108,7 +113,8 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         Set(InventoryCount, (uint)used);
         for (int i = used; i < 26; i++) Set(InventoryEntries + i * 12 + 8, 1);
         for (int i = 0; i < 3; i++) Set(0x81B4 + i * 12, 1);
-        Set(0x93AC, classId is 1 or 2 || allocation == Allocation.AlternateOrder ? 0x18Fu : 0x193u);
+        Set(0x93AC, classId is 1 or 2 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
+            ? 0x18Fu : 0x193u);
         Set(0x93B0, (order[^1] + 1) / 2);
 
         // Empty spells, quick items, projectile list and the second equipment list.
@@ -147,20 +153,51 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     private sealed class ItemTableBuilder(int firstIndex)
     {
         private readonly Item[] _records = new Item[ItemCount];
-        private int _next = firstIndex;
+        private int _next;
 
-        private uint Handle(uint kind) =>
-            kind | 0x00800000u | (uint)(_next / ItemCount << 16) | (uint)(_next % ItemCount);
+        private int _shared;
+        private Allocation _layout;
+
+        // Positions relative to the first equipped handle, in AddSharedRecords
+        // order (including attachments). Only the irregular prefix is listed.
+        // Four weapons in the split layout belong to the preceding cycle.
+        private int TakePosition()
+        {
+            int position = firstIndex + _next++;
+            if (_layout == Allocation.NextCycleReordered)
+            {
+                ReadOnlySpan<int> offsets = [97, 98, 99, 104, 105, 106, 107, 100, 101, 102];
+                return _shared < offsets.Length ? firstIndex + offsets[_shared++] : position + 86;
+            }
+            if (_layout == Allocation.FourthCycleSplit)
+            {
+                ReadOnlySpan<int> offsets = [
+                    15, 16, 17, 18, 19, 20, 21, 22, 23, 25,
+                    24, 31, 32, 33, 34, 35, 36, 37, 39, 40,
+                    38, 46, 47, 48, 49, 50, 51, 53, 54, 55,
+                    70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82,
+                    87, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116,
+                    122, 123, -348, -347, -346, -345, 128, 129, 130, 131
+                ];
+                return _shared < offsets.Length ? firstIndex + offsets[_shared++] : position + 28;
+            }
+            return position;
+        }
+
+        private static uint Handle(uint kind, int position) =>
+            kind | 0x00800000u | (uint)(position / ItemCount << 16) | (uint)(position % ItemCount);
 
         internal uint Add(uint id, uint attachmentId = 0)
         {
-            uint handle = Handle(id < 0x10000000 ? 0x80000000u : 0x90000000u);
-            int index = _next++ % ItemCount;
+            int position = TakePosition();
+            uint handle = Handle(id < 0x10000000 ? 0x80000000u : 0x90000000u, position);
+            int index = position % ItemCount;
             uint attachment = 0;
             if (attachmentId != 0)
             {
-                attachment = Handle(0xC0000000);
-                _records[_next++ % ItemCount] = new(attachment, 0x80000000 | attachmentId, 0);
+                int link = TakePosition();
+                attachment = Handle(0xC0000000, link);
+                _records[link % ItemCount] = new(attachment, 0x80000000 | attachmentId, 0);
             }
             _records[index] = new(handle, id, attachment);
             return handle;
@@ -170,6 +207,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         // participate in handle numbering. The last groups have two observed orders.
         internal void AddSharedRecords(Allocation allocation)
         {
+            _layout = allocation;
             const uint bare = 110000, weapon = 14140003;
             _next += 5;
             Weapons(bare, bare, bare);

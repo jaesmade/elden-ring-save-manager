@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Verify later Vagabond inventory allocations
+
+- Reconstructed the reordered second cycle, alternate third-cycle inventory order and two fourth-cycle layouts, including four shared weapons allocated in the preceding cycle. Added two observed event patterns and recognized option code 2 for Type A Vagabonds without a keepsake.
+- The Release build and 136 tests passed. All 32 fresh characters matched the inventory and world checks. The meaning of option code 2 remains unconfirmed.
+
 ### 2026-12-24 · Generate every default Truth-Seeker appearance
 
 - Added Mature and Aged for Type A and all three ages for Type B. Both body types use models 140–142. The desktop preview and verifier choose the face settings, body proportions and colors by body type.

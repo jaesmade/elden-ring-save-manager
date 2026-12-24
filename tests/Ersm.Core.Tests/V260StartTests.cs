@@ -40,6 +40,17 @@ public sealed class V260StartTests
     }
 
     [Fact]
+    public void RecognizesOptionTwoOnlyForTheObservedVagabondStart()
+    {
+        var start = V260Start.Build(0, "A", 1, 2, 0, 0, Face());
+        Assert.Equal(2, start.Player[0xBA]);
+        Assert.Throws<InvalidDataException>(() => V260Start.Build(0, "A", 1, 3, 0, 0, Face()));
+        Assert.Throws<InvalidDataException>(() => V260Start.Build(0, "A", 0, 2, 0, 0, Face()));
+        Assert.Throws<InvalidDataException>(() => V260Start.Build(1, "A", 1, 2, 0, 0, Face()));
+        Assert.Throws<InvalidDataException>(() => V260Start.Build(0, "A", 1, 2, 3, 0, Face()));
+    }
+
+    [Fact]
     public void RejectsUnverifiedOrInvalidInputs()
     {
         var face = Face();
