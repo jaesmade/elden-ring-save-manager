@@ -49,6 +49,86 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="PickerItem" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Light}"/>
+        <Setter Property="Background" Value="#171D1E"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border Background="{TemplateBinding Background}" Padding="9,6" CornerRadius="3">
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="#393229"/>
+                <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Background" Value="{StaticResource Gold}"/>
+                <Setter Property="Foreground" Value="#211D15"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Picker" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource Light}"/>
+        <Setter Property="Background" Value="#202727"/>
+        <Setter Property="BorderBrush" Value="#515A58"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource PickerItem}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <Path DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,2,0"
+                                      Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Data="M0,0 L4,4 8,0"/>
+                                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </DockPanel>
+                        </Border>
+                        <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent"/>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True"
+                               IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#171D1E"
+                                    BorderBrush="#515A58" BorderThickness="1" CornerRadius="5" Padding="3">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                              CanContentScroll="True">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Muted}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Gold}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="ProfileItem" TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="#CDD0CC"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -100,7 +180,7 @@
                     <ColumnDefinition Width="40"/>
                     <ColumnDefinition/>
                     <ColumnDefinition Width="48"/>
-                    <ColumnDefinition Width="76"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Playtime"/>
                     <ColumnDefinition Width="1.1*" MinWidth="166" MaxWidth="220"/>
                 </Grid.ColumnDefinitions>
                 <Path x:Name="Grip" Visibility="Collapsed" Fill="{StaticResource Muted}" Margin="-14,0,0,0"
@@ -114,7 +194,8 @@
                                Foreground="{StaticResource Light}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="25,0,8,0"/>
                 </Grid>
                 <TextBlock Grid.Column="2" Text="{Binding Level}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Text="{Binding Playtime}" TextAlignment="Right" VerticalAlignment="Center"
+                           Typography.NumeralAlignment="Tabular"/>
                 <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="4,0,0,0">
                     <Button x:Name="CreateCharacter" Visibility="Collapsed" Padding="6,5" Margin="2,2"
                             Content="Create…" Foreground="{StaticResource Gold}" FontSize="13"

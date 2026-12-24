@@ -9,6 +9,17 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="SlotPicker" TargetType="ComboBox" BasedOn="{StaticResource Picker}">
+                <Setter Property="Margin" Value="0,6,0,16"/>
+                <Setter Property="TextSearch.TextPath" Value="Summary"/>
+                <Setter Property="ItemTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <Style x:Key="SlotChoice" TargetType="ListBoxItem">
                 <Setter Property="Foreground" Value="{StaticResource Light}"/>
                 <Setter Property="Cursor" Value="Hand"/>
@@ -124,13 +135,11 @@
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
                         <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>
-                        <ComboBox x:Name="FirstSlot" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
-                                  Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="First slot"/>
+                        <ComboBox x:Name="FirstSlot" Style="{StaticResource SlotPicker}" AutomationProperties.Name="First slot"/>
                     </StackPanel>
                     <StackPanel>
                         <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT"/>
-                        <ComboBox x:Name="Targets" DisplayMemberPath="Summary" Padding="8,6" Margin="0,6,0,16"
-                                  Background="#202727" Foreground="{StaticResource Light}" AutomationProperties.Name="Destination slot"/>
+                        <ComboBox x:Name="Targets" Style="{StaticResource SlotPicker}" AutomationProperties.Name="Destination slot"/>
                     </StackPanel>
                 </UniformGrid>
                 <Grid x:Name="SlotCards" Background="#171D1E">

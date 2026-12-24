@@ -93,9 +93,10 @@ public sealed record SlotView(SaveSlot Slot, string? SourceIssue = null)
     public bool CanCopyFrom => !Empty && SourceIssue == null;
     public string Name => Slot.Character?.Name ?? "Empty slot";
     public string Level => Slot.Character?.Level.ToString() ?? "—";
-    public string ChoiceDetail => SourceIssue != null ? "Unavailable" : Empty ? "" : $"Lv. {Level}   ·   {Playtime}";
-    public string Summary => SourceIssue != null ? $"{Number}   ·   {Name}   ·   Unavailable"
-        : Empty ? $"{Number}   ·   {Name}" : $"{Number}   ·   {Name}   ·   Lv. {Level}   ·   {Playtime}";
+    public string ChoiceDetail => SourceIssue != null ? "Unavailable" : Empty ? "" : $"Lv. {Level} · {Playtime}";
+    // Keep the level and full time together when a long name wraps in a narrow slot picker.
+    public string Summary => ChoiceDetail.Length == 0 ? $"{Number} · {Name}"
+        : $"{Number} · {Name} · {ChoiceDetail.Replace(' ', '\u00a0')}";
     public string Playtime => Slot.Character?.Playtime is TimeSpan time
-        ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
+        ? $"{(int)time.TotalHours}h {time.Minutes:D2}m {time.Seconds:D2}s" : "—";
 }

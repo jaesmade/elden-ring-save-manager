@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Improve dropdown contrast and show playtime seconds
+
+- Creation and slot dropdowns now use light text on dark backgrounds, with gold highlighting for mouse and keyboard selection.
+- The roster, slot lists and edit reviews show hours, minutes and seconds. The playtime column fits the longest time, and narrow slot summaries keep the full time together. Saved values are unchanged.
+
 ### 2026-12-24 · Save native characters to Steam
 
 - After the player confirmed native creation in game, enabled **Create in Steam slot** for native starts on a selected Steam profile. Files opened manually still require a separate export.
