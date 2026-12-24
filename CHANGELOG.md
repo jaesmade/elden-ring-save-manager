@@ -4,10 +4,20 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Verify additional Vagabond starts
+
+- The new Truth-Seeker samples showed three more starting event patterns and a third inventory allocation cycle. ERSM now checks 16 observed flag combinations and reconstructs the third cycle for Vagabonds, including equipment and attachment references.
+- All 26 fresh starts passed the inventory and world comparisons. The Release build and 123 tests passed.
+
 ### 2026-12-24 · Move upgraded characters with v210 history
 
 - Fixed a Steam account verification error when moving or swapping a migrated character that the game had saved as v260 with its v210 base history intact. ERSM checks the slot layout, owner, name and level before exchanging the complete entries.
 - An occupied-slot swap and an empty-slot move on disposable samples both reversed byte for byte. The Release build and 117 tests passed. In-game verification is still pending.
+
+### 2026-12-24 · Recognize two additional starting event patterns
+
+- Five fresh Vagabonds in a single capture revealed two more combinations of event flags. The verifier now recognizes 13 complete patterns and still rejects incomplete pairs and unseen combinations.
+- All 21 fresh starts passed the inventory and world checks, including 19 with matching default appearances. The Release build and 114 tests passed.
 
 ### 2026-12-24 · Verify a single character addition
 

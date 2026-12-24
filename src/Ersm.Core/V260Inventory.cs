@@ -13,7 +13,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     private const int InventoryCount = 0x3A4;
     private const int InventoryEntries = 0x3A8;
     private const uint Empty = uint.MaxValue;
-    internal enum Allocation { Standard, AlternateOrder, AlternateTail, NextCycle, NextCycleWithGap }
+    internal enum Allocation { Standard, AlternateOrder, AlternateTail, NextCycle, NextCycleWithGap, ThirdCycle }
 
     // These are the observed order fields for occupied inventory entries.
     // Keep the Warrior's extra item scoped to its captured keepsake.
@@ -33,6 +33,8 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     {
         uint firstHandle = ReadUInt32LittleEndian(playerToFace[EquippedHandles..]);
         int index = (int)(firstHandle & 0xFFFF);
+        if (firstHandle >> 16 == 0x8082)
+            return Build(start, index, Allocation.ThirdCycle);
         bool nextCycle = firstHandle >> 16 == 0x8081;
         // The first order selects a known layout. All twelve orders and
         // both counters are generated independently of appearance.
@@ -64,6 +66,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Allocation.AlternateOrder when classId == 0 => 0,
             Allocation.AlternateTail when classId == 9 => 0,
             Allocation.NextCycle or Allocation.NextCycleWithGap when classId == 0 => 1,
+            Allocation.ThirdCycle when classId == 0 => 2,
             _ => throw new InvalidDataException("Unverified item allocation for this class.")
         };
         if (allocation == Allocation.AlternateOrder)

@@ -85,16 +85,19 @@ public class V260InventoryTests
     [InlineData(9, 5080, true)]
     [InlineData(0, 4717, false)]
     [InlineData(0, 2299, true)]
-    public void VerifierRejectsChangesOutsideTheOriginalProfileCheck(byte classId, int firstIndex, bool alternate)
+    [InlineData(0, 1945, false, 2)]
+    public void VerifierRejectsChangesOutsideTheOriginalProfileCheck(byte classId, int firstIndex, bool alternate,
+        int cycle = 1)
     {
         var start = Start(classId);
-        var allocation = classId == 9 ? (alternate ? AlternateTail : Standard) : (alternate ? NextCycleWithGap : NextCycle);
+        var allocation = classId == 9 ? (alternate ? AlternateTail : Standard)
+            : cycle == 2 ? ThirdCycle : alternate ? NextCycleWithGap : NextCycle;
         var inventory = V260Inventory.Build(start, firstIndex, allocation);
         if (classId == 0)
         {
-            uint first = 0x80810000u + (uint)firstIndex;
+            uint first = 0x80800000u + ((uint)cycle << 16) + (uint)firstIndex;
             Assert.Equal(first, ReadUInt32LittleEndian(inventory.PlayerToFace.AsSpan(0x34C)));
-            uint attachment = 0xC0810000u + (uint)firstIndex + (alternate ? 65u : 61u);
+            uint attachment = (first | 0x40000000u) + (alternate ? 65u : 61u);
             Assert.Equal(attachment, ReadUInt32LittleEndian(inventory.ItemTable));
         }
         var data = new byte[2621440];
@@ -204,6 +207,7 @@ public class V260InventoryTests
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(1), 0));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(3), 0, AlternateTail));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, NextCycle));
+        Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 0, ThirdCycle));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(0), 0, AlternateTail));
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(2), 0, AlternateOrder));
     }

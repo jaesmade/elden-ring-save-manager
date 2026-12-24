@@ -106,7 +106,7 @@ Add `--inventory` for a stricter check of the 5,120 item records, equipped refer
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --inventory
 ~~~
 
-The inventory check uses the first equipped item's index and allocation cycle to reconstruct the references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. For Vagabonds it recognizes two first-cycle inventory orders and two second-cycle layouts, including a four-index gap in one of them. The first order value selects a layout. All order values and both counters must match. Other combinations and allocations can differ. Neither check installs or exports a character.
+The inventory check uses the first equipped item's index and allocation cycle to reconstruct the references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. For Vagabonds it recognizes two first-cycle inventory orders, two second-cycle layouts (one with a four-index gap) and the standard layout in the third cycle. All order values and both counters must match. Other combinations and allocations can differ. Neither check installs or exports a character.
 
 Use `--history` in place of `--inventory` to include all inventory checks plus the starting gestures, initial region and active item history.
 
@@ -122,7 +122,7 @@ Use `--world` to include the history checks and compare the starting map, tutori
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --world --appearance Young
 ~~~
 
-The world comparison is experimental. Sixteen fresh starts shared 326 event bits. Each set one of eight additional bits. A separate bit and a pair of flags varied even when the same choice was set. The verifier accepts the 11 complete combinations observed so far and compares the full event block. It also reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.
+The world comparison is experimental. Twenty-six fresh starts shared 326 event bits. Each set one of nine additional bits. A separate bit and a pair of flags varied even when the same choice was set. The verifier accepts the 16 complete combinations observed so far and compares the full event block. It also reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.
 
 The check also reconstructs the [NetMan block](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#netman) for a fresh offline start. It expects empty message lists and seven distinct, unlit Sites of Grace in any order. Online activity, unseen variants or a later in-game time may fail this check even on a valid save. Use `--history` to skip world verification. Global settings and the slot tail after world time remain outside the comparison.
 

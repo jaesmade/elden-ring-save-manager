@@ -18,11 +18,16 @@ public class V260StartingWorldTests
     [InlineData(9801, true, false)]
     [InlineData(9802, false, false)]
     [InlineData(9802, true, true)]
+    [InlineData(9803, true, false)]
     [InlineData(9803, true, true)]
+    [InlineData(9804, false, false)]
     [InlineData(9804, true, true)]
     [InlineData(9805, true, false)]
     [InlineData(9805, true, true)]
+    [InlineData(9806, true, false)]
     [InlineData(9806, true, true)]
+    [InlineData(9807, true, false)]
+    [InlineData(9808, true, false)]
     [InlineData(9808, true, true)]
     public void BuildsOnlyOneOfTheObservedEventVariants(int bit, bool flag950, bool paired)
     {
@@ -51,7 +56,11 @@ public class V260StartingWorldTests
     [InlineData(9800, true, false)]
     [InlineData(9801, true, false)]
     [InlineData(9802, false, false)]
+    [InlineData(9803, true, false)]
+    [InlineData(9804, false, false)]
     [InlineData(9806, true, true)]
+    [InlineData(9807, true, false)]
+    [InlineData(9808, true, false)]
     public void RejectsIncompletePairsAndUnobservedFlagCombinations(int choice, bool flag950, bool paired)
     {
         var data = V260StartingWorld.Build(Start with { Events = new(choice, flag950, paired) });
@@ -68,7 +77,7 @@ public class V260StartingWorldTests
         data[Events + 0x76] ^= 2;
         data[first] ^= 0x80;
         data[second] ^= 0x80;
-        if (choice == 9800) V260StartingWorld.Verify(data);
+        if (choice is 9800 or 9803 or 9806 or 9808) V260StartingWorld.Verify(data);
         else Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data));
     }
 
