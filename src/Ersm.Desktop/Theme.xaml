@@ -118,7 +118,7 @@
                 <WrapPanel Grid.Column="4" HorizontalAlignment="Right" Margin="4,0,0,0">
                     <Button x:Name="CreateCharacter" Visibility="Collapsed" Padding="6,5" Margin="2,2"
                             Content="Create…" Foreground="{StaticResource Gold}" FontSize="13"
-                            ToolTip="Create a character from a verified starting save"
+                            ToolTip="Generate a new character or use a verified starting save"
                             AutomationProperties.Name="{Binding Number, StringFormat=Create character · Slot {0}}"/>
                     <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy" ToolTip="Copy this character to another slot"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"

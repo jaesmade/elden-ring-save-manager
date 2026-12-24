@@ -51,12 +51,15 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 ## Create a character
 
-**Experimental. Test an export offline first.** ERSM creates a named character from one verified fresh start. It inherits that character's complete slot, including starting gear, world, menu settings, playtime and unknown fields. It updates the name in the slot and load-screen profile, sets the occupied flag and selected slot index, and recomputes checksums. In-game loading, saving and reloading still need confirmation.
+**Native generation is experimental and export-only.** It starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The 22 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested. Check the exported character offline on a disposable copy before relying on it.
 
-1. Keep your trusted fresh v260 `.sl2` captures from the same Steam account in `CreationSamples` beside the executable or its containing folder. The development build also checks `artifacts/CreationSamples` from the repository root. Personal saves are excluded from Git.
-2. Choose **Create…** on an empty slot. Use **Choose folder…** to select another sample folder. Only combinations with a matching start in that folder appear. Files can contain multiple characters. ERSM checks the starting profile, equipment, inventory, appearance, history, world, owner and the observed playtime limit of 38 whole seconds.
-3. Enter a name up to 16 UTF-16 units. Review the choices, source slot and inherited time. **Copy build** copies a text summary. **Review creation…** shows both rosters before any write.
-4. Choose **Export new save…** to write a separate file or **Create in Steam slot** to update a selected Steam profile immediately. Reopen an export with **Open save** to add another character.
+1. Choose **Create…** on an empty slot. Native generation is selected by default.
+2. Enter a name up to 16 UTF-16 units and select an available combination. **Copy build** copies a text summary.
+3. Choose **Review creation…** to compare both rosters, then **Export new save…** to write a separate file. Reopen the export with **Open save** to add another character.
+
+Native starts have zero playtime, fresh random header words and fixed starting parameters per class. ERSM builds the inventory, appearance, map, world and slot tail in memory. It sets the owner from the destination, computes the [player checksums](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#playergamedatahash-0x80) and leaves unused storage zeroed. Both modes update the profile, occupied flag, selected slot index and entry checksums.
+
+**Optional sample mode.** Choose **Use sample folder…** to select trusted fresh v260 saves from this Steam account. The form shows verified combinations present in those saves. The new character inherits the selected start's world, menu, recorded playtime and unknown fields. Only this mode offers **Create in Steam slot** for a selected Steam profile. Choose **Use native** to return to independent generation.
 
 | Starting class | Body | Preset | Age | Keepsake |
 | --- | --- | --- | --- | --- |

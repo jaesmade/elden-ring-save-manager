@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Open Create in native mode
+
+- The desktop form now offers native generation immediately without scanning a sample folder. The review shows the new character at zero playtime and offers a separate export. Select **Use sample folder…** for the existing capture-based workflow.
+- Offscreen checks covered all 22 native combinations, local and Steam review controls, missing samples, and switching between modes.
+
 ### 2026-12-24 · Generate native v260 character slots
 
 - Built all 22 supported starts without a donor, including class-specific world parameters, map defaults, inactive history, DLC flags and player checksums. Native previews keep a stable random header and start at zero playtime. The writer allows native exports only.

@@ -18,11 +18,11 @@ public partial class TransferWindow : Window
     public string? ResultMessage { get; private set; }
     public string? DestinationPath { get; }
 
-    private TransferWindow(SaveEditor editor, string destination)
+    private TransferWindow(SaveEditor editor, string destination, bool exportOnly = false)
     {
         _saveFileName = editor.SaveFileName;
         InitializeComponent();
-        if (editor.CanApply)
+        if (editor.CanApply && !exportOnly)
         {
             DestinationPath = destination;
             Apply.Visibility = Visibility.Visible;
@@ -31,7 +31,7 @@ public partial class TransferWindow : Window
         }
         else
         {
-            Notice.Text = "Local save. Export creates a new file and leaves the original untouched.";
+            Notice.Text = "Export creates a new file and leaves the original untouched.";
             Export.Background = (System.Windows.Media.Brush)FindResource("Gold");
             Export.Foreground = Background;
         }
@@ -71,7 +71,7 @@ public partial class TransferWindow : Window
         });
     }
 
-    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination)
+    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination, preview.Template.IsNative)
     {
         var draft = preview.Draft;
         Title = "ERSM  •  Create character";
@@ -85,7 +85,10 @@ public partial class TransferWindow : Window
         DeletionSummary.Visibility = RosterComparison.Visibility = Visibility.Visible;
         DeletionSummary.Text = $"{draft.Origin.Name}   ·   {draft.Body}   ·   {draft.Appearance}   ·   {draft.Age}   ·   Keepsake {draft.Keepsake}";
         ShowRosters(preview.Current, preview.Proposed, draft.Slot);
-        SetEdit(new($"Uses the world and playtime from {Path.GetFileName(preview.Template.FilePath)}, slot {preview.Template.SourceSlot:D2}. Experimental. Test an export offline first.",
+        string summary = preview.Template.IsNative
+            ? "Experimental native start · v260 with DLC · Zero playtime. Test offline on a disposable copy."
+            : $"Uses the world and playtime from {Path.GetFileName(preview.Template.FilePath)}, slot {preview.Template.SourceSlot:D2}. Experimental. Test an export offline first.";
+        SetEdit(new(summary,
             path => editor.ExportCreation(preview, path, confirmed: true),
             () => editor.ApplyCreation(preview, confirmed: true)), $"Create in Steam slot {draft.Slot:D2}");
     }

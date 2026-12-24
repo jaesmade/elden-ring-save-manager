@@ -27,27 +27,35 @@ public partial class CreationWindow : Window
         foreach (var choice in new[] { Origin, Body, Age, Appearance, Keepsake })
             choice.SelectionChanged += (_, _) => FilterChoices();
         DraftName.TextChanged += (_, _) => ValidateDraft();
-        Loaded += async (_, _) => await LoadStartsAsync(_folder ?? DefaultFolder());
-        ValidateDraft();
+        Loaded += (_, _) => DraftName.Focus();
+        ShowNativeStarts();
     }
 
-    private static string DefaultFolder()
+    private void UseNativeStarts(object sender, RoutedEventArgs e) => ShowNativeStarts();
+
+    private void ShowNativeStarts()
     {
-        string besideApp = Path.Combine(AppContext.BaseDirectory, "CreationSamples");
-        if (Directory.Exists(besideApp)) return besideApp;
-        string sibling = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "CreationSamples"));
-        return Directory.Exists(sibling) ? sibling : Path.GetFullPath("artifacts/CreationSamples");
+        _templates = CreationTemplate.NativeStarts(_owner);
+        SourceInfo.Text = "Native generation · v260 with DLC · Export only";
+        SourceInfo.ToolTip = null;
+        ChooseFolder.Content = "Use sample folder…";
+        UseNative.Visibility = Visibility.Collapsed;
+        Fields.IsEnabled = true;
+        FilterChoices();
     }
 
     private async void ChooseStarts(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog { Title = "Choose your folder of fresh .sl2 saves" };
+        if (_folder != null) dialog.InitialDirectory = _folder;
         if (dialog.ShowDialog(this) == true) await LoadStartsAsync(dialog.FolderName);
     }
 
     private async Task LoadStartsAsync(string folder)
     {
-        ChooseFolder.IsEnabled = Fields.IsEnabled = Review.IsEnabled = CopyDraft.IsEnabled = false;
+        ChooseFolder.IsEnabled = UseNative.IsEnabled = Fields.IsEnabled = Review.IsEnabled = CopyDraft.IsEnabled = false;
+        UseNative.Visibility = Visibility.Visible;
+        ChooseFolder.Content = "Choose folder…";
         SourceInfo.Text = "Checking fresh saves for this Steam account…";
         SourceInfo.ToolTip = folder;
         _templates = [];
@@ -63,7 +71,7 @@ public partial class CreationWindow : Window
         {
             SourceInfo.Text = "Choose a readable folder with your fresh v260 .sl2 saves.";
         }
-        ChooseFolder.IsEnabled = true;
+        ChooseFolder.IsEnabled = UseNative.IsEnabled = true;
         Fields.IsEnabled = _templates.Count > 0;
         FilterChoices();
         DraftName.Focus();
@@ -108,6 +116,7 @@ public partial class CreationWindow : Window
         _draft = source == null ? null : source.Options with { Slot = _slot, Name = CharacterName };
         Feedback.Text = source == null ? "" : error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
         StartSummary.Text = source == null ? "" :
+            source.IsNative ? "New start · 0s playtime. Experimental. Test the exported save offline with the matching DLC." :
             $"Inherits the starting world and {source.Playtime.TotalSeconds:0}s playtime from {Path.GetFileName(source.FilePath)}, slot {source.SourceSlot:D2}.";
         StartSummary.ToolTip = source?.FilePath;
         Review.IsEnabled = CopyDraft.IsEnabled = error == null && _draft != null;
