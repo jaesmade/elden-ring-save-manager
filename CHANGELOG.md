@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Move upgraded characters with v210 history
+
+- Fixed a Steam account verification error when moving or swapping a migrated character that the game had saved as v260 with its v210 base history intact. ERSM checks the slot layout, owner, name and level before exchanging the complete entries.
+- An occupied-slot swap and an empty-slot move on disposable samples both reversed byte for byte. The Release build and 117 tests passed. In-game verification is still pending.
+
 ### 2026-12-24 · Verify a single character addition
 
 - Added a read-only `--roster` comparison. It checks the new character's starting profile, the observed slot index, and preservation of every other entry, occupancy flag and profile. It counts changed global bytes after the profile table separately.

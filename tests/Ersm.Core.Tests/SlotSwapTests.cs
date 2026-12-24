@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using static System.Buffers.Binary.BinaryPrimitives;
 
 namespace Ersm.Core.Tests;
 
@@ -8,6 +9,56 @@ public sealed class SlotSwapTests : EditorFixture
     {
         var current = SaveReader.ReadWithHash(Profile.FilePath, out string hash);
         return new SwapPreview(Profile.FilePath, current, hash, first, second);
+    }
+
+    private int SetUpgradedCharacter()
+    {
+        // After the game saves the migrated character the container and
+        // slot are v260, but the original base version remains v210.
+        int owner = Save.SetV251Character(8, olderHistory: true);
+        WriteUInt32LittleEndian(Save.Bytes.AsSpan(0x19003B0), 260);
+        WriteUInt32LittleEndian(Save.Bytes.AsSpan(784 + 7 * 2621456), 260);
+        return owner;
+    }
+
+    [Theory]
+    [InlineData(8, 1)]
+    [InlineData(5, 8)]
+    public void PreservesUpgradedCharacterAndHistoryInEitherDirection(int first, int second)
+    {
+        SetUpgradedCharacter();
+        Save.Write(Profile.FilePath);
+        var preview = Preview(first, second);
+        Editor.ExportSwap(preview, Destination, true, Closed);
+        int target = first == 8 ? second : first;
+        var bytes = File.ReadAllBytes(Destination);
+        Assert.True(Save.Bytes.AsSpan(768 + 7 * 2621456, 2621456)
+            .SequenceEqual(bytes.AsSpan(768 + (target - 1) * 2621456, 2621456)));
+        var after = SaveReader.ReadWithHash(Destination, out string hash);
+        Assert.Equal(preview.FirstAfter, after.Slots[first - 1]);
+        Assert.Equal(preview.SecondAfter, after.Slots[second - 1]);
+        var reopened = new SaveEditor(Profile with { FilePath = Destination });
+        string reverse = Path.Combine(Root.FullName, "reverse.sl2");
+        reopened.ExportSwap(new SwapPreview(Destination, after, hash, second, first), reverse, true, Closed);
+        Assert.Equal(preview.Before, Hash(reverse));
+        Assert.Equal(preview.Before, CurrentHash);
+    }
+
+    [Fact]
+    public void RejectsMismatchedUpgradedSlotsDespiteMatchingOwnerBytesInEventData()
+    {
+        int owner = SetUpgradedCharacter();
+        const int start = 784 + 7 * 2621456;
+        foreach (int offset in new[] { owner, owner - 12, owner - 8, start + 0x13501, start + 0xA035 + 0x60 })
+        {
+            Save.Bytes[offset] ^= 1;
+            Save.Write(Profile.FilePath);
+            var preview = Preview(1, 8);
+            Assert.Throws<InvalidDataException>(() => Editor.ExportSwap(preview, Destination, true, Closed));
+            Assert.False(File.Exists(Destination));
+            Assert.Equal(preview.Before, CurrentHash);
+            Save.Bytes[offset] ^= 1;
+        }
     }
 
     [Fact]

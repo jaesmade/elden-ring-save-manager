@@ -9,7 +9,7 @@ internal static class CharacterCopy
     // The tail moves with the variable-length sections. For copies we only accept
     // the observed v260 BaseVersion tuple and a consistent embedded Steam owner.
     // Never patch a match or use it as an offset for writing character fields.
-    internal static void ValidateSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied)
+    internal static void ValidateSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied, Character? swapProfile = null)
     {
         var data = entry[16..];
         uint version = ReadUInt32LittleEndian(data);
@@ -29,17 +29,20 @@ internal static class CharacterCopy
                 throw new InvalidDataException("The selected slot contains a different Steam account.");
             matched = true;
         }
-        if (!matched) throw new InvalidDataException("Cannot verify the selected slot's Steam account.");
+        if (matched) return;
+        if (swapProfile == null) throw new InvalidDataException("Cannot verify the selected slot's Steam account.");
+        V251Migration.ValidateUpgradedSwap(entry, steamId, swapProfile);
     }
 
     // A migrated slot can be moved, deleted or overwritten before its first
     // in-game save. Ordinary copy sources and packages still require v260.
-    internal static void ValidateRosterSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied)
+    internal static void ValidateRosterSlot(ReadOnlySpan<byte> entry, ulong steamId, bool occupied,
+        Character? swapProfile = null)
     {
         if (ReadUInt32LittleEndian(entry[16..]) == 251)
             V251Migration.OwnerOffset(entry, steamId);
         else
-            ValidateSlot(entry, steamId, occupied);
+            ValidateSlot(entry, steamId, occupied, swapProfile);
     }
 
     internal static byte[] ReadEntry(FileStream input, SaveSlot slot)
@@ -87,7 +90,8 @@ internal static class CharacterCopy
         {
             if (current.Slots[slot.Number - 1] != slot)
                 throw new InvalidDataException("The swap preview no longer matches the save.");
-            ValidateRosterSlot(bytes.AsSpan(Entry(slot.Number), CharacterSize), current.SteamId, slot.Character != null);
+            ValidateRosterSlot(bytes.AsSpan(Entry(slot.Number), CharacterSize), current.SteamId,
+                slot.Character != null, swapProfile: slot.Character);
         }
         int a = preview.First.Number, b = preview.Second.Number;
         Exchange(Entry(a), Entry(b), CharacterSize);

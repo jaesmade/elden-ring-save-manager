@@ -37,15 +37,27 @@ internal static class V251Migration
             throw new InvalidDataException("Migration requires valid individual Steam accounts.");
     }
 
+    internal static int OwnerOffset(ReadOnlySpan<byte> entry, ulong owner, Character? profile = null)
+        => ReadOwnerOffset(entry, owner, profile, upgraded: false);
+
+    // The first in-game save can advance the slot version to v260 while
+    // retaining its v210 base history. This path never rewrites the owner.
+    internal static void ValidateUpgradedSwap(ReadOnlySpan<byte> entry, ulong owner, Character profile)
+    {
+        RequireSteamId(owner);
+        ReadOwnerOffset(entry, owner, profile, upgraded: true);
+    }
+
     // Walk the variable-length sections to the owner. A byte search can also
     // match unrelated IDs in the character's history or unused space.
     // https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/
-    internal static int OwnerOffset(ReadOnlySpan<byte> entry, ulong owner, Character? profile = null)
+    private static int ReadOwnerOffset(ReadOnlySpan<byte> entry, ulong owner, Character? profile, bool upgraded)
     {
         var reader = new SlotReader(entry);
         reader.Take(16); // checksum
         uint version = reader.UInt32();
-        if (version != 251)
+        if (upgraded && version != 260) throw UnexpectedLayout();
+        if (!upgraded && version != 251)
             throw new InvalidDataException($"This character is v{version}. Only v251 characters can migrate to v260.");
         reader.Take(28);
         for (int i = 0; i < 5120; i++)
@@ -93,16 +105,17 @@ internal static class V251Migration
         uint previous = reader.UInt32();
         if (reader.UInt32() != previous) throw UnexpectedLayout();
         uint latest = reader.UInt32();
-        if ((previous, latest) is not ((251, 1) or (210, 0)) || reader.UInt32() != 0)
+        bool knownHistory = (previous, latest) == (210, 0) || (!upgraded && (previous, latest) == (251, 1));
+        if (!knownHistory || reader.UInt32() != 0)
             throw UnexpectedLayout();
         int offset = entry.Length - reader.Remaining;
         if (ReadUInt64LittleEndian(reader.Take(8)) != owner)
-            throw new InvalidDataException("The v251 character's Steam ID differs from its save.");
+            throw new InvalidDataException($"The v{version} character's Steam ID differs from its save.");
         reader.Take(0x20 + 0x32 + 0x80); // activity, DLC and player data hash
         return offset;
     }
 
-    private static InvalidDataException UnexpectedLayout() => new("Unrecognized v251 character layout.");
+    private static InvalidDataException UnexpectedLayout() => new("Unrecognized character layout or version history.");
 
     private ref struct SlotReader(ReadOnlySpan<byte> bytes)
     {
