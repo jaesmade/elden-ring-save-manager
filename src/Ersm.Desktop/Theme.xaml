@@ -95,6 +95,7 @@
                             </DockPanel>
                         </Border>
                         <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">

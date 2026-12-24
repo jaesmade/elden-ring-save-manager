@@ -78,6 +78,7 @@ Use Windows and the .NET 10 SDK. From the repository root, run the following com
 ~~~powershell
 dotnet build ERSM.slnx -c Release
 dotnet test ERSM.slnx -c Release --no-build
+dotnet run --file tests/DropdownSmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
@@ -87,7 +88,7 @@ To create the local framework-dependent build, run the following command.
 dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
 
-The automated tests create temporary synthetic saves. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
+The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
 ### Compare fresh characters
 

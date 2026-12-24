@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Restore mouse input on dropdowns
+
+- Fixed the dark theme shrinking the clickable area to zero. Clicking the text or arrow opens the list again.
+- Added a Windows regression check for opening and selecting options in all five creation fields and both slot pickers.
+
 ### 2026-12-24 · Improve dropdown contrast and show playtime seconds
 
 - Creation and slot dropdowns now use light text on dark backgrounds, with gold highlighting for mouse and keyboard selection.
