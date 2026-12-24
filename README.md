@@ -65,7 +65,7 @@ Native starts have zero playtime, fresh random header words and fixed starting p
 | Starting class | Body | Preset | Age | Keepsake |
 | --- | --- | --- | --- | --- |
 | Vagabond | A or B | Warrior, Truth-Seeker or Aristocrat | Young, Mature or Aged | None |
-| Warrior | A | Warrior | Young | Recorded code 3, item name unconfirmed |
+| Warrior | A | Warrior | Young | Golden Seed ×1 |
 | Bandit | A | Warrior | Aged | None |
 | Samurai or Wretch | A | Warrior | Young | None |
 
@@ -89,6 +89,16 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
+
+### Compare keepsakes
+
+Run the read-only report on a disposable v260 save containing fresh characters. It checks both copies of the class, body and keepsake codes and reports candidate items, quantities, inventory order and acquisition history. It skips empty slots and characters with over 38 seconds of playtime. The report can inspect unfamiliar codes without enabling them in the editor.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --keepsakes artifacts/CreationSamples/18_Keepsakes.sl2
+~~~
+
+Compare characters with identical starting settings apart from name and keepsake. The report excludes standard flasks, weapons and armor. A candidate alone cannot prove which option granted an item. The captured Warrior has code 3, one item with handle `0xB000271A` and a matching history record. The [item ID list](https://github.com/Deskete/EldenRingResources/blob/main/ITEM%20IDS%20Elden%20Ring.txt) identifies goods ID 10010 as Golden Seed.
 
 ### Compare fresh characters
 

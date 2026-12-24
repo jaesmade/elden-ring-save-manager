@@ -1,5 +1,6 @@
 using Ersm.Core;
 
+bool keepsakes = args is ["--keepsakes", _];
 bool verify = args is ["--verify-start", _, _, ..];
 int? faceModel = null;
 string preset = "Warrior";
@@ -24,10 +25,13 @@ StartCheck? check = args switch
     ["--verify-start", _, _, "--world"] => StartCheck.World,
     _ => null
 };
-bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _, _, "--variants" or "--roster"];
-if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
+bool compare = args is [not ("--verify-start" or "--keepsakes"), _, _]
+    or [not ("--verify-start" or "--keepsakes"), _, _, "--variants" or "--roster"];
+int slot = 0;
+if (!keepsakes && ((check == null && !compare) || !int.TryParse(args[2], out slot)))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants|--roster]");
+    Console.Error.WriteLine("       Ersm.CompareCreation --keepsakes <fresh.sl2>");
     Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance [preset] <age> | --appearance <model>]");
     Console.Error.WriteLine("       Warrior (default), Truth-Seeker and Aristocrat support Young, Mature and Aged for both body types.");
     return 1;
@@ -35,6 +39,18 @@ if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 
 try
 {
+    if (keepsakes)
+    {
+        var rows = KeepsakeComparison.Read(args[1]);
+        if (rows.Count == 0) throw new InvalidDataException("No fresh starts found.");
+        foreach (var row in rows)
+        {
+            string candidates = row.Items.Count == 0 ? "none" : string.Join(", ", row.Items.Select(item =>
+                $"0x{item.Handle:X8} x{item.Quantity} order={item.Order} history={item.InHistory}"));
+            Console.WriteLine($"Slot {row.Slot:D2} {row.Name} class={row.ClassId} code={row.Code} candidates={candidates}");
+        }
+        return 0;
+    }
     if (check is StartCheck level)
     {
         byte id = age == null

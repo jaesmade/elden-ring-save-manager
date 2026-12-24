@@ -1,0 +1,65 @@
+using static System.Buffers.Binary.BinaryPrimitives;
+using static Ersm.Core.SaveLayout;
+
+namespace Ersm.Core.Tests;
+
+public sealed class KeepsakeComparisonTests : EditorFixture
+{
+    private int AddStart(int slot, string name, byte id)
+    {
+        var option = V260CreationOption.All.First(t => t.ClassId == id);
+        var payload = V260NativeStart.Build(option, slot, name, Profile.SteamId, new byte[16]);
+        Save.Bytes[Flag(slot)] = 1;
+        payload.Entry.CopyTo(Save.Bytes, Entry(slot));
+        payload.Profile.CopyTo(Save.Bytes, SaveLayout.Profile(slot));
+        return Entry(slot) + 16 + CreationComparison.PlayerOffset(payload.Entry.AsSpan(16));
+    }
+
+    [Fact]
+    public void ReportsFreshSlotsAndIgnoresProgressedCharactersWithoutWriting()
+    {
+        AddStart(2, "KSeed", 1);
+        AddStart(9, "KNone", 0);
+        Save.Write(Profile.FilePath);
+        string before = CurrentHash;
+        var rows = KeepsakeComparison.Read(Profile.FilePath);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal("KSeed", rows[0].Name);
+        Assert.Equal(3, rows[0].Code);
+        Assert.Equal(new KeepsakeItem(0xB000271A, 1, 457, true), Assert.Single(rows[0].Items));
+        Assert.Equal(9, rows[1].Slot);
+        Assert.Equal(0, rows[1].Code);
+        Assert.Empty(rows[1].Items);
+        Assert.Equal(before, CurrentHash);
+    }
+
+    [Fact]
+    public void UnknownCodeCanBeInspectedButDoesNotAuthorizeCreation()
+    {
+        int player = AddStart(7, "New", 1);
+        Save.Bytes[player + 0xBB] = Save.Bytes[SaveLayout.Profile(7) + 0x244] = 99;
+        int item = player + 0x3A8 + 12 * 12;
+        WriteUInt32LittleEndian(Save.Bytes.AsSpan(item), 0xA000000C);
+        WriteUInt32LittleEndian(Save.Bytes.AsSpan(item + 4), 3);
+        Save.Write(Profile.FilePath);
+        var row = Assert.Single(KeepsakeComparison.Read(Profile.FilePath));
+        Assert.Equal(99, row.Code);
+        Assert.Equal(new KeepsakeItem(0xA000000C, 3, 457, false), Assert.Single(row.Items));
+        Assert.Throws<InvalidDataException>(() => CreationComparison.VerifyStart(Profile.FilePath, 7));
+        Assert.Empty(CreationTemplate.Discover(Path.GetDirectoryName(Profile.FilePath)!, Profile.SteamId));
+    }
+
+    [Fact]
+    public void RejectsConflictingProfileAndImpossibleEntryCount()
+    {
+        int player = AddStart(3, "KNone", 0);
+        int gift = SaveLayout.Profile(3) + 0x244;
+        Save.Bytes[gift] = 3;
+        Save.Write(Profile.FilePath);
+        Assert.Throws<InvalidDataException>(() => KeepsakeComparison.Read(Profile.FilePath));
+        Save.Bytes[gift] = 0;
+        WriteUInt32LittleEndian(Save.Bytes.AsSpan(player + 0x3A4), uint.MaxValue);
+        Save.Write(Profile.FilePath);
+        Assert.Throws<InvalidDataException>(() => KeepsakeComparison.Read(Profile.FilePath));
+    }
+}

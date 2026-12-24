@@ -8,6 +8,7 @@ namespace Ersm.Core;
 // the verified source, its content hash and the same Steam account.
 public sealed class CreationTemplate
 {
+    internal const int MaxSampleSeconds = 38;
     private readonly V260CreationOption? _native;
     public bool IsNative => _native != null;
     public string? FilePath { get; }
@@ -49,7 +50,7 @@ public sealed class CreationTemplate
                 if (roster.Version != 260) continue;
                 foreach (var slot in roster.Slots)
                 {
-                    if (slot.Character == null || slot.Character.Playtime.TotalSeconds > 38) continue;
+                    if (slot.Character == null || slot.Character.Playtime.TotalSeconds > MaxSampleSeconds) continue;
                     try
                     {
                         var payload = CharacterCopy.Extract(file, slot, owner);

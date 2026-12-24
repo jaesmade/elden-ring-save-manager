@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Identify Golden Seed and inspect keepsake samples
+
+- The Warrior's recorded keepsake now appears as Golden Seed. Its label, inventory entry, quantity and item history share a single definition. The 22 supported starts are unchanged.
+- Added a read-only `--keepsakes` report for comparing multiple fresh slots in one file. Unrecognized codes remain unavailable for generation.
+
 ### 2026-12-24 · Restore mouse input on dropdowns
 
 - Fixed the dark theme shrinking the clickable area to zero. Clicking the text or arrow opens the list again.

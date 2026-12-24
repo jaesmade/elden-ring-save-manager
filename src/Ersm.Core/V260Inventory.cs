@@ -10,8 +10,10 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     private const int EquippedHandles = 0x34C;
     internal const int ProjectileCount = 0x94CC;
     internal const int AfterProjectiles = 0xAC;
-    private const int InventoryCount = 0x3A4;
-    private const int InventoryEntries = 0x3A8;
+    internal const int InventoryCount = 0x3A4;
+    internal const int InventoryEntries = 0x3A8;
+    internal const int InitialEntries = 26;
+    internal const int StorageSize = 0x6010;
     private const uint Empty = uint.MaxValue;
     internal enum Allocation
     {
@@ -108,10 +110,10 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Set(equipped + slot * 4, tagged);
             AddEntry(handle, id switch { 50000000 => 20, 50010000 => 10, 50030000 => 30, _ => 1 });
         }
-        if (classId == 1) AddEntry(0xB000271A, 1);
+        if (start.Keepsake is { Quantity: > 0 } gift) AddEntry(gift.Handle, gift.Quantity);
         if (used != order.Length) throw new InvalidDataException("Unexpected starting item count.");
         Set(InventoryCount, (uint)used);
-        for (int i = used; i < 26; i++) Set(InventoryEntries + i * 12 + 8, 1);
+        for (int i = used; i < InitialEntries; i++) Set(InventoryEntries + i * 12 + 8, 1);
         for (int i = 0; i < 3; i++) Set(0x81B4 + i * 12, 1);
         Set(0x93AC, classId is 1 or 2 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
             ? 0x18Fu : 0x193u);
@@ -132,7 +134,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         }
         Set(equipped + 0x80, 0x40000073);
         items.AddSharedRecords(allocation);
-        var storage = new byte[0x6010];
+        var storage = new byte[StorageSize];
         WriteUInt32LittleEndian(storage.AsSpan(0x600C), 1);
         return new(items.Serialize(), data, storage);
 

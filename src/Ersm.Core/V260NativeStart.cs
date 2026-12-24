@@ -28,7 +28,7 @@ internal sealed record V260CreationOption(CharacterDraft Draft, byte ClassId, by
         static V260CreationOption Option(byte id, byte body, string preset, string age, byte voice, byte gift)
         {
             var draft = new CharacterDraft(0, "", V260Start.OriginFor(id), body == 1 ? "Type A" : "Type B",
-                preset, gift == 0 ? "None" : "Recorded keepsake (code 3)") { Age = age };
+                preset, V260Keepsake.FromCode(gift).Name) { Age = age };
             return new(draft, id, body, voice, gift);
         }
     }

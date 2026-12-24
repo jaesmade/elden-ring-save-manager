@@ -57,6 +57,16 @@ public static class CreationComparison
         return cursor;
     }
 
+    internal static int FaceOffset(ReadOnlySpan<byte> data, int cursor)
+    {
+        var projectiles = data[(cursor + V260Inventory.ProjectileCount)..];
+        uint count = ReadUInt32LittleEndian(projectiles);
+        const int faceBase = 4 + V260Inventory.AfterProjectiles;
+        if (count > (projectiles.Length - faceBase - V260Start.FaceSize) / 8)
+            throw new InvalidDataException("Invalid projectile list length.");
+        return cursor + V260Inventory.ProjectileCount + faceBase + (int)count * 8;
+    }
+
     internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
         StartCheck check = StartCheck.Profile, int? faceModel = null, string? age = null, string preset = "Warrior",
         ulong? creationOwner = null)
@@ -66,12 +76,7 @@ public static class CreationComparison
         int cursor = PlayerOffset(data);
         var player = data.Slice(cursor, V260Start.PlayerSize);
         var equipment = data.Slice(cursor + 0x2F4, V260Start.EquipmentSize);
-        var projectiles = data[(cursor + V260Inventory.ProjectileCount)..];
-        uint count = ReadUInt32LittleEndian(projectiles);
-        const int faceBase = 4 + V260Inventory.AfterProjectiles;
-        if (count > (projectiles.Length - faceBase - V260Start.FaceSize) / 8)
-            throw new InvalidDataException("Invalid projectile list length.");
-        int faceOffset = cursor + V260Inventory.ProjectileCount + faceBase + (int)count * 8;
+        int faceOffset = FaceOffset(data, cursor);
         ReadOnlySpan<byte> face;
         if (age != null)
         {

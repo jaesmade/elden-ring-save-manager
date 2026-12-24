@@ -57,6 +57,21 @@ public sealed class NativeGenerationTests
     }
 
     [Fact]
+    public void WarriorShowsTheGoldenSeedRecordedInBothCopiesOfTheStart()
+    {
+        var warrior = CreationTemplate.NativeStarts(Owner).Single(t => t.Options.Origin.Name == "Warrior");
+        Assert.Equal("Golden Seed", warrior.Options.Keepsake);
+        var payload = warrior.Create(2, "Seed", Owner, Header);
+        var data = payload.Entry.AsSpan(16);
+        var player = data[CreationComparison.PlayerOffset(data)..];
+        Assert.Equal(3, player[0xBB]);
+        Assert.Equal(3, payload.Profile[0x244]);
+        var item = player[(0x3A8 + 12 * 12)..];
+        Assert.Equal(0xB000271Au, ReadUInt32LittleEndian(item));
+        Assert.Equal(1u, ReadUInt32LittleEndian(item[4..]));
+    }
+
+    [Fact]
     public void RejectsUntestedInputs()
     {
         var option = V260CreationOption.All[0];

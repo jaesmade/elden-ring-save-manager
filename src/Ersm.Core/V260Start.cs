@@ -10,6 +10,7 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
     internal const int PlayerSize = 0x1B0;
     internal const int FaceSize = 0x120;
     internal const int EquipmentSize = 22 * 4;
+    internal V260Keepsake Keepsake => V260Keepsake.FromCode(Player[0xBB]);
 
     // Observed fresh starts. IDs are independent of the order in the desktop menu.
     private sealed record Defaults(StartingClass Origin, int Hp, int Fp, int Stamina,
@@ -48,8 +49,9 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
         // Code 2 has only been seen on Type A Vagabonds without a keepsake.
         bool knownOption = optionCode <= 1 || (optionCode, classId, bodyCode, keepsakeCode) == (2, 0, 1, 0);
-        if (bodyCode > 1 || !knownOption || keepsakeCode is not (0 or 3))
+        if (bodyCode > 1 || !knownOption)
             throw new InvalidDataException("Unrecognized starting options.");
+        _ = V260Keepsake.FromCode(keepsakeCode);
         if (face.Length != FaceSize || !face.StartsWith("FACE"u8)
             || ReadUInt32LittleEndian(face[4..]) != 4 || ReadUInt32LittleEndian(face[8..]) != FaceSize)
             throw new InvalidDataException("Unrecognized starting appearance.");

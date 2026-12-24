@@ -7,11 +7,12 @@ namespace Ersm.Core;
 internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems)
 {
     private const int GestureSlots = 64;
+    internal const int GesturesAndRegionSize = GestureSlots * 4 + 8;
     internal const int HistorySize = 0x1B588;
 
     internal static V260StartingHistory Build(V260Start start)
     {
-        var gestures = new byte[GestureSlots * 4 + 8];
+        var gestures = new byte[GesturesAndRegionSize];
         ReadOnlySpan<int> known =
         [
             1, 2, 4, 6, 8, 10, 13, 15, 16, 18, 20, 41, 43, 45, 47, 49, 50, 60, 80, 82,
@@ -37,7 +38,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             uint id = ReadUInt32LittleEndian(start.Equipment.AsSpan(slot * 4));
             if (id != uint.MaxValue) ids.Add(slot < 12 ? id : id | 0x10000000);
         }
-        if (start.Player[0xBB] == 3) ids.Add(0x4000271A);
+        if (start.Keepsake is { Quantity: > 0 } gift) ids.Add(gift.HistoryId);
 
         var active = new byte[8 + ids.Count * 8];
         WriteInt32LittleEndian(active, ids.Count);
