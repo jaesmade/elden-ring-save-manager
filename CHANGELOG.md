@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate default Aristocrat appearances
+
+- Added both body types at all three ages to the desktop preview and verifier. Type B Warrior and Aristocrat share model IDs 10–12. Named checks require the selected preset, while numeric checks compare the full generated appearance against the slot and profile.
+- All six Aristocrat defaults matched both copies. The Release build, 142 tests and offscreen color preview checks passed. All 32 fresh starts passed the inventory and world checks, including 30 with independently generated appearances. Character creation remains preview-only.
+
 ### 2026-12-24 · Verify later Vagabond inventory allocations
 
 - Reconstructed the reordered second cycle, alternate third-cycle inventory order and two fourth-cycle layouts, including four shared weapons allocated in the preceding cycle. Added two observed event patterns and recognized option code 2 for Type A Vagabonds without a keepsake.

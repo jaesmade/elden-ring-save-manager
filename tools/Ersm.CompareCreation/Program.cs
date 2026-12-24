@@ -29,7 +29,7 @@ if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants|--roster]");
     Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance [preset] <age> | --appearance <model>]");
-    Console.Error.WriteLine("       Warrior (default) and Truth-Seeker support Young, Mature and Aged for both body types.");
+    Console.Error.WriteLine("       Warrior (default), Truth-Seeker and Aristocrat support Young, Mature and Aged for both body types.");
     return 1;
 }
 

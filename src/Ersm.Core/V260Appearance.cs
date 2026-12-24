@@ -22,11 +22,11 @@ public sealed class V260Appearance
     private (byte, byte, byte) ColorAt(int offset)
         => (SlotData[offset], SlotData[offset + 1], SlotData[offset + 2]);
 
-    // The save uses 1 for Type A and 0 for Type B. Truth-Seeker shares
-    // model IDs across body types but uses distinct settings for each.
+    // The save uses 1 for Type A and 0 for Type B. A model ID can be shared
+    // across body types and even across different presets for the same body.
     private sealed record Template(byte BodyCode, string Name, int Young, int? Mature, int? Aged,
         int[] Models, byte[] BodyShape, byte[] Structure, byte[] Cosmetics, byte[] Eye, byte[] Hair, byte[] FinalColors,
-        byte FaceGenBase = 128);
+        byte FaceGenBase = 128, byte FaceGen30 = 128);
 
     // Model order after the face is hair, eyes, brows, beard, accessory, decal and lashes.
     private static readonly Template[] Templates =
@@ -91,7 +91,39 @@ public sealed class V260Appearance
             ],
             Eye: [37, 15, 5, 220, 0, 100, 100, 100, 255, 255, 255, 128],
             Hair: [35, 27, 19, 80, 155, 0], FinalColors: [46, 46, 46, 60, 60, 60],
-            FaceGenBase: 127)
+            FaceGenBase: 127),
+        new(1, "Aristocrat", 110, 111, 112, Models: [5, 0, 13, 1, 0, 0, 2],
+            BodyShape: [128, 128, 128, 128, 128, 128, 128],
+            Structure: [
+                215, 60, 0, 0, 150, 161, 90, 55, 150, 143, 137, 71, 138, 135, 113, 128,
+                102, 146, 128, 163, 146, 96, 151, 119, 133, 0, 156, 68, 121, 153, 0, 164,
+                119, 0, 98, 123, 10, 72, 147, 107, 134, 123, 95, 169, 143, 118, 152, 182,
+                136, 216, 185, 139, 165, 118, 131, 82, 134, 34, 145, 125, 130, 134, 123, 218
+            ],
+            Cosmetics: [
+                209, 177, 157, 150, 255, 140, 70, 39, 29, 41, 0, 255, 65, 65, 0, 0,
+                0, 0, 0, 50, 25, 0, 20, 70, 69, 69, 50, 163, 132, 101, 128, 210,
+                128, 128, 71, 37, 24, 128, 1, 0, 114, 89, 57
+            ],
+            Eye: [71, 48, 24, 210, 0, 100, 100, 100, 255, 255, 255, 128],
+            Hair: [114, 89, 57, 88, 45, 30], FinalColors: [45, 30, 15, 60, 60, 60],
+            FaceGen30: 123),
+        new(0, "Aristocrat", 10, 11, 12, Models: [106, 0, 14, 0, 0, 0, 3],
+            BodyShape: [128, 128, 128, 128, 128, 128, 128],
+            Structure: [
+                128, 128, 0, 0, 70, 123, 133, 79, 128, 136, 121, 155, 255, 128, 126, 128,
+                127, 127, 73, 180, 153, 62, 160, 116, 0, 0, 121, 64, 98, 144, 0, 171,
+                141, 0, 105, 48, 35, 129, 130, 87, 133, 214, 102, 142, 68, 138, 212, 255,
+                100, 177, 159, 123, 183, 117, 113, 72, 135, 108, 53, 235, 145, 104, 152, 173
+            ],
+            Cosmetics: [
+                209, 177, 157, 180, 235, 0, 50, 39, 29, 41, 0, 255, 65, 65, 20, 71,
+                24, 24, 0, 50, 25, 0, 40, 70, 69, 69, 50, 214, 111, 111, 128, 210,
+                128, 128, 71, 37, 24, 128, 1, 0, 114, 89, 57
+            ],
+            Eye: [71, 48, 24, 255, 0, 100, 100, 100, 255, 255, 255, 128],
+            Hair: [114, 89, 57, 88, 45, 70], FinalColors: [175, 140, 96, 60, 60, 60],
+            FaceGen30: 105)
     ];
 
     public static int? WarriorFaceModel(string? age) => FaceModel(1, "Warrior", age);
@@ -113,15 +145,31 @@ public sealed class V260Appearance
     {
         byte? body = draft.Body switch { "Type A" => 1, "Type B" => 0, _ => null };
         return body is byte code && FaceModel(code, draft.Appearance, draft.Age) is int model
-            ? Build(code, model) : null;
+            ? Build(code, model, draft.Appearance) : null;
     }
 
-    internal static V260Appearance Build(byte bodyCode, int faceModel)
+    internal static V260Appearance Build(byte bodyCode, int faceModel, string? preset = null,
+        ReadOnlySpan<byte> observed = default)
     {
-        var template = Templates.SingleOrDefault(t => t.BodyCode == bodyCode
-            && (t.Young == faceModel || t.Mature == faceModel || t.Aged == faceModel))
-            ?? throw new InvalidDataException("Unverified body and face model combination.");
+        var candidates = Templates.Where(t => t.BodyCode == bodyCode
+            && (preset == null || t.Name.Equals(preset, StringComparison.OrdinalIgnoreCase))
+            && (t.Young == faceModel || t.Mature == faceModel || t.Aged == faceModel)).ToArray();
+        if (candidates.Length == 0)
+            throw new InvalidDataException("Unverified preset, body and face model combination.");
+        if (candidates.Length == 1) return Generate(candidates[0], faceModel);
 
+        // Numeric checks for Type B models 10–12 must distinguish Warrior
+        // and Aristocrat. Only a complete generated match can select a preset.
+        foreach (var candidate in candidates)
+        {
+            var appearance = Generate(candidate, faceModel);
+            if (observed.SequenceEqual(appearance.SlotData)) return appearance;
+        }
+        throw new InvalidDataException("Appearance does not match a verified preset for this model.");
+    }
+
+    private static V260Appearance Generate(Template template, int faceModel)
+    {
         var result = new V260Appearance();
         var slot = result.SlotData.AsSpan();
         WriteInt32LittleEndian(slot, -1);
@@ -134,6 +182,7 @@ public sealed class V260Appearance
         faceGen[5..10].Fill(128);
         faceGen[19..23].Fill(128);
         faceGen[27..63].Fill(128);
+        faceGen[30] = template.FaceGen30;
         template.BodyShape.CopyTo(slot[0xB0..0xB7]);
 
         template.Cosmetics.CopyTo(slot[SkinOffset..]);

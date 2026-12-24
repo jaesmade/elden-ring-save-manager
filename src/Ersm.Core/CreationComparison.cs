@@ -73,11 +73,12 @@ public static class CreationComparison
         }
         if (faceModel is int model)
         {
-            var appearance = V260Appearance.Build(player[0xB6], model);
             int marker = faceOffset - V260Appearance.MarkerSize;
             if (marker > data.Length - V260Appearance.Size)
                 throw new InvalidDataException("Truncated appearance data.");
-            Check("Appearance", data.Slice(marker, V260Appearance.Size), appearance.SlotData);
+            var observed = data.Slice(marker, V260Appearance.Size);
+            var appearance = V260Appearance.Build(player[0xB6], model, age == null ? null : preset, observed);
+            Check("Appearance", observed, appearance.SlotData);
             face = appearance.ProfileFace;
         }
         else face = data.Slice(faceOffset, V260Start.FaceSize);

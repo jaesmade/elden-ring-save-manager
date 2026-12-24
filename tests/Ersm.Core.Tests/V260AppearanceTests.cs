@@ -55,7 +55,7 @@ public sealed class V260AppearanceTests
     {
         var draft = Warrior with { Body = "Type B", Age = age };
         var appearance = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
-        var expected = V260Appearance.Build(0, 10).SlotData;
+        var expected = V260Appearance.Build(0, 10, "Warrior").SlotData;
         expected[0x10] = (byte)model;
         Assert.Equal(expected, appearance.SlotData);
         var start = V260Start.Build(0, draft.Name, 0, 0, 0, 0, appearance.ProfileFace);
@@ -160,6 +160,53 @@ public sealed class V260AppearanceTests
         Assert.Throws<InvalidDataException>(() => Check());
         Assert.Throws<InvalidDataException>(() => CreationComparison.CheckBlocks(data, start.Profile, faceModel: model));
         Assert.Throws<InvalidDataException>(() => V260Appearance.Build(code, 143));
+    }
+
+    [Theory]
+    [InlineData("Type A", 1, "Young", 110)]
+    [InlineData("Type A", 1, "Mature", 111)]
+    [InlineData("Type A", 1, "Aged", 112)]
+    [InlineData("Type B", 0, "Young", 10)]
+    [InlineData("Type B", 0, "Mature", 11)]
+    [InlineData("Type B", 0, "Aged", 12)]
+    public void GeneratesAristocratByPresetAndChecksSharedModels(string body, byte code, string age, int model)
+    {
+        var draft = Warrior with { Body = body, Age = age, Appearance = "Aristocrat" };
+        var appearance = Assert.IsType<V260Appearance>(V260Appearance.FromDraft(draft));
+        Assert.Equal(model, ReadInt32LittleEndian(appearance.ProfileFace[12..]));
+        Assert.Equal(code == 1 ? 5 : 106, ReadInt32LittleEndian(appearance.ProfileFace[16..]));
+        Assert.Equal(code == 1 ? 123 : 105, appearance.SlotData[0x8E]);
+        Assert.Equal(((byte)209, (byte)177, (byte)157), appearance.Skin);
+        Assert.Equal(((byte)114, (byte)89, (byte)57), appearance.Hair);
+        Assert.Equal(((byte)71, (byte)48, (byte)24), appearance.Eyes);
+
+        var start = V260Start.Build(0, draft.Name, code, 0, 0, 0, appearance.ProfileFace);
+        var inv = V260Inventory.Build(start, 123);
+        var data = new byte[2621440];
+        WriteInt32LittleEndian(data, 260);
+        inv.ItemTable.CopyTo(data, 32);
+        inv.PlayerToFace.CopyTo(data, 32 + inv.ItemTable.Length);
+        int marker = 32 + inv.ItemTable.Length + inv.PlayerToFace.Length - V260Appearance.MarkerSize;
+        appearance.SlotData.CopyTo(data, marker);
+        int Named(string preset) => CreationComparison.CheckBlocks(data, start.Profile, age: age, preset: preset);
+        int Numeric() => CreationComparison.CheckBlocks(data, start.Profile, faceModel: model);
+        Assert.Equal(0, Named("aristocrat"));
+        Assert.Equal(0, Numeric());
+        Assert.Throws<InvalidDataException>(() => Named("Warrior"));
+        data[marker + 0x8E] ^= 1;
+        start.Profile[0x3A + 0x8E - V260Appearance.MarkerSize] ^= 1;
+        Assert.Throws<InvalidDataException>(() => Numeric());
+        Assert.Throws<InvalidDataException>(() => Named("Aristocrat"));
+
+        if (code != 0) return;
+        Assert.Throws<InvalidDataException>(() => V260Appearance.Build(code, model));
+        var warrior = V260Appearance.Build(code, model, "Warrior");
+        warrior.SlotData.CopyTo(data, marker);
+        Assert.Throws<InvalidDataException>(() => Numeric());
+        warrior.ProfileFace.CopyTo(start.Profile.AsSpan(0x3A));
+        Assert.Equal(0, Numeric());
+        Assert.Equal(0, Named("Warrior"));
+        Assert.Throws<InvalidDataException>(() => Named("Aristocrat"));
     }
 
     [Fact]

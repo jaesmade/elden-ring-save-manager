@@ -52,7 +52,7 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 On an empty v260 slot, choose **Create…**. Select a name, class, body type, age, appearance preset and keepsake. **Copy build** copies a text summary for reference in the game. Closing discards the draft. This preview cannot create a playable slot or write to a save.
 
-Preview the default skin, hair and eye colors for **Warrior** and **Truth-Seeker** at every age and body type. Choose any starting class and hover over a swatch for its RGB values. Other presets remain available as text drafts.
+Preview the default skin, hair and eye colors for **Warrior**, **Truth-Seeker** and **Aristocrat** at every age and body type. Choose any starting class and hover over a swatch for its RGB values. Other presets remain available as text drafts.
 
 The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
 
@@ -89,9 +89,12 @@ Use `--appearance` with a preset and age to generate the default appearance inde
 ~~~powershell
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --appearance Mature
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 10 --world --appearance Truth-Seeker Young
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 09 --world --appearance Aristocrat Mature
 ~~~
 
-Preset and age names are case-insensitive. You can also specify a numeric model such as `--appearance 140`. Truth-Seeker uses the same model IDs for both body types. The verifier reads the body type from the slot to generate the correct face, body proportions and colors. The comparison assumes default sliders. Specify the actual slot number when checking several characters in one save.
+Preset and age names are case-insensitive. The verifier reads the body type from the slot and assumes default sliders. Specify the actual slot number when checking several characters in one save.
+
+Use a preset name and age to check a specific appearance. Numeric checks such as `--appearance 11` accept any verified default for that body and model if the full slot appearance and profile match. Type B Warrior and Aristocrat share models 10–12, so use `--appearance Aristocrat Mature` to require Aristocrat specifically.
 
 | Preset and age | Type A (body code 1) | Type B (body code 0) |
 | --- | --- | --- |
@@ -101,6 +104,9 @@ Preset and age names are case-insensitive. You can also specify a numeric model 
 | Truth-Seeker Young | 140 | 140 |
 | Truth-Seeker Mature | 141 | 141 |
 | Truth-Seeker Aged | 142 | 142 |
+| Aristocrat Young | 110 | 10 |
+| Aristocrat Mature | 111 | 11 |
+| Aristocrat Aged | 112 | 12 |
 
 Add `--inventory` for a stricter check of the 5,120 item records, equipped references, starting inventory, projectile list and empty storage.
 
