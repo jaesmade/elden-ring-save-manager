@@ -24,15 +24,15 @@ The player confirmed character deletion in game. ERSM clears only the occupancy 
 
 Show the slot number, name, level and playtime before confirmation. Export a roster with that slot free. Test duplicate names, cancellation, stale inputs and a full roster. Load the export, reuse the slot, save and reopen without changing other characters.
 
-### Create · preview and partial v260 initializer
+### Create · verified v260 starting saves
 
-The empty-slot preview supports names, ten base classes, body types, age, appearance presets and keepsakes. Expand the gear summary to full equipment and verify defaults against fresh characters.
+The [creation workflow](README.md#create-a-character) supports 22 tested combinations from same-account fresh saves. Only verified combinations present in the selected folder are available. The editor preserves unknown data from the matching start and writes the selected name into both copies. Confirm the exported character in game, save, reload and check an untouched slot. Verify the name of keepsake code 3 before labeling it.
 
 The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate Warrior, Truth-Seeker and Aristocrat for both body types at all three ages. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes, item allocation and inventory order.
 
 The experimental world check generates tutorial data, event flags, area blocks, position, offline lists, seven unlit Sites of Grace and environment fields. The variable parameters still come from fresh captures. Validate independent starts across other profiles and DLC configurations, including event variants and the initial clock.
 
-The read-only roster check compares an isolated addition against the previous save. It verifies the observed slot index, the new starting profile and preservation of other slots. Investigate global changes after the profile table and confirm the slot index on other installations.
+The editor checks each staged addition against the previous save. It verifies the observed slot index, the new starting profile and preservation of other slots. It rejects changes after the profile table. Investigate the differences in that area in in-game captures and confirm the slot index on other installations.
 
 Isolate changes to the appearance preset and keepsake. Verify remaining class IDs, item allocation, menu defaults, slot tail and global changes before building a complete slot without a donor. Test Unicode limits, appearance ranges and a fresh start, save and reload.
 

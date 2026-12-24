@@ -18,6 +18,7 @@ internal static class V260StartingWorld
     private const int FirstGrace = 10001952;
     private const int Weather = Network + 0x20000;
     private const int EnvironmentSize = 24;
+    internal const int Size = Weather + EnvironmentSize;
 
     internal readonly record struct Parameters(int Lot, V260StartingEvents.Variant Events, float X, float Y, float Z,
         float Heading, int WeatherTimer, int Hour, int Minute, int Second);
@@ -36,7 +37,7 @@ internal static class V260StartingWorld
             || values.Hour != 23 || values.Minute is < 0 or > 59 || values.Second is < 0 or > 59)
             throw new InvalidDataException("Unexpected world state, weather timer or starting time.");
 
-        var data = new byte[Weather + EnvironmentSize];
+        var data = new byte[Size];
         V260Start.Put(data, 0, [0x100AE, 0x400]); // empty tutorial list
         WriteInt32LittleEndian(data.AsSpan(TutorialSize + 7), -1);
         data[TutorialSize + 12] = 8;
@@ -126,7 +127,7 @@ internal static class V260StartingWorld
 
     internal static void Verify(ReadOnlySpan<byte> data)
     {
-        if (data.Length < Weather + EnvironmentSize)
+        if (data.Length < Size)
             throw new InvalidDataException("Truncated v260 world state.");
 
         // Only the inputs that varied across captures may come from the sample.

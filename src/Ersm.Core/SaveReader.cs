@@ -23,6 +23,7 @@ internal static class SaveLayout
     internal const int FileSize = GlobalOffset + GlobalSize + RegulationSize;
     internal const int EntryCount = SlotCount + 2;
     internal const int SummaryOffset = 0x1964;
+    internal const int SelectedSlot = GlobalOffset + 0x1344;
     internal const int ProfileSize = 0x24C;
 
     internal static int Entry(int number) => HeaderSize + (number - 1) * CharacterSize;

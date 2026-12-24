@@ -51,7 +51,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
         return new(gestures, active);
     }
 
-    internal void Verify(ReadOnlySpan<byte> afterStorage, bool checkWorld = false)
+    internal void Verify(ReadOnlySpan<byte> afterStorage, bool checkWorld = false, ulong? creationOwner = null)
     {
         // Limit the walk to the captured start layout. Check the region list
         // before using its end as the base for the menu and history offsets.
@@ -71,5 +71,14 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             throw new InvalidDataException("Active item history differs from starting defaults.");
         if (checkWorld)
             V260StartingWorld.Verify(world[tutorials..]);
+        if (creationOwner is ulong owner)
+        {
+            // Check the native version tuple and owner at their structural offset.
+            var tail = world[(tutorials + V260StartingWorld.Size)..];
+            if (tail.Length < 24 || ReadUInt32LittleEndian(tail) != 260
+                || ReadUInt32LittleEndian(tail[4..]) != 260 || ReadUInt64LittleEndian(tail[8..]) != 1
+                || ReadUInt64LittleEndian(tail[16..]) != owner)
+                throw new InvalidDataException("The starting slot history or owner does not match this save.");
+        }
     }
 }

@@ -1,6 +1,6 @@
 # ERSM · Elden Ring Save Editor
 
-ERSM edits character rosters in Windows Steam saves. Copy, move, swap, delete, import or export characters. Apply a roster edit to the selected Steam save or export a separate file.
+ERSM edits character rosters in Windows Steam saves. Create, copy, move, swap, delete, import or export characters. Apply a roster edit to the selected Steam save or export a separate file.
 
 **Experimental.** ERSM edits PC save version 260 and can [migrate a v251 character](#migrate-a-v251-character) into it. The editor checks the Steam account, save layout, selected slot versions and entry checksums. Use disposable offline saves. Other readable versions are view-only. Console and modded formats are outside the current scope.
 
@@ -20,6 +20,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 
 | Action | How to use it |
 | --- | --- |
+| Create | Choose **Create…** on an empty slot and [review a verified start](#create-a-character). |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -29,7 +30,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 
 Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Check the character name and number on the preview before using **Replace Steam slot**.
 
-- **Save to Steam**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
+- **Save to Steam**, **Create in Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
 - **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
 
 If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
@@ -48,11 +49,21 @@ Only v251 to v260 migration supports changing accounts. Downgrades are unsupport
 
 ERSM no longer schedules or creates backups, saves checkpoints, manages retention or provides recovery. Existing files under `%LOCALAPPDATA%\ERSM` are left untouched. You can open an existing full `.sl2` file directly. The editor does not read the old history or checkpoint labels.
 
-## Preview a new character
+## Create a character
 
-On an empty v260 slot, choose **Create…**. Select a name, class, body type, age, appearance preset and keepsake. **Copy build** copies a text summary for reference in the game. Closing discards the draft. This preview cannot create a playable slot or write to a save.
+**Experimental. Test an export offline first.** ERSM creates a named character from one verified fresh start. It inherits that character's complete slot, including starting gear, world, menu settings, playtime and unknown fields. It updates the name in the slot and load-screen profile, sets the occupied flag and selected slot index, and recomputes checksums. In-game loading, saving and reloading still need confirmation.
 
-Preview the default skin, hair and eye colors for **Warrior**, **Truth-Seeker** and **Aristocrat** at every age and body type. Choose any starting class and hover over a swatch for its RGB values. Other presets remain available as text drafts.
+1. Keep your trusted fresh v260 `.sl2` captures from the same Steam account in `CreationSamples` beside the executable or its containing folder. The development build also checks `artifacts/CreationSamples` from the repository root. Personal saves are excluded from Git.
+2. Choose **Create…** on an empty slot. Use **Choose folder…** to select another sample folder. Only combinations with a matching start in that folder appear. Files can contain multiple characters. ERSM checks the starting profile, equipment, inventory, appearance, history, world, owner and the observed playtime limit of 38 whole seconds.
+3. Enter a name up to 16 UTF-16 units. Review the choices, source slot and inherited time. **Copy build** copies a text summary. **Review creation…** shows both rosters before any write.
+4. Choose **Export new save…** to write a separate file or **Create in Steam slot** to update a selected Steam profile immediately. Reopen an export with **Open save** to add another character.
+
+| Starting class | Body | Preset | Age | Keepsake |
+| --- | --- | --- | --- | --- |
+| Vagabond | A or B | Warrior, Truth-Seeker or Aristocrat | Young, Mature or Aged | None |
+| Warrior | A | Warrior | Young | Recorded code 3, item name unconfirmed |
+| Bandit | A | Warrior | Aged | None |
+| Samurai or Wretch | A | Warrior | Young | None |
 
 The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
 

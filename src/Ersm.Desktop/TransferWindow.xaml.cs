@@ -71,6 +71,25 @@ public partial class TransferWindow : Window
         });
     }
 
+    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination)
+    {
+        var draft = preview.Draft;
+        Title = "ERSM  •  Create character";
+        Heading.Text = $"Create {draft.Name} in slot {draft.Slot:D2}";
+        Width = 810;
+        MinWidth = 690;
+        Height = Math.Min(700, SystemParameters.WorkArea.Height);
+        Source.Text = $"Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(preview.Destination)}";
+        Source.ToolTip = preview.Destination;
+        SlotPickers.Visibility = SlotCards.Visibility = Visibility.Collapsed;
+        DeletionSummary.Visibility = RosterComparison.Visibility = Visibility.Visible;
+        DeletionSummary.Text = $"{draft.Origin.Name}   ·   {draft.Body}   ·   {draft.Appearance}   ·   {draft.Age}   ·   Keepsake {draft.Keepsake}";
+        ShowRosters(preview.Current, preview.Proposed, draft.Slot);
+        SetEdit(new($"Uses the world and playtime from {Path.GetFileName(preview.Template.FilePath)}, slot {preview.Template.SourceSlot:D2}. Experimental. Test an export offline first.",
+            path => editor.ExportCreation(preview, path, confirmed: true),
+            () => editor.ApplyCreation(preview, confirmed: true)), $"Create in Steam slot {draft.Slot:D2}");
+    }
+
     public TransferWindow(SaveEditor editor, DeletionPreview preview) : this(editor, preview.Destination)
     {
         var slot = new SlotView(preview.Selected);

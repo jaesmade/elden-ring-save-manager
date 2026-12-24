@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Create characters from verified fresh saves
+
+- Empty v260 slots now support a named character from a matching same-account start. The form filters all choices to verified combinations in the selected folder. Review the roster before exporting a new save or explicitly creating the character in a selected Steam profile.
+- ERSM preserves the source slot's world, playtime and unknown fields. It verifies both name fields, the selected slot index, checksums, starting data and preservation of unrelated bytes. Independent generation of a complete slot remains unfinished.
+- All 22 supported combinations exported and reopened with Unicode names on disposable copies. The Release build, 147 tests, simulated Steam write and offscreen selection checks passed. In-game loading, saving and reloading remain unverified.
+
 ### 2026-12-24 · Generate default Aristocrat appearances
 
 - Added both body types at all three ages to the desktop preview and verifier. Type B Warrior and Aristocrat share model IDs 10–12. Named checks require the selected preset, while numeric checks compare the full generated appearance against the slot and profile.

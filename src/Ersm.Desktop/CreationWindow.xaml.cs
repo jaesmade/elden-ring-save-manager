@@ -1,49 +1,122 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Ersm.Core;
+using Microsoft.Win32;
 
 namespace Ersm.Desktop;
 
 public partial class CreationWindow : Window
 {
     private readonly int _slot;
+    private readonly ulong _owner;
+    private static string? _folder;
+    private IReadOnlyList<CreationTemplate> _templates = [];
+    private bool _updating;
     private CharacterDraft? _draft;
+    public CreationTemplate? SelectedTemplate { get; private set; }
+    public string CharacterName => DraftName.Text;
 
-    public CreationWindow(int slot)
+    public CreationWindow(int slot, ulong owner)
     {
         InitializeComponent();
         _slot = slot;
+        _owner = owner;
         Heading.Text = $"Create character   ·   Slot {slot:D2}";
-        Origin.ItemsSource = StartingClass.BaseClasses;
-        Body.ItemsSource = new[] { "Type A", "Type B" };
-        Age.ItemsSource = new[] { "Young", "Mature", "Aged" };
-        Appearance.ItemsSource = new[] { "Warrior", "Truth-Seeker", "Aristocrat", "Loner", "Northerner",
-            "Seafarer", "Reedlander", "Draconian", "Nightfolk", "Numen" };
-        Keepsake.ItemsSource = new[] { "None", "Crimson Amber Medallion", "Lands Between Rune",
-            "Golden Seed", "Fanged Imp Ashes", "Cracked Pot", "Stonesword Key", "Bewitching Branch",
-            "Boiled Prawn", "Shabriri's Woe" };
         foreach (var choice in new[] { Origin, Body, Age, Appearance, Keepsake })
-        {
-            choice.SelectedIndex = 0;
-            choice.SelectionChanged += (_, _) => ValidateDraft();
-        }
+            choice.SelectionChanged += (_, _) => FilterChoices();
         DraftName.TextChanged += (_, _) => ValidateDraft();
-        Loaded += (_, _) => DraftName.Focus();
+        Loaded += async (_, _) => await LoadStartsAsync(_folder ?? DefaultFolder());
         ValidateDraft();
+    }
+
+    private static string DefaultFolder()
+    {
+        string besideApp = Path.Combine(AppContext.BaseDirectory, "CreationSamples");
+        if (Directory.Exists(besideApp)) return besideApp;
+        string sibling = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "CreationSamples"));
+        return Directory.Exists(sibling) ? sibling : Path.GetFullPath("artifacts/CreationSamples");
+    }
+
+    private async void ChooseStarts(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "Choose your folder of fresh .sl2 saves" };
+        if (dialog.ShowDialog(this) == true) await LoadStartsAsync(dialog.FolderName);
+    }
+
+    private async Task LoadStartsAsync(string folder)
+    {
+        ChooseFolder.IsEnabled = Fields.IsEnabled = Review.IsEnabled = CopyDraft.IsEnabled = false;
+        SourceInfo.Text = "Checking fresh saves for this Steam account…";
+        SourceInfo.ToolTip = folder;
+        _templates = [];
+        try
+        {
+            _templates = await Task.Run(() => CreationTemplate.Discover(folder, _owner));
+            if (_templates.Count > 0) _folder = folder;
+            SourceInfo.Text = _templates.Count == 0
+                ? "No verified starts found. Choose a folder with fresh v260 saves from this Steam account."
+                : $"{_templates.Count} verified starts. Only tested combinations from this Steam account are available.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SourceInfo.Text = "Choose a readable folder with your fresh v260 .sl2 saves.";
+        }
+        ChooseFolder.IsEnabled = true;
+        Fields.IsEnabled = _templates.Count > 0;
+        FilterChoices();
+        DraftName.Focus();
+    }
+
+    private void FilterChoices()
+    {
+        if (_updating) return;
+        _updating = true;
+        try
+        {
+            IEnumerable<CreationTemplate> matches = _templates;
+            Select(Origin, StartingClass.BaseClasses.Where(c => matches.Any(t => t.Options.Origin == c)));
+            matches = matches.Where(t => t.Options.Origin == Origin.SelectedItem as StartingClass);
+            Select(Body, new[] { "Type A", "Type B" }.Where(b => matches.Any(t => t.Options.Body == b)));
+            matches = matches.Where(t => t.Options.Body == Body.SelectedItem as string);
+            Select(Age, new[] { "Young", "Mature", "Aged" }.Where(a => matches.Any(t => t.Options.Age == a)));
+            matches = matches.Where(t => t.Options.Age == Age.SelectedItem as string);
+            Select(Appearance, matches.Select(t => t.Options.Appearance).Distinct());
+            matches = matches.Where(t => t.Options.Appearance == Appearance.SelectedItem as string);
+            Select(Keepsake, matches.Select(t => t.Options.Keepsake).Distinct());
+            SelectedTemplate = matches.SingleOrDefault(t => t.Options.Keepsake == Keepsake.SelectedItem as string);
+        }
+        finally { _updating = false; }
+        ValidateDraft();
+
+        static void Select<T>(ComboBox combo, IEnumerable<T> values)
+        {
+            var items = values.ToArray();
+            if (combo.Items.Cast<T>().SequenceEqual(items)) return;
+            var previous = combo.SelectedItem;
+            combo.ItemsSource = items;
+            combo.SelectedIndex = previous is T selected && Array.IndexOf(items, selected) >= 0
+                ? Array.IndexOf(items, selected) : items.Length > 0 ? 0 : -1;
+        }
     }
 
     private void ValidateDraft()
     {
         string? error = CharacterDraft.NameError(DraftName.Text);
-        Feedback.Text = error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
-        _draft = Origin.SelectedItem is StartingClass origin && Body.SelectedItem is string body
-            && Age.SelectedItem is string age && Appearance.SelectedItem is string preset
-            && Keepsake.SelectedItem is string keepsake
-            ? new CharacterDraft(_slot, DraftName.Text, origin, body, preset, keepsake) { Age = age }
-            : null;
-        CopyDraft.IsEnabled = error == null && _draft != null;
+        var source = SelectedTemplate;
+        _draft = source == null ? null : source.Options with { Slot = _slot, Name = CharacterName };
+        Feedback.Text = source == null ? "" : error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
+        StartSummary.Text = source == null ? "" :
+            $"Inherits the starting world and {source.Playtime.TotalSeconds:0}s playtime from {Path.GetFileName(source.FilePath)}, slot {source.SourceSlot:D2}.";
+        StartSummary.ToolTip = source?.FilePath;
+        Review.IsEnabled = CopyDraft.IsEnabled = error == null && _draft != null;
         PreviewAppearance(_draft);
+    }
+
+    private void ReviewCreation(object sender, RoutedEventArgs e)
+    {
+        if (Review.IsEnabled && SelectedTemplate != null) DialogResult = true;
     }
 
     private void PreviewAppearance(CharacterDraft? draft)

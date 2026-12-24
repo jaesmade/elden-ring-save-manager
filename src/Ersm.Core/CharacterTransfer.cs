@@ -69,10 +69,16 @@ internal static class CharacterCopy
         return new(slot, entry, profile);
     }
 
-    internal static string Stage(CharacterPayload payload, ulong steamId, string baseline, int slot, string temp)
+    internal static string Stage(CharacterPayload payload, ulong steamId, string baseline, int slot, string temp,
+        bool creating = false)
     {
         byte[] bytes = File.ReadAllBytes(baseline);
         var destination = bytes.AsSpan(Entry(slot), CharacterSize);
+        if (creating)
+        {
+            if (bytes[Flag(slot)] != 0) throw new InvalidDataException("Creation requires an empty slot.");
+            WriteInt32LittleEndian(bytes.AsSpan(SelectedSlot), slot - 1);
+        }
         ValidateRosterSlot(destination, steamId, bytes[Flag(slot)] == 1);
         payload.Entry.CopyTo(destination);
         payload.Profile.CopyTo(bytes.AsSpan(Profile(slot), ProfileSize));
@@ -80,7 +86,7 @@ internal static class CharacterCopy
         MD5.HashData(destination[16..], destination[..16]);
         if (ReadUInt32LittleEndian(destination[16..]) == 251)
             V251Migration.OwnerOffset(destination, steamId, payload.Slot.Character);
-        return Finish(bytes, baseline, temp, steamId, new SaveSlot(slot, payload.Slot.Character));
+        return Finish(bytes, baseline, temp, steamId, creating, new SaveSlot(slot, payload.Slot.Character));
     }
 
     internal static string StageSwap(string baseline, SaveRoster current, SwapPreview preview, string temp)
@@ -97,7 +103,7 @@ internal static class CharacterCopy
         Exchange(Entry(a), Entry(b), CharacterSize);
         Exchange(Profile(a), Profile(b), ProfileSize);
         Exchange(Flag(a), Flag(b), 1);
-        return Finish(bytes, baseline, temp, current.SteamId, preview.FirstAfter, preview.SecondAfter);
+        return Finish(bytes, baseline, temp, current.SteamId, false, preview.FirstAfter, preview.SecondAfter);
 
         void Exchange(int left, int right, int length)
         {
@@ -116,10 +122,11 @@ internal static class CharacterCopy
         ValidateRosterSlot(bytes.AsSpan(Entry(slot), CharacterSize), current.SteamId, true);
         // Experimental deactivation. Leave all inactive data and the profile intact.
         bytes[Flag(slot)] = 0;
-        return Finish(bytes, baseline, temp, current.SteamId, preview.Proposed.Slots[slot - 1]);
+        return Finish(bytes, baseline, temp, current.SteamId, false, preview.Proposed.Slots[slot - 1]);
     }
 
-    private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, params SaveSlot[] changed)
+    private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, bool creating,
+        params SaveSlot[] changed)
     {
         MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
         using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -135,6 +142,7 @@ internal static class CharacterCopy
         // Compare every gap between the explicitly allowed byte ranges.
         byte[] before = File.ReadAllBytes(baseline);
         var ranges = new List<(int Start, int Length)> { (GlobalOffset, 16) };
+        if (creating) ranges.Add((SelectedSlot, 4));
         foreach (var slot in changed)
         {
             ranges.Add((Flag(slot.Number), 1));

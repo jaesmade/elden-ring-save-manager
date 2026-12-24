@@ -37,12 +37,10 @@ public static class CreationComparison
         return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), check, faceModel, age, preset);
     }
 
-    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
-        StartCheck check = StartCheck.Profile, int? faceModel = null, string? age = null, string preset = "Warrior")
+    internal static int PlayerOffset(ReadOnlySpan<byte> data)
     {
-        if (!Enum.IsDefined(check)) throw new InvalidDataException("Unknown starting check.");
-        if (data.Length != CharacterSize - 16 || profile.Length != ProfileSize || ReadUInt32LittleEndian(data) != 260)
-            throw new InvalidDataException("Expected a complete v260 slot and profile.");
+        if (data.Length != CharacterSize - 16 || ReadUInt32LittleEndian(data) != 260)
+            throw new InvalidDataException("Expected a complete v260 slot.");
 
         // All 5120 item records fit in a full slot even at their maximum size.
         int cursor = 32;
@@ -56,6 +54,16 @@ public static class CreationComparison
                 _ => throw new InvalidDataException("Unknown item record in the starting slot.")
             };
         }
+        return cursor;
+    }
+
+    internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
+        StartCheck check = StartCheck.Profile, int? faceModel = null, string? age = null, string preset = "Warrior",
+        ulong? creationOwner = null)
+    {
+        if (!Enum.IsDefined(check)) throw new InvalidDataException("Unknown starting check.");
+        if (profile.Length != ProfileSize) throw new InvalidDataException("Expected a complete profile.");
+        int cursor = PlayerOffset(data);
         var player = data.Slice(cursor, V260Start.PlayerSize);
         var equipment = data.Slice(cursor + 0x2F4, V260Start.EquipmentSize);
         var projectiles = data[(cursor + V260Inventory.ProjectileCount)..];
@@ -106,7 +114,7 @@ public static class CreationComparison
                 bool world = check == StartCheck.World;
                 if (world && ReadInt32LittleEndian(data[4..]) != V260StartingWorld.Map)
                     throw new InvalidDataException("Unexpected starting map.");
-                V260StartingHistory.Build(built).Verify(data[(storage + generated.Storage.Length)..], world);
+                V260StartingHistory.Build(built).Verify(data[(storage + generated.Storage.Length)..], world, creationOwner);
             }
         }
         return classId;
@@ -157,7 +165,7 @@ public static class CreationComparison
 
         // Across the captures this global field holds the zero-based index
         // of the newly created slot. Only check it on a before/after pair.
-        const int index = GlobalOffset + 0x1344;
+        const int index = SelectedSlot;
         if (ReadUInt32LittleEndian(right.AsSpan(index)) != slot - 1)
             throw new InvalidDataException("The observed global slot index differs from the new slot.");
         if (!Same(GlobalOffset + 16, index - GlobalOffset - 16) || !Same(index + 4, Flag(1) - index - 4))

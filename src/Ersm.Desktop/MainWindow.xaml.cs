@@ -166,7 +166,13 @@ public partial class MainWindow : Window
         switch (button.Name)
         {
             case "CreateCharacter" when slot.Empty:
-                new CreationWindow(number) { Owner = this }.ShowDialog();
+                var creation = new CreationWindow(number, editor.SteamId) { Owner = this };
+                if (creation.ShowDialog() == true && creation.SelectedTemplate is { } template)
+                {
+                    string name = creation.CharacterName;
+                    await RunEditAsync(async () => new TransferWindow(editor,
+                        await Task.Run(() => editor.PreviewCreation(hash, number, template, name))));
+                }
                 break;
             case "Copy":
                 await RunEditAsync(async () => new TransferWindow(editor,
