@@ -23,7 +23,11 @@ public static class CreationComparison
         return VerifyCore(path, slot, check, null, age, preset);
     }
 
-    private static byte VerifyCore(string path, int slot, StartCheck check, int? faceModel, string? age, string preset)
+    internal static void VerifyDraft(string path, CharacterDraft draft)
+        => VerifyCore(path, draft.Slot, StartCheck.World, null, null, draft.Appearance, draft);
+
+    private static byte VerifyCore(string path, int slot, StartCheck check, int? faceModel, string? age, string preset,
+        CharacterDraft? reviewed = null)
     {
         if (slot is < 1 or > SlotCount)
             throw new InvalidDataException("Choose a slot from 01 to 10.");
@@ -34,7 +38,8 @@ public static class CreationComparison
         var bytes = SaveReader.ReadVerified(file, hash);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         CharacterCopy.ValidateSlot(entry, roster.SteamId, true);
-        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), check, faceModel, age, preset);
+        return CheckBlocks(entry[16..], bytes.AsSpan(Profile(slot), ProfileSize), check, faceModel, age, preset,
+            reviewed == null ? null : roster.SteamId, reviewed);
     }
 
     internal static int PlayerOffset(ReadOnlySpan<byte> data)
@@ -69,7 +74,7 @@ public static class CreationComparison
 
     internal static byte CheckBlocks(ReadOnlySpan<byte> data, ReadOnlySpan<byte> profile,
         StartCheck check = StartCheck.Profile, int? faceModel = null, string? age = null, string preset = "Warrior",
-        ulong? creationOwner = null)
+        ulong? creationOwner = null, CharacterDraft? reviewed = null)
     {
         if (!Enum.IsDefined(check)) throw new InvalidDataException("Unknown starting check.");
         if (profile.Length != ProfileSize) throw new InvalidDataException("Expected a complete profile.");
@@ -84,13 +89,23 @@ public static class CreationComparison
             faceModel = V260Appearance.FaceModel(player[0xB6], preset, age)
                 ?? throw new InvalidDataException("Unverified appearance preset, body type or age.");
         }
-        if (faceModel is int model)
+        V260Appearance? expected = null;
+        if (reviewed != null)
+        {
+            var basis = reviewed.StartingOptions;
+            var option = V260CreationOption.All.SingleOrDefault(o => o.Draft == basis);
+            if (option == null || (player[0xB6], player[0xB7], player[0xBA], player[0xBB])
+                != (option.Body, option.ClassId, option.Voice, option.Gift) || SaveReader.ReadName(player[0x94..]) != reviewed.Name)
+                throw new InvalidDataException("The character differs from the reviewed starting options.");
+            expected = V260Appearance.FromDraft(reviewed) ?? throw new InvalidDataException("Unknown reviewed appearance.");
+        }
+        if (expected != null || faceModel.HasValue)
         {
             int marker = faceOffset - V260Appearance.MarkerSize;
             if (marker > data.Length - V260Appearance.Size)
                 throw new InvalidDataException("Truncated appearance data.");
             var observed = data.Slice(marker, V260Appearance.Size);
-            var appearance = V260Appearance.Build(player[0xB6], model, age == null ? null : preset, observed);
+            var appearance = expected ?? V260Appearance.Build(player[0xB6], faceModel!.Value, age == null ? null : preset, observed);
             Check("Appearance", observed, appearance.SlotData);
             face = appearance.ProfileFace;
         }

@@ -73,12 +73,13 @@ internal static class V260NativeStart
     };
 
     internal static CharacterPayload Build(V260CreationOption option, int slot, string name, ulong owner,
-        ReadOnlySpan<byte> header)
+        ReadOnlySpan<byte> header, AppearanceEdits? looks = null)
     {
         if (slot is < 1 or > SlotCount || header.Length != 16 || !V260CreationOption.All.Contains(option))
             throw new InvalidDataException("Choose a tested character start and a valid slot.");
         var defaults = ForClass(option.ClassId);
-        var appearance = V260Appearance.FromDraft(option.Draft)
+        var draft = option.Draft with { Name = name, Slot = slot, Looks = looks ?? AppearanceEdits.Empty };
+        var appearance = V260Appearance.FromDraft(draft)
             ?? throw new InvalidDataException("Unknown starting appearance.");
         var start = V260Start.Build(option.ClassId, name, option.Body, option.Voice, option.Gift, 0, appearance.ProfileFace);
         var inventory = V260Inventory.Build(start, defaults.FirstIndex);
@@ -105,8 +106,7 @@ internal static class V260NativeStart
         // Inactive history entries and the unused serializer buffer remain zero.
         MD5.HashData(data, entry.AsSpan(0, 16));
         CharacterCopy.ValidateSlot(entry, owner, true);
-        CreationComparison.CheckBlocks(data, start.Profile, StartCheck.World, age: option.Draft.Age,
-            preset: option.Draft.Appearance, creationOwner: owner);
+        CreationComparison.CheckBlocks(data, start.Profile, StartCheck.World, creationOwner: owner, reviewed: draft);
         var character = new Character(name, (uint)option.Draft.Origin.Level, TimeSpan.Zero);
         if (SaveReader.ReadCharacter(start.Profile) != character)
             throw new InvalidDataException("The generated profile differs from the proposed character.");

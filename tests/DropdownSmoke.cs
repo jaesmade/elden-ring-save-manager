@@ -19,12 +19,34 @@ internal static class DropdownSmoke
         var app = new Application { ThemeMode = ThemeMode.Dark, ShutdownMode = ShutdownMode.OnExplicitShutdown };
 #pragma warning restore WPF0001
         const ulong owner = 76561198000000000;
+        CheckSlider();
         Check(new CreationWindow(1, owner), "Origin", "Body", "Age", "Appearance", "Keepsake");
 
         var roster = new SaveRoster(owner, 260, [new(1, new Character("Test", 9, TimeSpan.Zero)), new(2, null)]);
         var view = new SaveView("test.sl2", null, default, roster, null);
         Check(new TransferWindow(view.Editor, view), "FirstSlot", "Targets");
         app.Shutdown();
+    }
+
+    private static void CheckSlider()
+    {
+        var row = new SliderRow("Test shape", 0, 255, 118, 73);
+        var box = (TextBox)row.FindName("Number");
+        var slider = (Slider)row.FindName("Scale");
+        if (row.Value != 73 || slider.Value != 73) throw new InvalidOperationException("Draft value lost.");
+        foreach (string text in new[] { "", "-1", "256", "5.3", "text" })
+        {
+            box.Text = text;
+            if (row.Value != null) throw new InvalidOperationException($"Accepted {text}.");
+        }
+        box.Text = "0";
+        if (row.Value != 0 || slider.Value != 0) throw new InvalidOperationException("Minimum failed.");
+        slider.Value = 255;
+        if (row.Value != 255 || box.Text != "255") throw new InvalidOperationException("Maximum failed.");
+        row.Reset();
+        if (row.Value != 118 || slider.Value != 118 || box.Text != "118")
+            throw new InvalidOperationException("Reset failed.");
+        Console.WriteLine("Slider, numeric input, validation and preset reset passed.");
     }
 
     private static void Check(Window window, params string[] names)

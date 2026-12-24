@@ -9,6 +9,7 @@ public sealed class V260Appearance
     private V260Appearance() { }
 
     internal const int MarkerSize = 4;
+    internal const int StructureOffset = 0x30, StructureSize = 64;
     internal const int TrailerSize = 11;
     internal const int Size = MarkerSize + V260Start.FaceSize + TrailerSize;
     internal byte[] SlotData { get; } = new byte[Size];
@@ -144,8 +145,10 @@ public sealed class V260Appearance
     public static V260Appearance? FromDraft(CharacterDraft draft)
     {
         byte? body = draft.Body switch { "Type A" => 1, "Type B" => 0, _ => null };
-        return body is byte code && FaceModel(code, draft.Appearance, draft.Age) is int model
-            ? Build(code, model, draft.Appearance) : null;
+        if (body is not byte code || FaceModel(code, draft.Appearance, draft.Age) is not int model) return null;
+        var appearance = Build(code, model, draft.Appearance);
+        draft.Looks.Apply(draft, appearance.SlotData.AsSpan(StructureOffset, StructureSize));
+        return appearance;
     }
 
     internal static V260Appearance Build(byte bodyCode, int faceModel, string? preset = null,
@@ -176,7 +179,7 @@ public sealed class V260Appearance
         "FACE"u8.CopyTo(slot[4..]);
         V260Start.Put(slot, 8, [4, V260Start.FaceSize, faceModel]);
         V260Start.Put(slot, 0x14, template.Models);
-        template.Structure.CopyTo(slot[0x30..]);
+        template.Structure.CopyTo(slot[StructureOffset..]);
         var faceGen = slot.Slice(0x70, 64);
         faceGen[0] = template.FaceGenBase;
         faceGen[5..10].Fill(128);

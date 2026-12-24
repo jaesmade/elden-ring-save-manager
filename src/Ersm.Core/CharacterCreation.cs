@@ -17,12 +17,14 @@ public sealed class CreationTemplate
     internal string? Hash { get; }
     internal ulong Owner { get; }
     public CharacterDraft Options { get; }
+    public IReadOnlyList<AppearanceSlider> Sliders { get; } = [];
 
     private CreationTemplate(ulong owner, V260CreationOption option)
     {
         _native = option;
         Owner = owner;
         Options = option.Draft;
+        Sliders = AppearanceSlider.Catalogue.Where(s => s.Option == option).ToArray();
     }
 
     public static IReadOnlyList<CreationTemplate> NativeStarts(ulong owner) =>
@@ -88,11 +90,13 @@ public sealed class CreationTemplate
         return null;
     }
 
-    internal CharacterPayload Create(int slotNumber, string name, ulong owner, ReadOnlySpan<byte> header)
+    internal CharacterPayload Create(int slotNumber, string name, ulong owner, ReadOnlySpan<byte> header,
+        AppearanceEdits? looks = null)
     {
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
         if (owner != Owner) throw new InvalidDataException("The selected Steam account changed.");
-        if (_native != null) return V260NativeStart.Build(_native, slotNumber, name, owner, header);
+        if (_native != null) return V260NativeStart.Build(_native, slotNumber, name, owner, header, looks);
+        if (looks is { IsEmpty: false }) throw new InvalidDataException("Sample starts keep their original appearance.");
         using var file = File.OpenRead(FilePath!);
         var roster = SaveReader.ReadWithHash(file.Name, out string hash, owner);
         var slot = roster.Slots[SourceSlot - 1];
@@ -124,25 +128,27 @@ public sealed class CreationPreview
     public CreationTemplate Template { get; }
     internal string Before { get; }
 
-    internal CreationPreview(string path, string hash, SaveRoster current, CreationTemplate template, int slot, string name)
+    internal CreationPreview(string path, string hash, SaveRoster current, CreationTemplate template, int slot, string name,
+        AppearanceEdits looks)
     {
         Destination = path;
         Before = hash;
         Current = current;
         Template = template;
         _header = template.IsNative ? RandomNumberGenerator.GetBytes(16) : [];
-        Draft = template.Options with { Name = name, Slot = slot };
+        Draft = template.Options with { Name = name, Slot = slot, Looks = looks };
         var slots = current.Slots.ToArray();
         slots[slot - 1] = new(slot, CreatePayload().Slot.Character);
         Proposed = current with { Slots = Array.AsReadOnly(slots) };
     }
 
-    internal CharacterPayload CreatePayload() => Template.Create(Draft.Slot, Draft.Name, Current.SteamId, _header);
+    internal CharacterPayload CreatePayload() => Template.Create(Draft.Slot, Draft.Name, Current.SteamId, _header, Draft.Looks);
 }
 
 public sealed partial class SaveEditor
 {
-    public CreationPreview PreviewCreation(string expectedHash, int slot, CreationTemplate template, string name)
+    public CreationPreview PreviewCreation(string expectedHash, int slot, CreationTemplate template, string name,
+        AppearanceEdits? looks = null)
     {
         if (slot is < 1 or > SlotCount || template.Owner != SteamId)
             throw new InvalidDataException("Choose a valid slot and a starting save from this Steam account.");
@@ -151,7 +157,7 @@ public sealed partial class SaveEditor
         var target = current.Slots[slot - 1];
         if (target.Character != null) throw new InvalidDataException("Creation requires an empty slot.");
         CharacterCopy.ValidateRosterSlot(CharacterCopy.ReadEntry(file, target), SteamId, false);
-        return new(_profile.FilePath, expectedHash, current, template, slot, name);
+        return new(_profile.FilePath, expectedHash, current, template, slot, name, looks ?? AppearanceEdits.Empty);
     }
 
     public void ExportCreation(CreationPreview preview, string output, bool confirmed) =>
@@ -166,6 +172,8 @@ public sealed partial class SaveEditor
         if (!confirmed || preview.Destination != _profile.FilePath || preview.Current.SteamId != SteamId)
             throw new InvalidDataException("Confirm creation in the selected save.");
         var draft = preview.Draft;
+        if (output == null && !draft.Looks.IsEmpty)
+            throw new InvalidDataException("Custom looks are available for export only.");
         WriteVerified(preview.Before, output, game, (current, temp) =>
         {
             if (current.Slots[draft.Slot - 1].Character != null)
@@ -176,7 +184,7 @@ public sealed partial class SaveEditor
             string hash = CharacterCopy.Stage(payload, SteamId, _profile.FilePath, draft.Slot, temp, creating: true);
             if (CreationComparison.VerifyRoster(_profile.FilePath, temp, draft.Slot) != 0)
                 throw new InvalidDataException("Unexpected global changes after the profile table.");
-            CreationComparison.VerifyPreset(temp, draft.Slot, StartCheck.World, draft.Appearance, draft.Age);
+            CreationComparison.VerifyDraft(temp, draft);
             return hash;
         }, staged);
     }

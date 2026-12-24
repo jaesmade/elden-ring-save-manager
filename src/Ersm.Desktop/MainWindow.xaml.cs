@@ -170,8 +170,9 @@ public partial class MainWindow : Window
                 if (creation.ShowDialog() == true && creation.SelectedTemplate is { } template)
                 {
                     string name = creation.CharacterName;
+                    var looks = creation.Looks;
                     await RunEditAsync(async () => new TransferWindow(editor,
-                        await Task.Run(() => editor.PreviewCreation(hash, number, template, name))));
+                        await Task.Run(() => editor.PreviewCreation(hash, number, template, name, looks))));
                 }
                 break;
             case "Copy":

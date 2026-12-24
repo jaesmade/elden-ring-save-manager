@@ -1,6 +1,7 @@
 using Ersm.Core;
 
 bool keepsakes = args is ["--keepsakes", _];
+bool looks = args is ["--looks", _, _, _, _, _];
 bool verify = args is ["--verify-start", _, _, ..];
 int? faceModel = null;
 string preset = "Warrior";
@@ -25,13 +26,14 @@ StartCheck? check = args switch
     ["--verify-start", _, _, "--world"] => StartCheck.World,
     _ => null
 };
-bool compare = args is [not ("--verify-start" or "--keepsakes"), _, _]
-    or [not ("--verify-start" or "--keepsakes"), _, _, "--variants" or "--roster"];
+bool compare = args is [not ("--verify-start" or "--keepsakes" or "--looks"), _, _]
+    or [not ("--verify-start" or "--keepsakes" or "--looks"), _, _, "--variants" or "--roster"];
 int slot = 0;
-if (!keepsakes && ((check == null && !compare) || !int.TryParse(args[2], out slot)))
+if (!keepsakes && !looks && ((check == null && !compare) || !int.TryParse(args[2], out slot)))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants|--roster]");
     Console.Error.WriteLine("       Ersm.CompareCreation --keepsakes <fresh.sl2>");
+    Console.Error.WriteLine("       Ersm.CompareCreation --looks <fresh.sl2> <defaultSlot=value> <minSlot=value> <maxSlot=value> <checkSlot=value>");
     Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance [preset] <age> | --appearance <model>]");
     Console.Error.WriteLine("       Warrior (default), Truth-Seeker and Aristocrat support Young, Mature and Aged for both body types.");
     return 1;
@@ -39,6 +41,16 @@ if (!keepsakes && ((check == null && !compare) || !int.TryParse(args[2], out slo
 
 try
 {
+    if (looks)
+    {
+        static SliderSample Parse(string pair) => pair.Split('=') is [var number, var text]
+            && int.TryParse(number, out int index) && int.TryParse(text, out int value)
+            ? new(index, value) : throw new InvalidDataException("Use slot=value for each capture.");
+
+        int index = AppearanceComparison.FindStructureIndex(args[1], Parse(args[2]), Parse(args[3]), Parse(args[4]), Parse(args[5]));
+        Console.WriteLine($"Structure[{index}] matches all four values. Both face copies, trailer and fresh starts verified.");
+        return 0;
+    }
     if (keepsakes)
     {
         var rows = KeepsakeComparison.Read(args[1]);

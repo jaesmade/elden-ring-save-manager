@@ -17,6 +17,7 @@ public partial class CreationWindow : Window
     private CharacterDraft? _draft;
     public CreationTemplate? SelectedTemplate { get; private set; }
     public string CharacterName => DraftName.Text;
+    public AppearanceEdits Looks { get; private set; } = AppearanceEdits.Empty;
 
     public CreationWindow(int slot, ulong owner)
     {
@@ -25,7 +26,7 @@ public partial class CreationWindow : Window
         _owner = owner;
         Heading.Text = $"Create character   ·   Slot {slot:D2}";
         foreach (var choice in new[] { Origin, Body, Age, Appearance, Keepsake })
-            choice.SelectionChanged += (_, _) => FilterChoices();
+            choice.SelectionChanged += ChangeOption;
         DraftName.TextChanged += (_, _) => ValidateDraft();
         Loaded += (_, _) => DraftName.Focus();
         ShowNativeStarts();
@@ -48,12 +49,44 @@ public partial class CreationWindow : Window
     {
         var dialog = new OpenFolderDialog { Title = "Choose your folder of fresh .sl2 saves" };
         if (_folder != null) dialog.InitialDirectory = _folder;
-        if (dialog.ShowDialog(this) == true) await LoadStartsAsync(dialog.FolderName);
+        if (dialog.ShowDialog(this) == true && DiscardLooks()) await LoadStartsAsync(dialog.FolderName);
+    }
+
+    private void CustomizeLooks(object sender, RoutedEventArgs e)
+    {
+        if (_draft == null || SelectedTemplate is not { Sliders.Count: > 0 } template) return;
+        var window = new LooksWindow(_draft, template.Sliders) { Owner = this };
+        if (window.ShowDialog() != true) return;
+        Looks = window.Result;
+        ValidateDraft();
+    }
+
+    private bool DiscardLooks()
+    {
+        if (Looks.IsEmpty) return true;
+        if (MessageBox.Show(this, "Changing starting options will reset your custom looks. Continue?",
+            "Reset custom looks?", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
+            != MessageBoxResult.Yes) return false;
+        Looks = AppearanceEdits.Empty;
+        return true;
+    }
+
+    private void ChangeOption(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updating) return;
+        if (DiscardLooks()) FilterChoices();
+        else
+        {
+            _updating = true;
+            try { ((ComboBox)sender).SelectedItem = e.RemovedItems[0]; }
+            finally { _updating = false; }
+        }
     }
 
     private async Task LoadStartsAsync(string folder)
     {
         ChooseFolder.IsEnabled = UseNative.IsEnabled = Fields.IsEnabled = Review.IsEnabled = CopyDraft.IsEnabled = false;
+        Customize.Visibility = Visibility.Collapsed;
         UseNative.Visibility = Visibility.Visible;
         ChooseFolder.Content = "Choose folder…";
         SourceInfo.Text = "Checking fresh saves for this Steam account…";
@@ -113,9 +146,11 @@ public partial class CreationWindow : Window
     {
         string? error = CharacterDraft.NameError(DraftName.Text);
         var source = SelectedTemplate;
-        _draft = source == null ? null : source.Options with { Slot = _slot, Name = CharacterName };
+        _draft = source == null ? null : source.Options with { Slot = _slot, Name = CharacterName, Looks = Looks };
+        Customize.Visibility = source is { Sliders.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         Feedback.Text = source == null ? "" : error ?? $"{DraftName.Text.Length} / 16 UTF-16 units";
         StartSummary.Text = source == null ? "" :
+            !Looks.IsEmpty ? "Custom looks · Export only. Reset all sliders to use the preset." :
             source.IsNative ? "New start · 0s playtime. Review the roster before saving." :
             $"Inherits the starting world and {source.Playtime.TotalSeconds:0}s playtime from {Path.GetFileName(source.FilePath)}, slot {source.SourceSlot:D2}.";
         StartSummary.ToolTip = source?.FilePath;
@@ -131,7 +166,7 @@ public partial class CreationWindow : Window
     private void PreviewAppearance(CharacterDraft? draft)
     {
         var appearance = draft == null ? null : V260Appearance.FromDraft(draft);
-        AppearanceSummary.Text = draft == null ? "" : $"{draft.Body} · {draft.Appearance} · {draft.Age}";
+        AppearanceSummary.Text = draft == null ? "" : $"{draft.Body} · {draft.Appearance} · {draft.Age}{draft.LooksSummary}";
         Palette.Visibility = appearance == null ? Visibility.Collapsed : Visibility.Visible;
         if (appearance == null)
         {

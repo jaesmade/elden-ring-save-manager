@@ -37,6 +37,9 @@ public sealed record CharacterDraft(int Slot, string Name, StartingClass Origin,
     string Body, string Appearance, string Keepsake)
 {
     public string Age { get; init; } = "Young";
+    public AppearanceEdits Looks { get; init; } = AppearanceEdits.Empty;
+    internal CharacterDraft StartingOptions => this with { Name = "", Slot = 0, Looks = AppearanceEdits.Empty };
+    public string LooksSummary => Looks.IsEmpty ? "" : Environment.NewLine + Looks.Summary;
 
     public static string? NameError(string name)
     {
@@ -53,7 +56,7 @@ public sealed record CharacterDraft(int Slot, string Name, StartingClass Origin,
 
     public string Summary => $"""
         Slot {Slot:D2} · {Name} · {Origin.Name} · Level {Origin.Level}
-        {Body} · {Appearance} · {Age} · Keepsake: {Keepsake}
+        {Body} · {Appearance} · {Age} · Keepsake: {Keepsake}{LooksSummary}
         Vigor {Origin.Vigor} · Mind {Origin.Mind} · Endurance {Origin.Endurance}
         Strength {Origin.Strength} · Dexterity {Origin.Dexterity} · Intelligence {Origin.Intelligence}
         Faith {Origin.Faith} · Arcane {Origin.Arcane}

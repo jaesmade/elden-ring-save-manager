@@ -114,6 +114,16 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --keeps
 
 Compare characters with identical starting settings apart from name and keepsake. The report excludes standard flasks, weapons and armor. A candidate alone cannot prove which option granted an item. The captured Warrior has code 3, one item with handle `0xB000271A` and a matching history record. The [item ID list](https://github.com/Deskete/EldenRingResources/blob/main/ITEM%20IDS%20Elden%20Ring.txt) identifies goods ID 10010 as Golden Seed.
 
+### Compare a facial slider
+
+Use the [four-character capture instructions](PLAN.md#first-capture-and-field-mapping) for a disposable v260 save. Run the read-only comparison with four `slot=value` pairs in preset, minimum, maximum and independent check order. Replace the example numbers with the actual slot numbers and displayed values.
+
+~~~powershell
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --looks artifacts/CreationSamples/20_CustomLooks.sl2 1=118 2=0 3=255 4=73
+~~~
+
+The tool checks fresh Type A, Young Vagabonds with Warrior appearance, default voice and no keepsake. It looks for one directly stored structure byte, predicts the fourth face and verifies each load-screen profile, the complete appearance block and starting world. A linked change or a mismatch fails the check. The result is a candidate for development. The editor only shows controls registered for a tested native start. No in-game slider has been registered yet.
+
 ### Compare fresh characters
 
 To check one fresh v260 character against the observed starting defaults, run the read-only verifier with the occupied slot number.

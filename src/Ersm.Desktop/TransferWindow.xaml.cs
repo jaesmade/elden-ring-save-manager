@@ -18,11 +18,11 @@ public partial class TransferWindow : Window
     public string? ResultMessage { get; private set; }
     public string? DestinationPath { get; }
 
-    private TransferWindow(SaveEditor editor, string destination)
+    private TransferWindow(SaveEditor editor, string destination, bool exportOnly = false)
     {
         _saveFileName = editor.SaveFileName;
         InitializeComponent();
-        if (editor.CanApply)
+        if (editor.CanApply && !exportOnly)
         {
             DestinationPath = destination;
             Apply.Visibility = Visibility.Visible;
@@ -31,7 +31,8 @@ public partial class TransferWindow : Window
         }
         else
         {
-            Notice.Text = "Export creates a new file and leaves the original untouched.";
+            Notice.Text = exportOnly ? "Custom looks are export-only. Check the new character offline in game."
+                : "Export creates a new file and leaves the original untouched.";
             Export.Background = (System.Windows.Media.Brush)FindResource("Gold");
             Export.Foreground = Background;
         }
@@ -71,7 +72,8 @@ public partial class TransferWindow : Window
         });
     }
 
-    public TransferWindow(SaveEditor editor, CreationPreview preview) : this(editor, preview.Destination)
+    public TransferWindow(SaveEditor editor, CreationPreview preview)
+        : this(editor, preview.Destination, exportOnly: !preview.Draft.Looks.IsEmpty)
     {
         var draft = preview.Draft;
         Title = "ERSM  •  Create character";
@@ -83,7 +85,7 @@ public partial class TransferWindow : Window
         Source.ToolTip = preview.Destination;
         SlotPickers.Visibility = SlotCards.Visibility = Visibility.Collapsed;
         DeletionSummary.Visibility = RosterComparison.Visibility = Visibility.Visible;
-        DeletionSummary.Text = $"{draft.Origin.Name}   ·   {draft.Body}   ·   {draft.Appearance}   ·   {draft.Age}   ·   Keepsake {draft.Keepsake}";
+        DeletionSummary.Text = $"{draft.Origin.Name}   ·   {draft.Body}   ·   {draft.Appearance}   ·   {draft.Age}   ·   Keepsake {draft.Keepsake}{draft.LooksSummary}";
         ShowRosters(preview.Current, preview.Proposed, draft.Slot);
         string summary = preview.Template.IsNative
             ? $"Native start · v260 with DLC · Slot {draft.Slot:D2} · 0s playtime"

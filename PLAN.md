@@ -42,27 +42,27 @@ For the next comparison, retain the exported save and a copy after the game has 
 - Hero, Astrologer, Prophet, Prisoner, Confessor, Idus Knight and Heavy Knight now support Type A, Young, Warrior appearance and no keepsake. Confirm the generated starts in game, including memorized spells, both knights' gear and an untouched character.
 - Keep the picker limited to verified combinations. Check that selections survive review, saving and reloading without a sample folder.
 
-### Next in native creation · custom looks
+### In development · custom looks
 
-Start from a supported preset in **Create character** and choose **Customize looks…**. Verify one facial slider from draft through in-game reload. Preserve all supported preset combinations and keep native creation independent of a sample folder.
+The editor, draft, export and [read-only comparison](README.md#compare-a-facial-slider) support single-byte facial structure fields. Synthetic tests cover the pipeline. **Customize looks…** stays hidden until the first in-game mapping is verified. Native creation remains independent of a sample folder.
 
-#### Later capture and field mapping
+#### First capture and field mapping
 
-Use one disposable v260 save, suggested filename `CustomLooks.sl2`. Create four fresh Vagabonds with Type A, Young, Warrior appearance and no keepsake. Reapply those defaults before each character. Leave voice, colors and all other controls unchanged. Use the **same numeric nose slider** for all three edits.
+Use one disposable v260 save, suggested filename `20_CustomLooks.sl2`. Create four fresh Vagabonds with Type A, Young, Warrior appearance and no keepsake. Reapply those defaults before each character. Leave voice, colors and all other controls unchanged. Use the **same numeric nose slider** for all three edits.
 
 | Suggested name | Change from the preset |
 | --- | --- |
 | NoseDefault | None. Record the default slider value. |
 | NoseLow | Set the slider to its minimum. |
 | NoseHigh | Set it to its maximum. |
-| NoseCheck | Choose a value between the extremes that differs from the default. |
+| NoseCheck | Choose 73 or another value between the extremes that differs from the default. |
 
 Record the exact in-game label, displayed values, slot numbers, build and DLC. Note any other control the game adjusts automatically. Keep the save and screenshots out of Git. These captures are development inputs only.
 
-1. Extend the [creation comparison tool](README.md#compare-fresh-characters) to compare the appearance block and corresponding profile data by slot. Identify the changed bytes from the default and extremes. Predict the fourth character's values before comparing them. Investigate any linked changes instead of guessing from byte order.
+1. Run the read-only `--looks` check with the four slots and displayed values. It predicts the fourth face using the baseline and the two extremes. Investigate any linked changes before enabling the control.
 2. Record each proven control's label, range, step, preset default, encoding, linked fields and supported combinations. Expose it only for verified combinations. Repeat with a second body type or preset before extending support.
 
-#### Editor and generation
+#### Editor and generation · implemented for synthetic controls
 
 - Pair each slider with an exact numeric input, keyboard controls, the preset value and an individual reset. Include **Reset all**, **Apply to draft** and **Cancel**. Show changed values in **Copy build** and the creation review. Recheck compatibility when the class, body, age or preset changes and warn before discarding edits.
 - Store validated overrides separately from the base preset in `CharacterDraft`. Carry an immutable copy through `CreationPreview` into `V260NativeStart`. Apply them in `V260Appearance` before producing the slot and load-screen face. Sample-based creation keeps its existing appearance.

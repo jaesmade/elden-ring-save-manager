@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Prepare custom appearance sliders
+
+- Added a read-only `--looks` comparison for four fresh characters in one save. It tests a predicted value against the fourth face and checks for linked changes.
+- Added sliders, exact input, reset controls and a draft review for native creation. The first control stays hidden pending an in-game capture.
+- Tested custom exports on synthetic saves. ERSM checks the reviewed slot, load-screen face and appearance trailer. Custom drafts remain export-only while preset creation retains its existing Steam support.
+
 ### 2026-12-24 · Add the remaining five base classes and both knights
 
 - Enabled Hero, Astrologer, Prophet, Prisoner, Confessor, Idus Knight and Heavy Knight with the captured Type A, Young, Warrior appearance and no keepsake. The editor now offers 38 combinations across 12 classes.
