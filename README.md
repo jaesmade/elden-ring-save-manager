@@ -52,7 +52,7 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 On an empty v260 slot, choose **Create…**. Select a name, class, body type, age, appearance preset and keepsake. **Copy build** copies a text summary for reference in the game. Closing discards the draft. This preview cannot create a playable slot or write to a save.
 
-Choose the **Warrior** appearance preset with either body type and any starting class to preview the default skin, hair and eye colors. Hover over a swatch for its RGB values. Each body type has its own defaults. Young, Mature and Aged use different face models and share the same colors within a body type. Other presets remain available as text drafts.
+Preview the default skin, hair and eye colors for **Warrior** at every age and body type, or **Truth-Seeker** with **Type A** and **Young**. Choose any starting class and hover over a swatch for its RGB values. Other combinations remain available as text drafts.
 
 The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
 
@@ -84,19 +84,21 @@ dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verif
 
 The verifier walks the variable-length item and projectile lists. It takes the name, class and option codes, elapsed time and appearance from the character entry. It rebuilds the player block, equipped item IDs and load-screen profile in memory and checks them byte for byte. Exit code 0 means those regions matched. Code 1 reports a mismatch, unsupported input or invalid save. An ordinary character with progress can differ from the starting defaults.
 
-Use `--appearance` with an age to generate the default Warrior appearance independently for the slot's body type. It checks the full 303-byte slot structure, including override settings, and the 288-byte load-screen copy. The [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#appearance-facedata) describes the field layout.
+Use `--appearance` with a preset and age to generate the default appearance independently for the slot's body type. An age alone selects Warrior. The check covers the full 303-byte slot structure, including override settings, and the 288-byte load-screen copy. The [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#appearance-facedata) describes the field layout.
 
 ~~~powershell
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --appearance Mature
+dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 10 --world --appearance Truth-Seeker Young
 ~~~
 
-Age names are case-insensitive. Numeric models must match the selected character's body type. The comparison assumes default sliders. Specify the actual slot number when checking several characters in one save.
+Preset and age names are case-insensitive. A numeric model such as `--appearance 140` must match the selected character's body type. The comparison assumes default sliders. Specify the actual slot number when checking several characters in one save.
 
-| Warrior age | Type A (body code 1) | Type B (body code 0) |
+| Preset and age | Type A (body code 1) | Type B (body code 0) |
 | --- | --- | --- |
-| Young | 0 | 10 |
-| Mature | 1 | 11 |
-| Aged | 2 | 12 |
+| Warrior Young | 0 | 10 |
+| Warrior Mature | 1 | 11 |
+| Warrior Aged | 2 | 12 |
+| Truth-Seeker Young | 140 | Unverified |
 
 Add `--inventory` for a stricter check of the 5,120 item records, equipped references, starting inventory, projectile list and empty storage.
 

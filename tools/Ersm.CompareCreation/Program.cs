@@ -2,11 +2,18 @@ using Ersm.Core;
 
 bool verify = args is ["--verify-start", _, _, ..];
 int? faceModel = null;
-string? warriorAge = null;
-if (verify && args is [.., "--appearance", var input] && args.Length >= 5)
+string preset = "Warrior";
+string? age = null;
+if (verify && args is [.., "--appearance", var name, var label] && args.Length >= 6)
+{
+    preset = name;
+    age = label;
+    args = args[..^3];
+}
+else if (verify && args is [.., "--appearance", var input] && args.Length >= 5)
 {
     if (int.TryParse(input, out int model)) faceModel = model;
-    else warriorAge = input;
+    else age = input;
     args = args[..^2];
 }
 StartCheck? check = args switch
@@ -21,7 +28,8 @@ bool compare = args is [not "--verify-start", _, _] or [not "--verify-start", _,
 if ((check == null && !compare) || !int.TryParse(args[2], out int slot))
 {
     Console.Error.WriteLine("Usage: Ersm.CompareCreation <first.sl2> <second.sl2> <slot 1-10> [--variants]");
-    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance <Young|Mature|Aged|0|1|2|10|11|12>]");
+    Console.Error.WriteLine("       Ersm.CompareCreation --verify-start <fresh.sl2> <slot 1-10> [--inventory|--history|--world] [--appearance [preset] <age> | --appearance <model>]");
+    Console.Error.WriteLine("       Warrior (default) supports Young, Mature and Aged. Truth-Seeker supports Type A Young.");
     return 1;
 }
 
@@ -29,9 +37,11 @@ try
 {
     if (check is StartCheck level)
     {
-        byte id = CreationComparison.VerifyStart(args[1], slot, level, faceModel, warriorAge);
+        byte id = age == null
+            ? CreationComparison.VerifyStart(args[1], slot, level, faceModel)
+            : CreationComparison.VerifyPreset(args[1], slot, level, preset, age);
         Console.WriteLine($"Slot {slot:D2}, class ID {id}. Player data, equipped IDs and profile match.");
-        if (warriorAge != null) Console.WriteLine($"Generated {warriorAge} Warrior appearance matches the slot and profile.");
+        if (age != null) Console.WriteLine($"Generated {age} {preset} appearance matches the slot and profile.");
         if (faceModel.HasValue) Console.WriteLine($"Generated face model {faceModel} matches the slot and profile.");
         if (level >= StartCheck.Inventory) Console.WriteLine("Item table, equipment links, starting inventory and storage match.");
         if (level >= StartCheck.History) Console.WriteLine("Gestures, starting region and active item history match.");

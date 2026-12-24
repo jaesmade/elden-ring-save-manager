@@ -4,6 +4,11 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate the Young Type A Truth-Seeker preset
+
+- Added Truth-Seeker model 140, face and body settings, and color swatches. The desktop draft and read-only verifier share the same preset definitions. The verifier accepts a preset and age, an age alone for Warrior, or a numeric model.
+- The new appearance matched both slot 10 and its load-screen profile. All 16 fresh characters passed the world and inventory checks, including 14 with independently generated appearances. The Release build, 109 tests and an offscreen desktop check passed. Other Truth-Seeker combinations remain text-only.
+
 ### 2026-12-24 · Verify an alternate Vagabond inventory order
 
 - A fresh slot 10 character had the same Vagabond gear with all twelve inventory order values shifted by 128 and two different counters. The generator reconstructs this layout independently of the appearance preset.
