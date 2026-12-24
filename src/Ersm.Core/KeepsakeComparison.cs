@@ -58,12 +58,15 @@ public static class KeepsakeComparison
     private static List<KeepsakeItem> ReadCandidates(ReadOnlySpan<byte> player, HashSet<uint> history)
     {
         uint count = ReadUInt32LittleEndian(player[V260Inventory.InventoryCount..]);
+        uint keys = ReadUInt32LittleEndian(player[V260Inventory.KeyCount..]);
         // Only the initial compact inventory supported by the fresh-start writer.
-        if (count > V260Inventory.InitialEntries) throw new InvalidDataException("Expected a fresh starting inventory.");
+        if (count > V260Inventory.InitialEntries || keys > 1)
+            throw new InvalidDataException("Expected a fresh starting inventory.");
         var items = new List<KeepsakeItem>();
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count + keys; i++)
         {
-            var item = player[(V260Inventory.InventoryEntries + i * 12)..];
+            int offset = i == count ? V260Inventory.KeyEntries : V260Inventory.InventoryEntries + i * 12;
+            var item = player[offset..];
             uint handle = ReadUInt32LittleEndian(item);
             // Skip the two standard flasks and allocated weapons/armor.
             if (handle is 0xB0000073 or 0xB00000A6 || handle >> 28 is 8 or 9) continue;

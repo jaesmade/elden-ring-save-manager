@@ -4,7 +4,7 @@ namespace Ersm.Core;
 
 // Only fields shared by the observed v260 starts. Menu settings, inactive
 // history records and event flags are deliberately outside this initializer.
-internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems)
+internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] ActiveItems, byte Gift)
 {
     private const int GestureSlots = 64;
     internal const int GesturesAndRegionSize = GestureSlots * 4 + 8;
@@ -49,7 +49,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
             WriteInt32LittleEndian(active.AsSpan(offset + 4), 1);
             offset += 8;
         }
-        return new(gestures, active);
+        return new(gestures, active, start.Player[0xBB]);
     }
 
     internal void Verify(ReadOnlySpan<byte> afterStorage, bool checkWorld = false, ulong? creationOwner = null)
@@ -71,7 +71,7 @@ internal sealed record V260StartingHistory(byte[] GesturesAndRegion, byte[] Acti
         if (!world[historyOffset..].StartsWith(ActiveItems))
             throw new InvalidDataException("Active item history differs from starting defaults.");
         if (checkWorld)
-            V260StartingWorld.Verify(world[tutorials..]);
+            V260StartingWorld.Verify(world[tutorials..], Gift);
         if (creationOwner is ulong owner)
         {
             // Check the native version tuple and owner at their structural offset.

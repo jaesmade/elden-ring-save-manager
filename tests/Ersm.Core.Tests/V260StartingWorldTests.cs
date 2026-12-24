@@ -12,6 +12,22 @@ public class V260StartingWorldTests
     private const int Network = Spawn + 80;
     private const int Weather = Network + 131072;
 
+    [Fact]
+    public void PotFlagsAreRequiredOnlyForThePotStart()
+    {
+        var data = V260StartingWorld.Build(Start, 5);
+        V260StartingWorld.Verify(data, 5);
+        Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data, 6));
+        foreach (int bit in new[] { 1460, 9560, 9561, 16150, 16170, 16180 })
+        {
+            byte mask = (byte)(128 >> (bit % 8));
+            Assert.NotEqual(0, data[Events + bit / 8] & mask);
+            data[Events + bit / 8] ^= mask;
+            Assert.Throws<InvalidDataException>(() => V260StartingWorld.Verify(data, 5));
+            data[Events + bit / 8] ^= mask;
+        }
+    }
+
     [Theory]
     [InlineData(9800, true, false)]
     [InlineData(9800, true, true)]

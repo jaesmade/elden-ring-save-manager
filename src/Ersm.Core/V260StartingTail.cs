@@ -38,10 +38,12 @@ internal static class V260StartingTail
         WriteUInt32LittleEndian(output[28..], Equipment(start.Equipment, [0, 2, 4, 1, 3, 5, 6, 8, 7, 9]));
         WriteUInt32LittleEndian(output[32..], Equipment(start.Equipment, [12, 13, 14, 15, 17, 18, 19, 20, 21]));
 
-        // All supported starts have ten empty quick items, the first pouch
-        // slot set to item 115, five empty pouch slots and fourteen empty spells.
+        // Ten quick items followed by six pouch slots. The checksum uses
+        // untagged item IDs even though the inventory stores handles.
         Span<byte> items = stackalloc byte[16 * 4];
         items.Fill(0xFF);
+        if (start.Keepsake is { Slot: V260Keepsake.Placement.QuickItem } quick)
+            WriteUInt32LittleEndian(items, quick.ItemId);
         WriteInt32LittleEndian(items[40..], 115);
         WriteUInt32LittleEndian(output[36..], Checksum(items));
         items.Fill(0xFF);

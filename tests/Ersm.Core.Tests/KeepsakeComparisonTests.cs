@@ -5,14 +5,35 @@ namespace Ersm.Core.Tests;
 
 public sealed class KeepsakeComparisonTests : EditorFixture
 {
-    private int AddStart(int slot, string name, byte id)
+    private int AddStart(int slot, string name, byte id, byte? gift = null)
     {
-        var option = V260CreationOption.All.First(t => t.ClassId == id);
+        var option = V260CreationOption.All.First(t => t.ClassId == id && (gift == null || t.Gift == gift));
         var payload = V260NativeStart.Build(option, slot, name, Profile.SteamId, new byte[16]);
         Save.Bytes[Flag(slot)] = 1;
         payload.Entry.CopyTo(Save.Bytes, Entry(slot));
         payload.Profile.CopyTo(Save.Bytes, SaveLayout.Profile(slot));
         return Entry(slot) + 16 + CreationComparison.PlayerOffset(payload.Entry.AsSpan(16));
+    }
+
+    [Fact]
+    public void IdentifiesAllTenChoicesInOneSaveIncludingKeyItems()
+    {
+        for (byte code = 0; code <= 9; code++) AddStart(code + 1, $"K{code}", 0, code);
+        Save.Write(Profile.FilePath);
+        var rows = KeepsakeComparison.Read(Profile.FilePath);
+        Assert.Equal(10, rows.Count);
+        Assert.Empty(rows[0].Items);
+        uint[] quantities = [0, 1, 1, 1, 1, 3, 2, 5, 5, 1];
+        for (byte code = 1; code <= 9; code++)
+        {
+            Assert.Equal(code, rows[code].Code);
+            var item = Assert.Single(rows[code].Items);
+            Assert.True(item.InHistory);
+            Assert.Equal(quantities[code], item.Quantity);
+        }
+        Assert.Equal(0xB000251Cu, rows[5].Items[0].Handle);
+        Assert.Equal(0xB0001F40u, rows[6].Items[0].Handle);
+        Assert.Equal(10, CreationTemplate.Discover(Path.GetDirectoryName(Profile.FilePath)!, Profile.SteamId).Count);
     }
 
     [Fact]

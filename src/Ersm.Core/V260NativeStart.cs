@@ -20,6 +20,8 @@ internal sealed record V260CreationOption(CharacterDraft Draft, byte ClassId, by
             byte voice = body == 1 && preset == "Aristocrat" ? (byte)2 : (byte)0;
             yield return Option(0, body, preset, age, voice, 0);
         }
+        for (byte gift = 1; gift <= 9; gift++)
+            yield return Option(0, 1, "Warrior", "Young", 0, gift);
         yield return Option(1, 1, "Warrior", "Young", 0, 3);
         yield return Option(3, 1, "Warrior", "Aged", 0, 0);
         yield return Option(7, 1, "Warrior", "Young", 0, 0);
@@ -83,7 +85,7 @@ internal static class V260NativeStart
         Append(ref remaining, V260StartingMenu.Build(defaults.MapTop, defaults.MapRight));
         history.ActiveItems.CopyTo(remaining[..V260StartingHistory.HistorySize]);
         remaining = remaining[V260StartingHistory.HistorySize..];
-        Append(ref remaining, V260StartingWorld.Build(defaults.World));
+        Append(ref remaining, V260StartingWorld.Build(defaults.World, option.Gift));
         Append(ref remaining, V260StartingTail.Build(start, owner));
 
         // Inactive history entries and the unused serializer buffer remain zero.

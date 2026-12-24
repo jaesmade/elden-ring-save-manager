@@ -13,6 +13,8 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     internal const int InventoryCount = 0x3A4;
     internal const int InventoryEntries = 0x3A8;
     internal const int InitialEntries = 26;
+    internal const int KeyCount = 0x81A8;
+    internal const int KeyEntries = KeyCount + 4;
     internal const int StorageSize = 0x6010;
     private const uint Empty = uint.MaxValue;
     internal enum Allocation
@@ -22,10 +24,11 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     }
 
     // These are the observed order fields for occupied inventory entries.
-    // Keep the Warrior's extra item scoped to its captured keepsake.
+    // The Vagabond's twelve original entries shift together ahead of the gift.
     private static uint[] Order(byte classId, byte keepsake) => (classId, keepsake) switch
     {
         (0, 0) => [235, 237, 239, 241, 243, 245, 246, 248, 251, 253, 255, 257],
+        (0, _) => VagabondOrder(V260Keepsake.FromCode(keepsake)),
         (1, 3) => [433, 435, 437, 438, 441, 443, 444, 446, 449, 451, 453, 455, 457],
         (2, 0) => [363, 365, 367, 369, 371, 372, 374, 376, 379, 381, 383, 385],
         (3, 0) => [239, 241, 243, 245, 247, 249, 250, 252, 255, 257, 259, 261, 263],
@@ -35,10 +38,20 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         _ => throw new InvalidDataException("Unverified starting inventory for this class and keepsake.")
     };
 
+    private static uint[] VagabondOrder(V260Keepsake gift)
+    {
+        var order = Order(0, 0);
+        uint shift = gift.Order - 2 - order[^1];
+        for (int i = 0; i < order.Length; i++) order[i] += shift;
+        return gift.Slot == V260Keepsake.Placement.KeyItem ? order : [.. order, gift.Order];
+    }
+
     internal static V260Inventory ForComparison(V260Start start, ReadOnlySpan<byte> playerToFace, ReadOnlySpan<byte> table)
     {
         uint firstHandle = ReadUInt32LittleEndian(playerToFace[EquippedHandles..]);
         int index = (int)(firstHandle & 0xFFFF);
+        if (start.Player[0xB7] == 0 && start.Player[0xBB] != 0 && firstHandle >> 16 is >= 0x8081 and <= 0x8087)
+            return Build(start, index, Allocation.Standard, new CapturedPositions(table, playerToFace));
         bool alternate = ReadUInt32LittleEndian(playerToFace[(InventoryEntries + 8)..]) == 363;
         ReadOnlySpan<Allocation> layouts = (start.Player[0xB7], firstHandle >> 16) switch
         {
@@ -61,6 +74,9 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
     }
 
     internal static V260Inventory Build(V260Start start, int firstIndex, Allocation allocation = Allocation.Standard)
+        => Build(start, firstIndex, allocation, null);
+
+    private static V260Inventory Build(V260Start start, int firstIndex, Allocation allocation, CapturedPositions? positions)
     {
         byte classId = start.Player[0xB7];
         var order = Order(classId, start.Player[0xBB]);
@@ -79,10 +95,13 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         if (allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder)
             for (int i = 0; i < order.Length; i++) order[i] += 128;
 
-        uint[] projectiles = classId switch
+        var gift = start.Keepsake;
+        uint[] projectiles = start.Player[0xBB] switch
         {
-            1 => [50000000, 50010000, 52000000, 52020000, 0x40000BAE],
-            3 => [50000000, 50010000, 50030000, 52000000, 52020000],
+            2 or 6 or 8 => [50000000, 50010000, 52000000, 52020000, 0x4000033E, 0x40000BAE, 0x40000D16],
+            3 or 4 or 5 => [50000000, 50010000, 52000000, 52020000, 0x40000BAE],
+            7 => [50000000, 50010000, 52000000, 52020000, 0x40000BAE, 0x40000D16],
+            _ when classId == 3 => [50000000, 50010000, 50030000, 52000000, 52020000],
             _ => [50000000, 50010000, 52000000, 52020000]
         };
         int equipped = ProjectileCount + 4 + 8 * projectiles.Length;
@@ -98,7 +117,7 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
         int used = 0;
         AddEntry(0xB0000073, 1);
         AddEntry(0xB00000A6, 1);
-        var items = new ItemTableBuilder(firstIndex + cycle * ItemCount);
+        var items = new ItemTableBuilder(firstIndex + cycle * ItemCount, positions);
         for (int slot = 0; slot < 16; slot++)
         {
             uint id = ReadUInt32LittleEndian(start.Equipment.AsSpan(slot * 4));
@@ -110,18 +129,42 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
             Set(equipped + slot * 4, tagged);
             AddEntry(handle, id switch { 50000000 => 20, 50010000 => 10, 50030000 => 30, _ => 1 });
         }
-        if (start.Keepsake is { Quantity: > 0 } gift) AddEntry(gift.Handle, gift.Quantity);
+        bool keyItem = gift.Slot == V260Keepsake.Placement.KeyItem;
+        uint giftIndex = 0x180u + (uint)used;
+        if (gift.Quantity > 0 && !keyItem) AddEntry(gift.Handle, gift.Quantity);
         if (used != order.Length) throw new InvalidDataException("Unexpected starting item count.");
         Set(InventoryCount, (uint)used);
-        for (int i = used; i < InitialEntries; i++) Set(InventoryEntries + i * 12 + 8, 1);
+        for (int i = used; i < InitialEntries; i++)
+            if (!keyItem || i != 16) Set(InventoryEntries + i * 12 + 8, 1);
         for (int i = 0; i < 3; i++) Set(0x81B4 + i * 12, 1);
-        Set(0x93AC, classId is 1 or 2 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
+        if (keyItem)
+        {
+            Set(KeyCount, 1);
+            Set(KeyEntries, gift.Handle);
+            Set(KeyEntries + 4, gift.Quantity);
+            Set(KeyEntries + 8, gift.Order);
+        }
+        if (start.Player[0xBB] == 2) Set(KeyEntries + 8, 0);
+        Set(0x93AC, keyItem ? 0x18Eu : gift.Quantity > 0 || classId == 2 || allocation is Allocation.AlternateOrder or Allocation.ThirdCycleAlternateOrder
             ? 0x18Fu : 0x193u);
-        Set(0x93B0, (order[^1] + 1) / 2);
+        Set(0x93B0, ((keyItem ? gift.Order : order[^1]) + 1) / 2);
 
         // Empty spells, quick items, projectile list and the second equipment list.
         for (int offset = 0x93B4; offset <= 0x9474; offset += 8) Set(offset, Empty);
         Set(0x9478, Empty);
+        if (gift.Slot == V260Keepsake.Placement.Talisman)
+        {
+            Set(0x280 + 17 * 4, giftIndex);
+            Set(EquippedHandles + 17 * 4, gift.Handle);
+            Set(equipped + 17 * 4, gift.HistoryId);
+        }
+        if (gift.Slot == V260Keepsake.Placement.QuickItem)
+        {
+            Set(0x9428, gift.Handle);
+            Set(0x942C, giftIndex);
+            Set(0x9478, 0);
+            Set(equipped + 0x58, gift.HistoryId);
+        }
         Set(0x947C, 0xB0000073);
         Set(0x9480, 0x180);
         for (int offset = 0x9488; offset <= 0x94B0; offset += 8) Set(offset, Empty);
@@ -152,7 +195,75 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
 
     private readonly record struct Item(uint Handle, uint Id, uint Attachment);
 
-    private sealed class ItemTableBuilder(int firstIndex)
+    // Later Vagabond captures split equipment and shared records across
+    // allocation cycles. Recover positions only. The builder regenerates the
+    // IDs, counts, attachment links and empty records for full comparison.
+    private sealed class CapturedPositions
+    {
+        private readonly Queue<(uint Id, int Position)> _gear = new();
+        private readonly Dictionary<uint, Queue<int>> _shared = new();
+        private readonly Dictionary<int, int> _attachments = new();
+
+        internal CapturedPositions(ReadOnlySpan<byte> table, ReadOnlySpan<byte> player)
+        {
+            var records = new Dictionary<uint, uint>();
+            var used = new HashSet<int>();
+            while (!table.IsEmpty)
+            {
+                uint handle = ReadUInt32LittleEndian(table);
+                int size = (handle >> 28) switch { 8 => 21, 9 => 16, _ => 8 };
+                if (handle != 0)
+                {
+                    int position = Position(handle);
+                    if (!used.Add(position % ItemCount))
+                        throw new InvalidDataException("Duplicate starting item index.");
+                    records.Add(handle, ReadUInt32LittleEndian(table[4..]));
+                    uint link = size == 21 ? ReadUInt32LittleEndian(table[16..]) : 0;
+                    if (link != 0) _attachments.Add(position, Position(link));
+                }
+                table = table[size..];
+            }
+            for (int slot = 0; slot < 16; slot++)
+            {
+                uint handle = ReadUInt32LittleEndian(player[(EquippedHandles + slot * 4)..]);
+                if (handle == 0) continue;
+                if (!records.Remove(handle, out uint id))
+                    throw new InvalidDataException("Starting gear references a missing item.");
+                _gear.Enqueue((id, Position(handle)));
+            }
+            foreach (var (handle, id) in records)
+            {
+                if (handle >> 28 == 12) continue;
+                if (!_shared.TryGetValue(id, out var queue)) _shared.Add(id, queue = new());
+                queue.Enqueue(Position(handle));
+            }
+        }
+
+        private static int Position(uint handle)
+        {
+            int index = (int)(handle & 0xFFFF);
+            int cycle = (int)(handle >> 16 & 0xFF) - 0x80;
+            if (index >= ItemCount || cycle is < 0 or > 7)
+                throw new InvalidDataException("Unexpected starting item position.");
+            return cycle * ItemCount + index;
+        }
+
+        internal int Take(uint id)
+        {
+            if (_gear.TryDequeue(out var gear))
+            {
+                if (gear.Id == id) return gear.Position;
+            }
+            else if (_shared.TryGetValue(id, out var queue) && queue.TryDequeue(out int position))
+                return position;
+            throw new InvalidDataException("Unexpected starting item or equipment order.");
+        }
+
+        internal int Attachment(int position) => _attachments.TryGetValue(position, out int link)
+            ? link : throw new InvalidDataException("Missing weapon attachment.");
+    }
+
+    private sealed class ItemTableBuilder(int firstIndex, CapturedPositions? positions)
     {
         private readonly Item[] _records = new Item[ItemCount];
         private int _next;
@@ -191,13 +302,13 @@ internal sealed record V260Inventory(byte[] ItemTable, byte[] PlayerToFace, byte
 
         internal uint Add(uint id, uint attachmentId = 0)
         {
-            int position = TakePosition();
+            int position = positions?.Take(id) ?? TakePosition();
             uint handle = Handle(id < 0x10000000 ? 0x80000000u : 0x90000000u, position);
             int index = position % ItemCount;
             uint attachment = 0;
             if (attachmentId != 0)
             {
-                int link = TakePosition();
+                int link = positions?.Attachment(position) ?? TakePosition();
                 attachment = Handle(0xC0000000, link);
                 _records[link % ItemCount] = new(attachment, 0x80000000 | attachmentId, 0);
             }

@@ -51,7 +51,9 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         bool knownOption = optionCode <= 1 || (optionCode, classId, bodyCode, keepsakeCode) == (2, 0, 1, 0);
         if (bodyCode > 1 || !knownOption)
             throw new InvalidDataException("Unrecognized starting options.");
-        _ = V260Keepsake.FromCode(keepsakeCode);
+        var gift = V260Keepsake.FromCode(keepsakeCode);
+        if (keepsakeCode is not (0 or 3) && (classId, bodyCode, optionCode) != (0, 1, 0))
+            throw new InvalidDataException("Unverified keepsake for this start.");
         if (face.Length != FaceSize || !face.StartsWith("FACE"u8)
             || ReadUInt32LittleEndian(face[4..]) != 4 || ReadUInt32LittleEndian(face[8..]) != FaceSize)
             throw new InvalidDataException("Unrecognized starting appearance.");
@@ -60,7 +62,8 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         var player = new byte[PlayerSize];
         var profile = new byte[ProfileSize];
         var equipment = new byte[EquipmentSize];
-        Put(player, 0x08, [defaults.Hp, defaults.Hp, defaults.Hp]);
+        int hp = keepsakeCode == 1 ? 553 : defaults.Hp;
+        Put(player, 0x08, [hp, hp, defaults.Hp]);
         Put(player, 0x14, [defaults.Fp, defaults.Fp, defaults.Fp]);
         Put(player, 0x24, [defaults.Stamina, defaults.Stamina, defaults.Stamina]);
         Put(player, 0x34, [origin.Vigor, origin.Mind, origin.Endurance, origin.Strength,
@@ -85,6 +88,11 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
         Put(equipment, 0, [110000, 110000, 110000, 110000, 110000, 110000]);
         Put(equipment, 0, defaults.Weapons);
         Put(equipment, 12 * 4, defaults.Armor);
+        if (gift.Slot == V260Keepsake.Placement.Talisman)
+        {
+            WriteUInt32LittleEndian(equipment.AsSpan(17 * 4), gift.ItemId);
+            WriteUInt32LittleEndian(profile.AsSpan(0x17E + 17 * 4), gift.Handle);
+        }
         equipment.CopyTo(profile, 0x1D6);
         Put(profile, 0x22E, [-1, -1]);
         for (int i = 0; i < 16; i++)

@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-24 · Generate all nine Vagabond keepsakes
+
+- Added the nine tested choices for Type A, Young Vagabonds with the Warrior preset. The 31 supported combinations include the existing no-keepsake starts.
+- Reproduced equipped talismans, bonus HP, quick items, key-item stacks, active history, player checksums and Cracked Pot flags. The [keepsake report](README.md#compare-keepsakes) now includes the separate key-item list.
+- Verified the ten in-game samples and reopened ten test exports. In-game confirmation of the new generated starts is pending.
+
 ### 2026-12-24 · Identify Golden Seed and inspect keepsake samples
 
 - The Warrior's recorded keepsake now appears as Golden Seed. Its label, inventory entry, quantity and item history share a single definition. The 22 supported starts are unchanged.

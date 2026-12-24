@@ -38,6 +38,8 @@ internal static class DropdownSmoke
         foreach (string name in names)
         {
             var field = (ComboBox)window.FindName(name);
+            if (name == "Keepsake" && field.Items.Count != 10)
+                throw new InvalidOperationException("Expected all nine keepsakes and None on the default Vagabond.");
             // Click the text and the arrow. Return to the original class before testing its dependent options.
             foreach (double x in new[] { 12, field.ActualWidth - 14 })
             {
@@ -53,6 +55,22 @@ internal static class DropdownSmoke
                     throw new InvalidOperationException($"{name} failed to select item {index}.");
             }
             Console.WriteLine($"{name} opened and selected from both click targets.");
+        }
+        if (window is CreationWindow creation)
+        {
+            var gifts = (ComboBox)creation.FindName("Keepsake");
+            string[] choices = ["None", "Crimson Amber Medallion", "Lands Between Rune", "Golden Seed",
+                "Fanged Imp Ashes", "Cracked Pot", "Stonesword Key", "Bewitching Branch", "Boiled Prawn", "Shabriri's Woe"];
+            foreach (var choice in choices)
+            {
+                gifts.SelectedItem = choice;
+                if (creation.SelectedTemplate?.Options.Keepsake != choice)
+                    throw new InvalidOperationException($"Could not select {choice}.");
+            }
+            ((ComboBox)creation.FindName("Body")).SelectedItem = "Type B";
+            if (gifts.Items.Count != 1 || creation.SelectedTemplate?.Options.Keepsake != "None")
+                throw new InvalidOperationException("An unverified keepsake survived a body type change.");
+            Console.WriteLine("All ten Vagabond choices and body-type filtering passed.");
         }
         window.Close();
     }

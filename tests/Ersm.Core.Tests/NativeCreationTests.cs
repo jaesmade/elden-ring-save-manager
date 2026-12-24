@@ -21,7 +21,7 @@ public sealed class NativeGenerationTests
     [InlineData(9, 0x21613F, "47AFC5F3B682CDA568C7D3D12FB22EEC567E763E6C7DB659E7FBAB9FCBF17FB6")]
     public void ReproducesNormalizedGameStart(byte id, int tail, string expected)
     {
-        var option = V260CreationOption.All.Single(o => o.ClassId == id && o.Body == 1
+        var option = V260CreationOption.All.Single(o => o.ClassId == id && o.Body == 1 && o.Gift == (id == 1 ? 3 : 0)
             && o.Draft.Appearance == "Warrior" && o.Draft.Age == (id == 3 ? "Aged" : "Young"));
         var payload = V260NativeStart.Build(option, 2, "Test", Owner, Header);
         var data = payload.Entry.AsSpan(16);
@@ -39,8 +39,8 @@ public sealed class NativeGenerationTests
     public void BuildsEveryAllowedCombinationWithoutFiles()
     {
         var starts = CreationTemplate.NativeStarts(Owner);
-        Assert.Equal(22, starts.Select(t => t.Options).Distinct().Count());
-        Assert.Equal(18, starts.Count(t => t.Options.Origin.Name == "Vagabond"));
+        Assert.Equal(31, starts.Select(t => t.Options).Distinct().Count());
+        Assert.Equal(27, starts.Count(t => t.Options.Origin.Name == "Vagabond"));
         foreach (var start in starts)
         {
             Assert.True(start.IsNative);
@@ -69,6 +69,47 @@ public sealed class NativeGenerationTests
         var item = player[(0x3A8 + 12 * 12)..];
         Assert.Equal(0xB000271Au, ReadUInt32LittleEndian(item));
         Assert.Equal(1u, ReadUInt32LittleEndian(item[4..]));
+    }
+
+    // Independent digests from the ten in-game Vagabonds. Normalize names,
+    // playtime and the ten variable equipment handles in both lists.
+    [Theory]
+    [InlineData(0, "CB407CC5B18EC2FB7E7BBFCCD324D9E20279C5013164EAA3CCF1A443CDA87DB4")]
+    [InlineData(1, "6AF2AAEE248817524CBA17768A5444D2E074134C9629556D0B0F92CCDE7F1E35")]
+    [InlineData(2, "197A09331F7F6C8C67F8C84B0C5DE9C19AE40F082AAC8E54BB8D583EDE045476")]
+    [InlineData(3, "D9CF9F73981657A8FEBFE31A22B8D0FF12F25B229C739E7A96F24E8884C08C86")]
+    [InlineData(4, "0AE6A14712D4515DBDD60BAA20B9A4FCBDAE5B70F09D5EC587DE77DB637BB9E9")]
+    [InlineData(5, "385DFFF773826C1C4B1CEE5AFAD3FA0CDF7B2E9A6C47DCCD6E2F2D3368804BE3")]
+    [InlineData(6, "8935418DD269E947ADA2033336C0702FA6A447538DE9B0EBA0ED78C52184950A")]
+    [InlineData(7, "B43E8D2A54DB4E73455E5597CF3E3CAC4EAB2B2973DEF2F3DE5C7C27CDA8F3B9")]
+    [InlineData(8, "652BEEFDECDF15CA2898DACC08A1F2144BEBC6368B11673857775A0FEE8D8E71")]
+    [InlineData(9, "84F9E9F253D151CAA0EF68A40C9653F7A11290AD2F03DF0544B5AC0FC2A4D6ED")]
+    public void ReproducesVagabondKeepsake(byte code, string expected)
+    {
+        var option = V260CreationOption.All.Single(o => o.ClassId == 0 && o.Body == 1 && o.Gift == code
+            && o.Draft.Appearance == "Warrior" && o.Draft.Age == "Young");
+        var payload = V260NativeStart.Build(option, 1, "Test", Owner, Header);
+        var data = payload.Entry.AsSpan(16);
+        var player = data[CreationComparison.PlayerOffset(data)..];
+        payload.Profile.AsSpan(0, 32).Clear();
+        player.Slice(0x94, 32).Clear();
+        int n = 2;
+        foreach (int slot in new[] { 0, 1, 2, 3, 4, 5, 12, 13, 14, 15 })
+        {
+            player.Slice(0x34C + 4 * slot, 4).Clear();
+            player.Slice(0x3A8 + 12 * n++, 4).Clear();
+        }
+        int face = 0x94D0 + ReadInt32LittleEndian(player[0x94CC..]) * 8 + 0xAC;
+        int menu = face + 288 + 11 + 0x6010 + 0x108;
+        var history = player[(menu + 0x10B1)..];
+        var world = history[0x1B588..];
+        Assert.Equal(code == 5 ? 0xC0 : 0, world[0x425 + 0x4AB]);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(payload.Profile);
+        hash.AppendData(player[..menu]);
+        hash.AppendData(history[..(8 + 8 * ReadInt32LittleEndian(history))]);
+        hash.AppendData(world.Slice(V260StartingWorld.Size + 0x6A, 44));
+        Assert.Equal(expected, Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     [Fact]

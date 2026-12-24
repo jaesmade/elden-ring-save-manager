@@ -38,11 +38,20 @@ internal static class V260StartingEvents
         static bool IsSet(ReadOnlySpan<byte> data, int bit) => (data[bit / 8] & (0x80 >> (bit % 8))) != 0;
     }
 
-    internal static void Initialize(Span<byte> events, Variant variant)
+    internal static void Initialize(Span<byte> events, Variant variant, byte gift = 0)
     {
-        if (events.Length != Size || !Observed.Contains(variant))
+        // Additional combinations observed only on specific Vagabond starts.
+        bool captured = (gift, variant) is (2, (9800, false, false)) or (5, (9801, true, true))
+            or (6, (9806, false, false)) or (7, (9807, false, false)) or (9, (9809, true, false));
+        if (events.Length != Size || (!Observed.Contains(variant) && !captured))
             throw new InvalidDataException("Unsupported starting event data.");
         events.Clear();
+        if (gift == V260Keepsake.CrackedPot)
+        {
+            Set(events, 1, 460);
+            Set(events, 9, 560, 561);
+            Set(events, 16, 150, 170, 180);
+        }
         Set(events, 0, 50, 100, 160, 180, 200, 532, 551, 571, 700, 701, 705, 707, 710, 720,
             730, 740, 750, 780, 810, 980);
         if (variant.Flag950) Set(events, 0, 950);

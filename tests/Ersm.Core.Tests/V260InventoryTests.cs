@@ -243,6 +243,26 @@ public class V260InventoryTests
     }
 
     [Fact]
+    public void LaterKeepsakeAllocationsStillRequireOriginalItemsAndLinks()
+    {
+        var start = Start(0, 5);
+        var capture = V260Inventory.Build(start, 123, NextCycle);
+        var table = capture.ItemTable;
+        var player = capture.PlayerToFace;
+        V260Inventory Inspect() => V260Inventory.ForComparison(start, player, table);
+        var rebuilt = Inspect();
+        Assert.Equal(table, rebuilt.ItemTable);
+        Assert.Equal(player, rebuilt.PlayerToFace);
+
+        player[0x34C]--;
+        Assert.Throws<InvalidDataException>(() => Inspect());
+        player[0x34C]++;
+        // Four attachment records, then 123 empty entries before the first weapon.
+        table[4 * 8 + 123 * 8 + 4] ^= 1;
+        Assert.Throws<InvalidDataException>(() => Inspect());
+    }
+
+    [Fact]
     public void RejectsUnsupportedAllocationsAndKeepsakes()
     {
         Assert.Throws<InvalidDataException>(() => V260Inventory.Build(Start(9), 5120));

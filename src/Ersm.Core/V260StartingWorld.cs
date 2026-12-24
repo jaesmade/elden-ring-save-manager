@@ -23,7 +23,7 @@ internal static class V260StartingWorld
     internal readonly record struct Parameters(int Lot, V260StartingEvents.Variant Events, float X, float Y, float Z,
         float Heading, int WeatherTimer, int Hour, int Minute, int Second);
 
-    internal static byte[] Build(Parameters values)
+    internal static byte[] Build(Parameters values, byte gift = 0)
     {
         // Only accept the observed vicinity of the starting point. Positive
         // range checks also reject NaN and infinities. These are sample bounds,
@@ -42,7 +42,7 @@ internal static class V260StartingWorld
         WriteInt32LittleEndian(data.AsSpan(TutorialSize + 7), -1);
         data[TutorialSize + 12] = 8;
         WriteInt32LittleEndian(data.AsSpan(Events - 4), values.Lot);
-        V260StartingEvents.Initialize(data.AsSpan(Events, V260StartingEvents.Size), values.Events);
+        V260StartingEvents.Initialize(data.AsSpan(Events, V260StartingEvents.Size), values.Events, gift);
         WriteWorldBlocks(data.AsSpan(Blocks, Position - Blocks));
 
         var position = data.AsSpan(Position);
@@ -125,7 +125,7 @@ internal static class V260StartingWorld
         }
     }
 
-    internal static void Verify(ReadOnlySpan<byte> data)
+    internal static void Verify(ReadOnlySpan<byte> data, byte gift = 0)
     {
         if (data.Length < Size)
             throw new InvalidDataException("Truncated v260 world state.");
@@ -140,7 +140,7 @@ internal static class V260StartingWorld
             ReadSingleLittleEndian(position), ReadSingleLittleEndian(position[4..]),
             ReadSingleLittleEndian(position[8..]), ReadSingleLittleEndian(position[20..]),
             ReadInt32LittleEndian(environment[4..]), ReadInt32LittleEndian(environment[12..]),
-            ReadInt32LittleEndian(environment[16..]), ReadInt32LittleEndian(environment[20..])));
+            ReadInt32LittleEndian(environment[16..]), ReadInt32LittleEndian(environment[20..])), gift);
 
         MatchGraceOrder(data, expected);
         int match = data.CommonPrefixLength(expected);

@@ -26,7 +26,7 @@ Show the slot number, name, level and playtime before confirmation. Export a ros
 
 ### Create · native v260 creation confirmed in game
 
-The player confirmed native creation in game. The [creation workflow](README.md#create-a-character) generates 22 supported combinations without a donor. Native and sample-based creation both support explicit writes to a selected Steam profile and export to a new file. Local files remain export-only. Confirm the Steam workflow in game and check an untouched character.
+The player confirmed native creation in game. The [creation workflow](README.md#create-a-character) generates 31 supported combinations without a donor. Native and sample-based creation both support explicit writes to a selected Steam profile and export to a new file. Local files remain export-only. Confirm the Steam workflow in game and check an untouched character.
 
 The [creation comparison tool](README.md#compare-fresh-characters) verifies generated player data, equipped IDs and load-screen profiles for seven observed class IDs. Its optional checks cover the item table, equipment references, quantities, projectiles, empty storage, gestures, initial region and active item history. The desktop draft and independent appearance check generate Warrior, Truth-Seeker and Aristocrat for both body types at all three ages. Checks without `--appearance` take appearance data from the sample. The initializer still uses observed option codes, item allocation and inventory order.
 
@@ -38,7 +38,7 @@ For the next comparison, retain the exported save and a copy after the game has 
 
 ### Next in native creation · keepsakes and all ten classes
 
-- Keepsakes are in progress. The captured Warrior has Golden Seed ×1, and the other supported classes have **None**. Use the [keepsake report](README.md#compare-keepsakes) to compare the nine choices and a control on Type A, Young Vagabonds with the Warrior preset. Verify codes, quantities, equipment, item history and world changes before enabling each combination.
+- All nine keepsakes and **None** are available on Type A, Young Vagabonds with the Warrior preset. The Warrior class retains Golden Seed. Confirm the generated keepsake starts in game, particularly pot crafting flags, key quantities, quick items and equipped talismans. Expand to other combinations only after verification.
 - Add Hero, Astrologer, Prophet, Prisoner and Confessor to the five supported classes. Verify each class's starting stats, equipment, inventory and world state.
 - Keep the picker limited to verified combinations. Check that selections survive review, saving and reloading without a sample folder.
 

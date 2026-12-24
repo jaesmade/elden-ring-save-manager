@@ -51,7 +51,7 @@ ERSM no longer schedules or creates backups, saves checkpoints, manages retentio
 
 ## Create a character
 
-Native generation starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The player confirmed native creation in game. The 22 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested.
+Native generation starts with your existing v260 save and an empty slot. No `CreationSamples` folder or donor character is required. The player confirmed native creation in game. The 31 supported combinations use the DLC configuration observed in the fresh starts. Other DLC configurations are untested.
 
 1. Choose **Create…** on an empty slot. Native generation is selected by default.
 2. Enter a name up to 16 UTF-16 units and select an available combination. **Copy build** copies a text summary.
@@ -64,10 +64,22 @@ Native starts have zero playtime, fresh random header words and fixed starting p
 
 | Starting class | Body | Preset | Age | Keepsake |
 | --- | --- | --- | --- | --- |
-| Vagabond | A or B | Warrior, Truth-Seeker or Aristocrat | Young, Mature or Aged | None |
+| Vagabond | A | Warrior | Young | None or any of the nine keepsakes |
+| Vagabond | A | Warrior | Mature or Aged | None |
+| Vagabond | B | Warrior | All three | None |
+| Vagabond | A or B | Truth-Seeker or Aristocrat | All three | None |
 | Warrior | A | Warrior | Young | Golden Seed ×1 |
 | Bandit | A | Warrior | Aged | None |
 | Samurai or Wretch | A | Warrior | Young | None |
+
+For all ten choices, select **Vagabond → Type A → Young → Warrior**. Changing any of these fields filters the available keepsakes, so check your selection before saving.
+
+| Starting placement | Keepsake and quantity |
+| --- | --- |
+| Equipped talisman | Crimson Amber Medallion ×1 or Shabriri's Woe ×1 |
+| First quick item | Lands Between Rune ×1, Fanged Imp Ashes ×1, Bewitching Branch ×5 or Boiled Prawn ×5 |
+| Carried item | Golden Seed ×1 |
+| Key items | Cracked Pot ×3 or Stonesword Key ×2 |
 
 The preview uses the [base class tables](https://www.pushsquare.com/guides/elden-ring-best-starting-class-for-all-playstyles) and [character creation choices](https://eldenring.wiki.gg/wiki/Character_Creation) as references. Gear lists cover main hand-held equipment only.
 
@@ -140,7 +152,7 @@ Add `--inventory` for a stricter check of the 5,120 item records, equipped refer
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --inventory
 ~~~
 
-The inventory check uses the first equipped item's index and allocation cycle to reconstruct the references. It covers the captured class IDs 0, 2, 3, 7, 9 and 10 with keepsake code 0 and class 1 with code 3. For Vagabonds it recognizes two inventory orders in the first and third cycles, three layouts in the second cycle and two in the fourth. One fourth-cycle layout has four shared weapons from the previous cycle. All records, order values and both counters must match. Other combinations and allocations can differ. Neither check installs or exports a character.
+The inventory check covers class IDs 0, 2, 3, 7, 9 and 10 with code 0, class 1 with code 3 and class 0 with codes 1 through 9. For later Vagabond keepsake captures the checker recovers item positions from the table, then regenerates and compares the equipment links, attachments, records, quantities and counters. Native generation uses a fresh first-cycle allocation.
 
 Use `--history` in place of `--inventory` to include all inventory checks plus the starting gestures, initial region and active item history.
 
@@ -156,7 +168,7 @@ Use `--world` to include the history checks and compare the starting map, tutori
 dotnet run --project tools/Ersm.CompareCreation -c Release --no-build -- --verify-start fresh.sl2 02 --world --appearance Young
 ~~~
 
-The world comparison is experimental. Thirty-two fresh starts shared 326 event bits. Each set one of nine additional bits. A separate bit and a pair of flags varied even when the same choice was set. The verifier accepts the 18 complete combinations observed so far and compares the full event block. It also reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.
+The world comparison is experimental. It checks the full event block against observed combinations, including six additional flags on the Cracked Pot start. It also reads and bounds the variable lot, spawn coordinates, heading, weather timer and clock from the capture. See the [save format reference](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#event-flags) for the layout and flag bit order.
 
 The check also reconstructs the [NetMan block](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#netman) for a fresh offline start. It expects empty message lists and seven distinct, unlit Sites of Grace in any order. Online activity, unseen variants or a later in-game time may fail this check even on a valid save. Use `--history` to skip world verification. Global settings and the slot tail after world time remain outside the comparison.
 
