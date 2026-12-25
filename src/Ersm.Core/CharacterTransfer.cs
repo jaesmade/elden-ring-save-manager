@@ -133,15 +133,32 @@ internal static class CharacterCopy
         var bytes = File.ReadAllBytes(baseline);
         var entry = bytes.AsSpan(Entry(slot), CharacterSize);
         var profile = bytes.AsSpan(Profile(slot), ProfileSize);
-        preview.UpdateName(entry, profile);
+        var ranges = new List<(int Start, int Length)>();
+        if (preview.HasChanges) ranges.Add((Entry(slot), 16));
+        if (preview.NameChanged)
+        {
+            preview.UpdateName(entry, profile);
+            ranges.Add((Entry(slot) + preview.NameOffset, CharacterEditPreview.NameSize));
+            ranges.Add((Profile(slot), CharacterEditPreview.NameSize));
+        }
+        bool lifetimeChanged = preview.OriginalRunes?.Lifetime != preview.ProposedRunes?.Lifetime;
+        if (preview.RunesChanged)
+        {
+            V260Runes.Write(entry, profile, preview.Layout, preview.OriginalRunes!.Value, preview.ProposedRunes!.Value);
+            int length = lifetimeChanged ? 8 : 4;
+            ranges.Add((Entry(slot) + preview.Layout.RunesOffset, length));
+            ranges.Add((Entry(slot) + preview.Layout.RuneChecksumsOffset, length));
+            if (lifetimeChanged) ranges.Add((Profile(slot) + V260Runes.ProfileLifetime, 4));
+        }
+        if (preview.NameChanged || lifetimeChanged) ranges.Add((GlobalOffset, 16));
         MD5.HashData(entry[16..], entry[..16]);
         var layout = CharacterLayout.Read(entry, current.SteamId, preview.Proposed.Character, 260);
-        if (layout.PlayerOffset + 0x94 != preview.NameOffset ||
+        if (layout != preview.Layout ||
             !entry.Slice(preview.NameOffset, CharacterEditPreview.NameSize).SequenceEqual(profile[..CharacterEditPreview.NameSize]))
             throw new InvalidDataException("The edited character name differs from the load-screen profile.");
-        return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed],
-            preview.HasChanges ? [(Entry(slot), 16), (Entry(slot) + preview.NameOffset, CharacterEditPreview.NameSize),
-                (GlobalOffset, 16), (Profile(slot), CharacterEditPreview.NameSize)] : []);
+        if (V260Runes.Read(entry, profile, layout) != preview.ProposedRunes)
+            throw new InvalidDataException("The edited rune totals or checksums differ from the preview.");
+        return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges);
     }
 
     private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, bool creating,

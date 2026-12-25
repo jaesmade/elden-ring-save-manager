@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-25 · Edit held runes alongside the character name
+
+- Added **Set balance** and **Add runes** with independent name and amount resets. The review shows held runes and lifetime earnings for the original and proposed character.
+- Verified the lifetime profile copy and both player checksums across 159 occupied slots. Combined name and rune exports reopened successfully for 16 sample slots. The original files stayed unchanged.
+- Added a read-only comparison for measured gains and purchases. Controlled purchase and in-game reload checks are pending.
+
 ### 2026-12-25 · Start Phase 3 with character renaming
 
 - Added **Edit…** to occupied v260 slots with a side-by-side name review, length validation, reset, export and explicit Steam saving.

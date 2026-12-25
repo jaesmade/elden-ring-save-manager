@@ -9,10 +9,15 @@ public sealed class CharacterEditPreview
     public string Destination { get; }
     public SaveSlot Original { get; }
     public SaveSlot Proposed { get; }
-    public bool HasChanges => Original != Proposed;
+    public RuneBalance? OriginalRunes { get; }
+    public RuneBalance? ProposedRunes { get; }
+    public bool NameChanged => Original != Proposed;
+    public bool RunesChanged => OriginalRunes != ProposedRunes;
+    public bool HasChanges => NameChanged || RunesChanged;
     internal string Before { get; }
     internal ulong Owner { get; }
-    internal int NameOffset { get; }
+    internal CharacterLayout Layout { get; }
+    internal int NameOffset => Layout.PlayerOffset + 0x94;
     internal const int NameSize = 32;
 
     internal CharacterEditPreview(SteamProfile profile, string hash, SaveSlot slot, FileStream input)
@@ -24,35 +29,48 @@ public sealed class CharacterEditPreview
         Before = hash;
         Original = Proposed = slot;
         var entry = CharacterCopy.ReadEntry(input, slot);
-        var layout = CharacterLayout.Read(entry, Owner, character, 260);
-        NameOffset = layout.PlayerOffset + 0x94;
+        Layout = CharacterLayout.Read(entry, Owner, character, 260);
         var name = entry.AsSpan(NameOffset, NameSize);
-        Span<byte> summary = stackalloc byte[NameSize];
+        Span<byte> summary = stackalloc byte[ProfileSize];
         input.Position = Profile(slot.Number);
         input.ReadExactly(summary);
-        if (!name.SequenceEqual(summary) || !name.StartsWith(Encoding.Unicode.GetBytes(character.Name)))
+        if (!name.SequenceEqual(summary[..NameSize]) || !name.StartsWith(Encoding.Unicode.GetBytes(character.Name)))
             throw new InvalidDataException("The saved character names disagree or contain invalid UTF-16.");
+        OriginalRunes = ProposedRunes = V260Runes.Read(entry, summary, Layout);
     }
 
-    private CharacterEditPreview(CharacterEditPreview source, string name)
+    private CharacterEditPreview(CharacterEditPreview source, SaveSlot proposed, RuneBalance? runes)
     {
         Destination = source.Destination;
         Owner = source.Owner;
         Before = source.Before;
-        NameOffset = source.NameOffset;
+        Layout = source.Layout;
         Original = source.Original;
-        Proposed = Original with { Character = Original.Character! with { Name = name } };
+        Proposed = proposed;
+        OriginalRunes = source.OriginalRunes;
+        ProposedRunes = runes;
     }
 
     public CharacterEditPreview WithName(string name)
     {
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
-        return new(this, name);
+        return new(this, Original with { Character = Original.Character! with { Name = name } }, ProposedRunes);
+    }
+
+    // Both modes describe the entire edit relative to the original save.
+    public CharacterEditPreview WithHeldRunes(uint balance) => ChangeRunes(balance, add: false);
+    public CharacterEditPreview WithAddedRunes(uint amount) => ChangeRunes(amount, add: true);
+
+    private CharacterEditPreview ChangeRunes(uint value, bool add)
+    {
+        if (OriginalRunes is not { } saved)
+            throw new InvalidDataException("Cannot verify this character's rune balance.");
+        return new(this, Proposed, saved.Set(add ? (ulong)saved.Held + value : value));
     }
 
     internal void UpdateName(Span<byte> entry, Span<byte> profile)
     {
-        if (!HasChanges) return;
+        if (!NameChanged) return;
         var field = entry.Slice(NameOffset, NameSize);
         field.Clear();
         Encoding.Unicode.GetBytes(Proposed.Character!.Name, field);

@@ -5,6 +5,11 @@ namespace Ersm.Core;
 // Offsets are relative to the complete slot entry, including its checksum.
 internal readonly record struct CharacterLayout(int PlayerOffset, int OwnerOffset, uint BaseVersion)
 {
+    internal int RunesOffset => PlayerOffset + 0x64;
+    // The version tuple occupies the 16 bytes before the owner. Rune
+    // checksums are words 5 and 6 in the player data hash.
+    internal int RuneChecksumsOffset => OwnerOffset - 16 + V260StartingTail.Checksums + 5 * sizeof(uint);
+
     // Walk the variable-length sections to the owner. A byte search can also
     // match unrelated IDs in the character's history or unused space.
     // https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/

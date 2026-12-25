@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using Ersm.Core;
@@ -99,6 +100,7 @@ public partial class TransferWindow : Window
     {
         var slot = new SlotView(preview.Original);
         Title = "ERSM  •  Edit character";
+        Height = Math.Min(650, SystemParameters.WorkArea.Height);
         Heading.Text = $"Edit character   ·   Slot {slot.Number}";
         Source.Text = $"Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(preview.Destination)}";
         Source.ToolTip = preview.Destination;
@@ -108,9 +110,26 @@ public partial class TransferWindow : Window
         IncomingTitle.Text = "PROPOSED";
         CurrentName.Text = slot.Name;
         CurrentStats.Text = IncomingStats.Text = Stats(slot);
-        CurrentDetail.Visibility = IncomingDetail.Visibility = Visibility.Collapsed;
+        RuneMode.ItemsSource = new[] { "Set balance", "Add runes" };
+        RuneMode.SelectedIndex = 0;
+        RuneFields.IsEnabled = preview.OriginalRunes.HasValue;
+        if (preview.OriginalRunes is { } saved)
+        {
+            CurrentDetail.Text = Describe(saved);
+            RuneLimit.Text = $"Maximum {RuneBalance.MaxHeld:N0}";
+            RuneHint.Text = "Gains increase lifetime earnings. Spending leaves lifetime earnings unchanged.";
+            RuneAmount.Text = saved.Held.ToString(CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            CurrentDetail.Visibility = IncomingDetail.Visibility = Visibility.Collapsed;
+            RuneHint.Text = "This character’s rune data could not be verified. You can still change the name.";
+        }
         EditedName.Text = slot.Name;
-        EditedName.TextChanged += (_, _) => UpdateName();
+        EditedName.TextChanged += (_, _) => UpdateDraft();
+        RuneAmount.TextChanged += (_, _) => UpdateDraft();
+        RuneMode.SelectionChanged += (_, _) => ResetAmount();
+        ResetRunes.Click += (_, _) => ResetAmount();
         ResetName.Click += (_, _) =>
         {
             EditedName.Text = slot.Name;
@@ -118,9 +137,21 @@ public partial class TransferWindow : Window
             EditedName.SelectAll();
         };
         Loaded += (_, _) => { EditedName.Focus(); EditedName.SelectAll(); };
-        UpdateName();
+        UpdateDraft();
 
-        void UpdateName()
+        static string Describe(RuneBalance balance) =>
+            $"Held runes   {balance.Held:N0}\nLifetime earned   {balance.Lifetime:N0}";
+
+        void ResetAmount()
+        {
+            if (preview.OriginalRunes is not { } original) return;
+            RuneAmount.Text = (RuneMode.SelectedIndex == 1 ? 0u : original.Held).ToString(CultureInfo.InvariantCulture);
+            UpdateDraft();
+            RuneAmount.Focus();
+            RuneAmount.SelectAll();
+        }
+
+        void UpdateDraft()
         {
             string name = EditedName.Text;
             string? error = CharacterDraft.NameError(name);
@@ -128,16 +159,35 @@ public partial class TransferWindow : Window
             NameLength.SetResourceReference(ForegroundProperty, error == null ? "Muted" : "Warning");
             ResetName.IsEnabled = name != slot.Name;
             IncomingName.Text = error == null ? name : "—";
-            if (error != null || name == slot.Name)
+            var draft = preview;
+            string? runeError = null;
+            if (preview.OriginalRunes.HasValue)
+            {
+                if (!uint.TryParse(RuneAmount.Text, NumberStyles.None, CultureInfo.InvariantCulture, out uint amount))
+                    runeError = "Enter a whole number of runes using digits only.";
+                else
+                {
+                    try { draft = RuneMode.SelectedIndex == 1 ? preview.WithAddedRunes(amount) : preview.WithHeldRunes(amount); }
+                    catch (InvalidDataException ex) { runeError = ex.Message; }
+                }
+                IncomingDetail.Text = runeError == null ? Describe(draft.ProposedRunes!.Value) : "—";
+                ResetRunes.IsEnabled = runeError != null || draft.RunesChanged;
+                RuneLimit.SetResourceReference(ForegroundProperty, runeError == null ? "Muted" : "Warning");
+            }
+            if (error != null || runeError != null || (name == slot.Name && !draft.RunesChanged))
             {
                 SetEdit(null);
-                Status.Text = error ?? "Enter a new name to review the change.";
+                Status.Text = error ?? runeError ?? "Change a value to review the edit.";
                 return;
             }
-            var draft = preview.WithName(name);
-            SetEdit(new($"Rename {slot.Name} to {name} in slot {slot.Number}.",
+            if (name != slot.Name) draft = draft.WithName(name);
+            string summary = draft.NameChanged ? $"Rename {slot.Name} to {name} in slot {slot.Number}." : $"Slot {slot.Number} · {name}";
+            if (draft.RunesChanged)
+                summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
+            SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
-                () => editor.ApplyCharacterEdit(draft, confirmed: true)), $"Rename in Steam slot {slot.Number}");
+                () => editor.ApplyCharacterEdit(draft, confirmed: true)),
+                draft.RunesChanged ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
     }
 

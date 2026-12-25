@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 3, editing existing characters.** Start with renaming, then work on held runes. In-game slider mapping, additional appearance presets and more class combinations are low priority. No appearance captures are needed for Phase 3.
+**Current priority — Phase 3, editing existing characters.** Verify held rune edits and renames in game, then develop attribute editing. In-game slider mapping, additional appearance presets and more class combinations are low priority. No appearance captures are needed for Phase 3.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -80,14 +80,17 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 
 ## 3. Edit an existing character · active
 
-**Implemented — name editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the current and proposed names, supports reset and cancellation, and offers export or explicit application to a selected Steam profile. The reader walks variable-length sections to verify the character and owner. The writer preserves all bytes outside the two names and two entry checksums. An unchanged draft produces byte-identical output.
+**Implemented — name and held rune editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the original and proposed name, held balance and lifetime earnings. Reset either field independently and export or apply the reviewed changes together. The reader walks variable-length sections to verify the character and owner. The writer checks the exact allowed ranges for each edit. An unchanged draft produces byte-identical output.
 
-**Next — verify a rename in game and develop held rune editing.** Check the load screen, character status, a second character and the saved name after a reload. Compare controlled captures of a single character before and after a known rune change. Keep level, gear and attributes fixed. Verify the stored balance, lifetime total and dependent checksums before enabling edits. As fields become available, support reviewing and exporting multiple validated edits together.
+**Rune verification in progress.** The two player checksums and the lifetime copy in the profile matched all 159 occupied slots in the first 20 captures. Two saves of the same character show an increase of 4,334 in both fields. The [rune comparison](README.md#compare-rune-captures) also accepts a purchase capture to check a decrease.
+
+1. Keep one character in the same slot. Copy the save after quitting at each step. Use `21_Runes_Before.sl2`, `22_Runes_Gain.sl2` after using a Golden Rune and `23_Runes_Spend.sl2` after one merchant purchase. Record each displayed balance. Keep level, gear and attributes fixed and avoid combat and death.
+2. Compare the three saved balances and totals. Check that spending reduces only the held amount. Verify a separate edited export offline, check the name, status, inventory and a second character, then save and reload.
 
 | Milestone | Player controls | Checks |
 | --- | --- | --- |
 | Identity | Rename implemented. Appearance editing deferred. | Respect encoded name length and valid appearance values. Synchronize the load-screen profile. |
-| Runes | Add runes or set the held balance | Preview the resulting balance, reject overflow and distinguish held runes from lifetime totals. |
+| Runes | Add and set implemented. Controlled purchase and in-game reload checks pending. | Preview both balances, reject overflow and verify the lifetime copy and player checksums. |
 | Stats | Edit the eight attributes and review level, HP, FP and stamina | Enforce class minimums, caps and level allocation. Recalculate dependent values together. |
 | Inventory | Search for an item, add it, adjust quantity or remove it | Validate game and DLC item IDs, stack limits, unique items, storage capacity and inventory references. |
 | Equipment | Equip owned items and change supported upgrades | Check slot compatibility, upgrade paths, inventory links and profile fields. |

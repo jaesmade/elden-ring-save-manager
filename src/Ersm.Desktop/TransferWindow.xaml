@@ -138,10 +138,24 @@
                         <TextBlock Style="{StaticResource Label}" Text="CHARACTER NAME" VerticalAlignment="Center"/>
                     </DockPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" x:Name="ResetName" Content="Reset" Margin="10,0,0,0"/>
+                        <Button DockPanel.Dock="Right" x:Name="ResetName" Content="Reset" Margin="10,0,0,0"
+                                AutomationProperties.Name="Reset name"/>
                         <TextBox x:Name="EditedName" AutomationProperties.Name="Character name" Padding="8,5"
                                  VerticalContentAlignment="Center" FontSize="16"/>
                     </DockPanel>
+                    <DockPanel Margin="0,16,0,6">
+                        <TextBlock x:Name="RuneLimit" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="HELD RUNES" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel x:Name="RuneFields">
+                        <Button DockPanel.Dock="Right" x:Name="ResetRunes" Content="Reset" Margin="10,0,0,0"
+                                AutomationProperties.Name="Reset held runes"/>
+                        <ComboBox x:Name="RuneMode" Style="{StaticResource Picker}" Width="155" Margin="0,0,10,0"
+                                  AutomationProperties.Name="Rune operation"/>
+                        <TextBox x:Name="RuneAmount" AutomationProperties.Name="Rune amount" Padding="8,5"
+                                 VerticalContentAlignment="Center" FontSize="16"/>
+                    </DockPanel>
+                    <TextBlock x:Name="RuneHint" Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">

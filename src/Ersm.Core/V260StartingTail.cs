@@ -61,7 +61,7 @@ internal static class V260StartingTail
     }
 
     // The game stores twice the Adler-32 value, truncated to a 32-bit word.
-    private static uint Checksum(ReadOnlySpan<byte> bytes)
+    internal static uint Checksum(ReadOnlySpan<byte> bytes)
     {
         uint low = 1, high = 0;
         foreach (byte value in bytes)

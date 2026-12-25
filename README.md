@@ -22,6 +22,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | --- | --- |
 | Create | Choose **Create…** on an empty slot and [review a verified start](#create-a-character). |
 | Rename | Choose **Edit…** on an occupied slot. [Review the name](#rename-a-character) before saving. |
+| Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -31,7 +32,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 
 Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Check the character name and number on the preview before using **Replace Steam slot**.
 
-- **Save to Steam**, **Create in Steam slot**, **Rename in Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
+- **Save to Steam**, **Create in Steam slot**, **Rename in Steam slot**, **Update Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
 - **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
 
 If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
@@ -43,6 +44,14 @@ Choose **Edit…** and type a new name. Compare **Current** and **Proposed** and
 Test **Export new save…** offline first. Check the name on the load screen and in game, then save and reload. In-game confirmation is pending. On a selected Steam profile, **Rename in Steam slot** applies the preview immediately.
 
 The character and save must both be v260. ERSM checks the owner, version history, name and level, then updates the slot and load-screen names and their entry checksums. It checks that all other bytes are unchanged. A v251 character must be loaded and saved by the game before editing.
+
+### Edit held runes
+
+Choose **Edit…** on an occupied v260 character. Enter digits without separators. **Set balance** uses the final amount. **Add runes** adds the typed amount to the original save. Switching modes resets the amount. Review **Held runes** and **Lifetime earned** on both sides. Each **Reset** button affects only its own field.
+
+With 500 runes held, adding 200 or setting the balance to 700 increases lifetime earnings by 200. Setting the balance to 300 leaves lifetime earnings unchanged. The editor checks the [held limit of 999,999,999](https://www.gamebyte.com/elden-ring-player-makes-unfortunate-discovery-after-55-hours-of-rune-farming/) and rejects lifetime totals above the unsigned 32-bit limit. It leaves bloodstains, inventory, attributes and level untouched.
+
+ERSM verifies the [two player fields and their checksums](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) and the load-screen copy of lifetime earnings. If these checks fail, only renaming remains available. Use **Export new save…** to test offline first. **Update Steam slot** immediately writes both reviewed changes on a selected Steam profile. In-game confirmation is pending.
 
 ### Migrate a v251 character
 
@@ -113,7 +122,17 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
-With the game closed, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` on a disposable v260 save to check the edit dialog and reopen a temporary rename export for each occupied slot. The script verifies the source hash and removes its exports.
+With the game closed, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` on a disposable v260 save to check the edit dialog and reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
+
+### Compare rune captures
+
+Use the same character, slot and level for a baseline, a single rune gain and an optional purchase. Supply the slot followed by each file and its observed held balance. Replace these example values with the numbers shown in game.
+
+~~~powershell
+dotnet run --file tools/CompareRunes.cs -c Release -- 1 before.sl2 500 gain.sl2 700 spend.sl2 600
+~~~
+
+The read-only check compares the displayed balances, predicted lifetime totals, profile copies and player checksums. The files must belong to the same account and be in chronological order.
 
 ### Compare keepsakes
 
