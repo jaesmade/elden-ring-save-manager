@@ -95,6 +95,52 @@ public partial class TransferWindow : Window
             () => editor.ApplyCreation(preview, confirmed: true)), $"Create in Steam slot {draft.Slot:D2}");
     }
 
+    public TransferWindow(SaveEditor editor, CharacterEditPreview preview) : this(editor, preview.Destination)
+    {
+        var slot = new SlotView(preview.Original);
+        Title = "ERSM  •  Edit character";
+        Heading.Text = $"Edit character   ·   Slot {slot.Number}";
+        Source.Text = $"Steam ID {editor.SteamId}   ·   SL2 v260   ·   {Path.GetFileName(preview.Destination)}";
+        Source.ToolTip = preview.Destination;
+        SlotPickers.Visibility = Visibility.Collapsed;
+        CharacterFields.Visibility = Visibility.Visible;
+        CurrentTitle.Text = "CURRENT";
+        IncomingTitle.Text = "PROPOSED";
+        CurrentName.Text = slot.Name;
+        CurrentStats.Text = IncomingStats.Text = Stats(slot);
+        CurrentDetail.Visibility = IncomingDetail.Visibility = Visibility.Collapsed;
+        EditedName.Text = slot.Name;
+        EditedName.TextChanged += (_, _) => UpdateName();
+        ResetName.Click += (_, _) =>
+        {
+            EditedName.Text = slot.Name;
+            EditedName.Focus();
+            EditedName.SelectAll();
+        };
+        Loaded += (_, _) => { EditedName.Focus(); EditedName.SelectAll(); };
+        UpdateName();
+
+        void UpdateName()
+        {
+            string name = EditedName.Text;
+            string? error = CharacterDraft.NameError(name);
+            NameLength.Text = $"{name.Length} / 16 UTF-16 units";
+            NameLength.SetResourceReference(ForegroundProperty, error == null ? "Muted" : "Warning");
+            ResetName.IsEnabled = name != slot.Name;
+            IncomingName.Text = error == null ? name : "—";
+            if (error != null || name == slot.Name)
+            {
+                SetEdit(null);
+                Status.Text = error ?? "Enter a new name to review the change.";
+                return;
+            }
+            var draft = preview.WithName(name);
+            SetEdit(new($"Rename {slot.Name} to {name} in slot {slot.Number}.",
+                path => editor.ExportCharacterEdit(draft, path, confirmed: true),
+                () => editor.ApplyCharacterEdit(draft, confirmed: true)), $"Rename in Steam slot {slot.Number}");
+        }
+    }
+
     public TransferWindow(SaveEditor editor, DeletionPreview preview) : this(editor, preview.Destination)
     {
         var slot = new SlotView(preview.Selected);
@@ -259,7 +305,7 @@ public partial class TransferWindow : Window
         }
         // Reopen the roster before retrying any in-place edit, including an uncertain replacement.
         SetEdit(null);
-        CopySourcePanel.IsEnabled = CopyPickers.IsEnabled = FirstSlot.IsEnabled = Targets.IsEnabled = false;
+        CharacterFields.IsEnabled = CopySourcePanel.IsEnabled = CopyPickers.IsEnabled = FirstSlot.IsEnabled = Targets.IsEnabled = false;
         Cancel.Content = "Close";
     }
 }

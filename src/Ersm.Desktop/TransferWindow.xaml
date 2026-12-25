@@ -132,6 +132,17 @@
                 </UniformGrid>
                 <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
                            Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"/>
+                <StackPanel x:Name="CharacterFields" Visibility="Collapsed" Margin="0,0,0,18">
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock x:Name="NameLength" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="CHARACTER NAME" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="ResetName" Content="Reset" Margin="10,0,0,0"/>
+                        <TextBox x:Name="EditedName" AutomationProperties.Name="Character name" Padding="8,5"
+                                 VerticalContentAlignment="Center" FontSize="16"/>
+                    </DockPanel>
+                </StackPanel>
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
                         <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>

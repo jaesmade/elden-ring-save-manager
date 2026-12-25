@@ -175,6 +175,10 @@ public partial class MainWindow : Window
                         await Task.Run(() => editor.PreviewCreation(hash, number, template, name, looks))));
                 }
                 break;
+            case "EditCharacter" when !slot.Empty:
+                await RunEditAsync(async () => new TransferWindow(editor,
+                    await Task.Run(() => editor.PreviewCharacterEdit(hash, number))));
+                break;
             case "Copy":
                 await RunEditAsync(async () => new TransferWindow(editor,
                     await Task.Run(() => editor.PreviewCopy(hash)), slot, (DataContext as Dashboard)?.Sources));

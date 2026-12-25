@@ -4,6 +4,8 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
+**Current priority — Phase 3, editing existing characters.** Start with renaming, then work on held runes. In-game slider mapping, additional appearance presets and more class combinations are low priority. No appearance captures are needed for Phase 3.
+
 ## 1. Roster editing · implemented for version 260
 
 - Edits run without application storage. In-place editing uses a single labeled Steam action in the preview. Local files remain export-only.
@@ -42,7 +44,9 @@ For the next comparison, retain the exported save and a copy after the game has 
 - Hero, Astrologer, Prophet, Prisoner, Confessor, Idus Knight and Heavy Knight now support Type A, Young, Warrior appearance and no keepsake. Confirm the generated starts in game, including memorized spells, both knights' gear and an untouched character.
 - Keep the picker limited to verified combinations. Check that selections survive review, saving and reloading without a sample folder.
 
-### In development · custom looks
+### Low priority · custom looks and creation combinations
+
+Resume slider mapping, additional presets and class, body, age and keepsake combinations after the higher-priority character editing work. The capture instructions below are for that later work.
 
 The editor, draft, export and [read-only comparison](README.md#compare-a-facial-slider) support single-byte facial structure fields. Synthetic tests cover the pipeline. **Customize looks…** stays hidden until the first in-game mapping is verified. Native creation remains independent of a sample folder.
 
@@ -74,13 +78,15 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 - Validate a custom export offline. Check the load-screen portrait, the slider in game and an untouched slot, then save and reload. Enable direct Steam creation for confirmed custom combinations after this check. Existing preset-only Steam creation stays available throughout.
 - Add more facial features, body proportions and skin, hair and eye colors in small verified groups. Use the existing color swatches for live feedback. Check linked eyes, brows and facial hair before offering independent adjustments. Treat hairstyles and other discrete choices as selectors. A rendered 3D face preview is a separate milestone.
 
-## 3. Edit an existing character
+## 3. Edit an existing character · active
 
-Open **Edit character** on an occupied slot. Show current and proposed values side by side, including derived changes. Support resetting individual fields, cancelling all changes and exporting several validated edits together. Start with a lossless reader and writer for variable-length character data. A no-op must produce byte-identical output.
+**Implemented — name editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the current and proposed names, supports reset and cancellation, and offers export or explicit application to a selected Steam profile. The reader walks variable-length sections to verify the character and owner. The writer preserves all bytes outside the two names and two entry checksums. An unchanged draft produces byte-identical output.
+
+**Next — verify a rename in game and develop held rune editing.** Check the load screen, character status, a second character and the saved name after a reload. Compare controlled captures of a single character before and after a known rune change. Keep level, gear and attributes fixed. Verify the stored balance, lifetime total and dependent checksums before enabling edits. As fields become available, support reviewing and exporting multiple validated edits together.
 
 | Milestone | Player controls | Checks |
 | --- | --- | --- |
-| Identity | Rename and change appearance | Respect encoded name length and valid appearance values. Synchronize the load-screen profile. |
+| Identity | Rename implemented. Appearance editing deferred. | Respect encoded name length and valid appearance values. Synchronize the load-screen profile. |
 | Runes | Add runes or set the held balance | Preview the resulting balance, reject overflow and distinguish held runes from lifetime totals. |
 | Stats | Edit the eight attributes and review level, HP, FP and stamina | Enforce class minimums, caps and level allocation. Recalculate dependent values together. |
 | Inventory | Search for an item, add it, adjust quantity or remove it | Validate game and DLC item IDs, stack limits, unique items, storage capacity and inventory references. |

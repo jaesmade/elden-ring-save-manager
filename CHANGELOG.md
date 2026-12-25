@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-25 · Start Phase 3 with character renaming
+
+- Added **Edit…** to occupied v260 slots with a side-by-side name review, length validation, reset, export and explicit Steam saving.
+- Reused the variable-length slot reader to verify names, levels and owners, including v260 characters with a recognized older version history. Renames can change only the character and profile names and their entry checksums. In-game confirmation is pending.
+- Moved in-game slider mapping, additional appearance presets and class combinations to low priority.
+
 ### 2026-12-24 · Prepare custom appearance sliders
 
 - Added a read-only `--looks` comparison for four fresh characters in one save. It tests a predicted value against the fourth face and checks for linked changes.

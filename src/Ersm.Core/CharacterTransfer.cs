@@ -125,8 +125,43 @@ internal static class CharacterCopy
         return Finish(bytes, baseline, temp, current.SteamId, false, preview.Proposed.Slots[slot - 1]);
     }
 
+    internal static string StageCharacterEdit(string baseline, SaveRoster current, CharacterEditPreview preview, string temp)
+    {
+        int slot = preview.Original.Number;
+        if (current.Slots[slot - 1] != preview.Original)
+            throw new InvalidDataException("The selected character changed. Review the edit again.");
+        var bytes = File.ReadAllBytes(baseline);
+        var entry = bytes.AsSpan(Entry(slot), CharacterSize);
+        var profile = bytes.AsSpan(Profile(slot), ProfileSize);
+        preview.UpdateName(entry, profile);
+        MD5.HashData(entry[16..], entry[..16]);
+        var layout = CharacterLayout.Read(entry, current.SteamId, preview.Proposed.Character, 260);
+        if (layout.PlayerOffset + 0x94 != preview.NameOffset ||
+            !entry.Slice(preview.NameOffset, CharacterEditPreview.NameSize).SequenceEqual(profile[..CharacterEditPreview.NameSize]))
+            throw new InvalidDataException("The edited character name differs from the load-screen profile.");
+        return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed],
+            preview.HasChanges ? [(Entry(slot), 16), (Entry(slot) + preview.NameOffset, CharacterEditPreview.NameSize),
+                (GlobalOffset, 16), (Profile(slot), CharacterEditPreview.NameSize)] : []);
+    }
+
     private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, bool creating,
         params SaveSlot[] changed)
+    {
+        var ranges = new List<(int Start, int Length)> { (GlobalOffset, 16) };
+        if (creating) ranges.Add((SelectedSlot, 4));
+        foreach (var slot in changed)
+        {
+            ranges.Add((Flag(slot.Number), 1));
+            // A single slot becoming inactive may only change its flag and the global checksum.
+            if (changed.Length == 1 && slot.Character == null) continue;
+            ranges.Add((Entry(slot.Number), CharacterSize));
+            ranges.Add((Profile(slot.Number), ProfileSize));
+        }
+        return FinishWithRanges(bytes, baseline, temp, steamId, changed, ranges);
+    }
+
+    private static string FinishWithRanges(byte[] bytes, string baseline, string temp, ulong steamId,
+        SaveSlot[] changed, List<(int Start, int Length)> ranges)
     {
         MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
         using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -141,16 +176,6 @@ internal static class CharacterCopy
 
         // Compare every gap between the explicitly allowed byte ranges.
         byte[] before = File.ReadAllBytes(baseline);
-        var ranges = new List<(int Start, int Length)> { (GlobalOffset, 16) };
-        if (creating) ranges.Add((SelectedSlot, 4));
-        foreach (var slot in changed)
-        {
-            ranges.Add((Flag(slot.Number), 1));
-            // A single slot becoming inactive may only change its flag and the global checksum.
-            if (changed.Length == 1 && slot.Character == null) continue;
-            ranges.Add((Entry(slot.Number), CharacterSize));
-            ranges.Add((Profile(slot.Number), ProfileSize));
-        }
         int offset = 0;
         foreach (var range in ranges.OrderBy(r => r.Start))
         {

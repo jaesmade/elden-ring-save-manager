@@ -1,6 +1,6 @@
 # ERSM · Elden Ring Save Editor
 
-ERSM edits character rosters in Windows Steam saves. Create, copy, move, swap, delete, import or export characters. Apply a roster edit to the selected Steam save or export a separate file.
+ERSM edits character rosters in Windows Steam saves. Create, rename, copy, move, swap, delete, import or export characters. Apply an edit to the selected Steam save or export a separate file.
 
 **Experimental.** ERSM edits PC save version 260 and can [migrate a v251 character](#migrate-a-v251-character) into it. The editor checks the Steam account, save layout, selected slot versions and entry checksums. Use disposable offline saves. Other readable versions are view-only. Console and modded formats are outside the current scope.
 
@@ -21,6 +21,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Action | How to use it |
 | --- | --- |
 | Create | Choose **Create…** on an empty slot and [review a verified start](#create-a-character). |
+| Rename | Choose **Edit…** on an occupied slot. [Review the name](#rename-a-character) before saving. |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -30,10 +31,18 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 
 Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Check the character name and number on the preview before using **Replace Steam slot**.
 
-- **Save to Steam**, **Create in Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
+- **Save to Steam**, **Create in Steam slot**, **Rename in Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
 - **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
 
 If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
+
+### Rename a character
+
+Choose **Edit…** and type a new name. Compare **Current** and **Proposed** and check the slot number. The limit is 16 UTF-16 units. Some characters use two units. Blank names and control characters are rejected. **Reset** restores the old name and **Cancel** closes without saving.
+
+Test **Export new save…** offline first. Check the name on the load screen and in game, then save and reload. In-game confirmation is pending. On a selected Steam profile, **Rename in Steam slot** applies the preview immediately.
+
+The character and save must both be v260. ERSM checks the owner, version history, name and level, then updates the slot and load-screen names and their entry checksums. It checks that all other bytes are unchanged. A v251 character must be loaded and saved by the game before editing.
 
 ### Migrate a v251 character
 
@@ -103,6 +112,8 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
+
+With the game closed, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` on a disposable v260 save to check the edit dialog and reopen a temporary rename export for each occupied slot. The script verifies the source hash and removes its exports.
 
 ### Compare keepsakes
 
