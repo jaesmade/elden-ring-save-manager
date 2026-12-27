@@ -97,9 +97,9 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 | Runes | Add and set implemented. Controlled purchase and in-game reload checks pending. | Preview both balances, reject overflow and verify the lifetime copy and player checksums. |
 | Stats | Eight attributes and level implemented. In-game reload pending. | Enforce class minimums, caps and point allocation. Review level, HP, FP, stamina and lifetime rune totals together. |
 | Inventory | Supported stackable goods implemented. In-game reload pending. | Verify live quantities and auto-refill. Check ownership, stack limits and special restrictions before adding new categories. |
-| Equipment | [Owned gear](README.md#edit-equipment), weapon upgrades, armor variants, ammunition slots and equipped talisman order implemented. In-game reload pending. | Check duplicate weapons, altered armor, effects, equipped slots, upgrades and the load-screen profile offline. |
+| Equipment | [Gear additions and editing](README.md#edit-equipment), weapon upgrades, armor variants, Ashes of War, affinities, ammunition slots and equipped talisman order implemented. In-game reload pending. | Check duplicate weapons, armor, skills, affinities, equipped slots, upgrades and the load-screen profile offline. |
 
-**Equipment follow-up.** Check a copy before and after resting and reloading, including stored upgrades and a second character. Adding new weapons or armor requires safe instance allocation, item history and acquisition flag handling. Verify affinity and Ash of War compatibility, equipment effects and talisman restrictions before expanding those controls.
+**Equipment follow-up.** Check new gear and attachments after resting and reloading a disposable export. Exercise a replacement Ash, a cleared skill, stored upgrades and a second untouched character. Confirm both expansion and base-game behavior. Future work includes loose Ash selection, storage transfers, legendary armament trophy handling, equipment effects and talisman restrictions.
 
 ## 4. Edit world progress
 

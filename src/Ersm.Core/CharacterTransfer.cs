@@ -158,10 +158,13 @@ internal static class CharacterCopy
         if (preview.NameChanged || lifetimeChanged || preview.Equipment.Changes > 0
             || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
             ranges.Add((GlobalOffset, 16));
-        var armor = preview.Equipment.ArmorHistory.Distinct().ToArray();
-        int growth = preview.Goods.Write(entry, preview.Layout, slot, ranges, armor);
+        int refill = preview.Goods.Write(entry, preview.Layout, slot, ranges, preview.Equipment);
+        var expansion = preview.Equipment.Expansion(preview.Layout, refill);
+        expansion?.Apply(entry);
+        int growth = refill + preview.Equipment.Growth;
         var expected = preview.Layout with
         {
+            PlayerOffset = preview.Layout.PlayerOffset + preview.Equipment.Growth,
             StorageOffset = preview.Layout.StorageOffset + growth,
             HistoryOffset = preview.Layout.HistoryOffset + growth,
             OwnerOffset = preview.Layout.OwnerOffset + growth
@@ -169,16 +172,17 @@ internal static class CharacterCopy
         MD5.HashData(entry[16..], entry[..16]);
         var layout = CharacterLayout.Read(entry, current.SteamId, preview.Proposed.Character, 260);
         if (layout != expected ||
-            !entry.Slice(preview.NameOffset, CharacterEditPreview.NameSize).SequenceEqual(profile[..CharacterEditPreview.NameSize]))
+            !entry.Slice(layout.PlayerOffset + 0x94, CharacterEditPreview.NameSize).SequenceEqual(profile[..CharacterEditPreview.NameSize]))
             throw new InvalidDataException("The edited character name differs from the load-screen profile.");
         if (V260Runes.Read(entry, profile, layout) != preview.ProposedRunes)
             throw new InvalidDataException("The edited rune totals or checksums differ from the preview.");
         if (V260Stats.Read(entry, profile, layout) != preview.ProposedStats)
             throw new InvalidDataException("The edited attributes, level or resources differ from the preview.");
-        preview.Goods.Verify(entry, layout, armor);
-        preview.Equipment.Verify(entry, profile, layout);
+        preview.Goods.Verify(entry, layout, preview.Equipment);
+        preview.Equipment.Verify(entry, profile, layout, expansion);
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges,
-            growth == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, growth));
+            refill == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, refill),
+            expansion);
     }
 
     private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, bool creating,
@@ -198,7 +202,8 @@ internal static class CharacterCopy
     }
 
     private static string FinishWithRanges(byte[] bytes, string baseline, string temp, ulong steamId,
-        SaveSlot[] changed, List<(int Start, int Length)> ranges, (int Start, int End, int Size)? insertion = null)
+        SaveSlot[] changed, List<(int Start, int Length)> ranges, (int Start, int End, int Size)? insertion = null,
+        EquipmentExpansion? equipment = null)
     {
         MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
         using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -224,6 +229,18 @@ internal static class CharacterCopy
                 if (start >= shift.Start && start < shift.End) ranges[i] = (start + shift.Size, length);
             }
             ranges.Add((shift.Start, shift.Size));
+        }
+        if (equipment != null)
+        {
+            // Realign original records and suffix bytes, but still compare
+            // every original weapon field outside the exact writes above.
+            int start = Entry(changed.Single().Number);
+            equipment.Apply(before.AsSpan(start, CharacterSize));
+            for (int i = 0; i < ranges.Count; i++)
+            {
+                var (position, length) = ranges[i];
+                ranges[i] = (start + equipment.Translate(position - start), length);
+            }
         }
         int offset = 0;
         foreach (var range in ranges.OrderBy(r => r.Start))

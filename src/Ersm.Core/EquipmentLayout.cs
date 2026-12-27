@@ -30,6 +30,9 @@ public sealed partial class EquipmentDraft
             // Attachment records can precede the gear. Physical record order
             // is independent of the low 16 bits used in live handles.
             var offsets = new Dictionary<uint, int>();
+            var blanks = new List<int>();
+            var attached = new HashSet<uint>();
+            var shared = new HashSet<uint>();
             var used = new HashSet<int>();
             int pos = 16 + 32;
             for (int i = 0; i < V260Inventory.ItemCount; i++)
@@ -41,7 +44,13 @@ public sealed partial class EquipmentDraft
                     if (index >= V260Inventory.ItemCount || !used.Add(index))
                         throw new InvalidDataException("Duplicate or invalid equipment record index.");
                     offsets.Add(handle, pos);
+                    if (handle >> 28 == 8)
+                    {
+                        uint link = ReadUInt32LittleEndian(entry[(pos + 16)..]);
+                        if (link is not (0 or Empty) && !attached.Add(link)) shared.Add(link);
+                    }
                 }
+                else blanks.Add(pos);
                 pos += (handle >> 28) switch { 8 => 21, 9 => 16, _ => 8 };
             }
             if (pos != layout.PlayerOffset) throw new InvalidDataException("Invalid equipment table length.");
@@ -83,6 +92,7 @@ public sealed partial class EquipmentDraft
                     uint handle = ReadUInt32LittleEndian(row);
                     if (handle == 0) continue;
                     count++;
+                    if (handle >> 28 == 12) shared.Add(handle);
                     EquipmentSlot? equipped = !stored && assigned.TryGetValue(index, out var assignedSlot) ? assignedSlot : null;
                     int record = 0;
                     uint tag;
@@ -103,20 +113,29 @@ public sealed partial class EquipmentDraft
                     uint quantity = ReadUInt32LittleEndian(row[4..]);
                     if (quantity == 0 || (quantity != 1 && item.Kind is not (EquipmentKind.Arrow or EquipmentKind.Bolt)))
                         throw new InvalidDataException("Unexpected equipment quantity.");
+                    uint gem = 0, ash = 0;
                     if (item.Kind == EquipmentKind.Hand)
                     {
-                        uint gem = ReadUInt32LittleEndian(entry[(record + 16)..]);
-                        bool attached = gem is not (0 or Empty);
-                        if ((attached && (gem >> 28 != 12 || !offsets.ContainsKey(gem)))
+                        gem = ReadUInt32LittleEndian(entry[(record + 16)..]);
+                        if (gem == Empty) gem = 0;
+                        if ((gem != 0 && (gem >> 28 != 12 || !offsets.ContainsKey(gem)))
                             || tag % 100 > item.Limit || tag % 10000 / 100 > 12
-                            || (tag % 10000 >= 100 && (!attached || item.Limit != 25)))
+                            || (tag % 10000 >= 100 && (gem == 0 || item.Limit != 25)))
                             throw new InvalidDataException("Unrecognized weapon level, affinity or Ash of War link.");
+                        if (gem != 0)
+                        {
+                            uint value = ReadUInt32LittleEndian(entry[(offsets[gem] + 4)..]);
+                            ash = value & 0x0FFFFFFF;
+                            if (ash == 0 || value >> 28 is not (0 or 8))
+                                throw new InvalidDataException("Invalid Ash of War record.");
+                        }
                     }
                     else if (item.Id != tag) continue;
                     var piece = new EquipmentPiece
                     {
                         Index = index, Stored = stored, Kind = item.Kind, Handle = handle, OriginalId = tag, TaggedId = tag,
-                        RecordOffset = record, OriginalSlot = equipped, Slot = equipped, MaxUpgrade = item.Limit
+                        RecordOffset = record, OriginalSlot = equipped, Slot = equipped, MaxUpgrade = item.Limit,
+                        OriginalGem = gem, GemHandle = gem, AshId = ash, OriginalAshId = ash
                     };
                     if (equipped is { } target)
                     {
@@ -134,11 +153,13 @@ public sealed partial class EquipmentDraft
                     throw new InvalidDataException("Equipment inventory counts disagree.");
             }
             if (assigned.Count != 0) throw new InvalidDataException("Unsupported equipped item or broken inventory link.");
-            return new(pieces.ToArray(), peak, talismanSlots);
+            for (int i = 0; i < pieces.Count; i++)
+                if (shared.Contains(pieces[i].GemHandle)) pieces[i] = pieces[i] with { SharedGem = true };
+            return new(pieces.ToArray(), peak, talismanSlots, new EquipmentPool(offsets, blanks, entry, layout));
         }
         catch (InvalidDataException ex)
         {
-            return new([], 0, 0, ex.Message);
+            return new([], 0, 0, null, ex.Message);
         }
     }
 
@@ -147,8 +168,13 @@ public sealed partial class EquipmentDraft
     {
         if (Changes == 0) return;
         int start = Entry(slot);
-        foreach (var item in Pieces.Where(p => p.OriginalId != p.TaggedId))
-            Put(entry, start, item.RecordOffset + 4, item.TaggedId);
+        foreach (var item in Pieces.Where(p => !p.Added))
+        {
+            if (item.OriginalId != item.TaggedId)
+                Put(entry, start, item.RecordOffset + 4, item.TaggedId);
+            if (item.OriginalGem != item.GemHandle)
+                Put(entry, start, item.RecordOffset + 16, item.GemHandle);
+        }
         if (Peak != SavedPeak)
         {
             int offset = layout.PlayerOffset + HighestUpgrade;
@@ -181,12 +207,25 @@ public sealed partial class EquipmentDraft
         }
     }
 
-    internal void Verify(ReadOnlySpan<byte> entry, ReadOnlySpan<byte> profile, CharacterLayout layout)
+    internal void Verify(ReadOnlySpan<byte> entry, ReadOnlySpan<byte> profile, CharacterLayout layout,
+        EquipmentExpansion? expansion)
     {
         if (Changes == 0) return;
         var result = Read(entry, profile, layout);
-        var expected = Pieces.Select(p => p with { OriginalId = p.TaggedId, OriginalSlot = p.Slot });
-        if (result.Error != null || result.SavedPeak != Peak || !result.Pieces.SequenceEqual(expected))
+        int position = expansion?.NewGearOffset ?? 0;
+        var expected = new List<EquipmentPiece>();
+        foreach (var piece in Pieces)
+        {
+            int offset = piece.Added ? position : expansion?.Translate(piece.RecordOffset) ?? piece.RecordOffset;
+            if (piece.Added) position += piece.Kind == EquipmentKind.Hand ? 21 : 16;
+            expected.Add(piece with
+            {
+                OriginalId = piece.TaggedId, OriginalSlot = piece.Slot, RecordOffset = offset, Added = false,
+                OriginalGem = piece.GemHandle, OriginalAshId = piece.AshId
+            });
+        }
+        if (result.Error != null || result.SavedPeak != Peak ||
+            !result.Pieces.OrderBy(p => p.Handle).SequenceEqual(expected.OrderBy(p => p.Handle)))
             throw new InvalidDataException("The saved equipment differs from the reviewed loadout.");
     }
 }

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Ersm.Core;
 
@@ -13,6 +14,7 @@ public partial class EquipmentWindow : Window
     }
 
     private readonly CharacterEditPreview _original;
+    private readonly Stack<CharacterEditPreview> _undo = new();
     private bool _updating;
     public CharacterEditPreview Draft { get; private set; }
     private EquipmentDraft Gear => Draft.Equipment;
@@ -24,6 +26,9 @@ public partial class EquipmentWindow : Window
         MaxHeight = SystemParameters.WorkArea.Height;
         MaxWidth = SystemParameters.WorkArea.Width;
         Draft = _original = preview;
+        AddGear.IsEnabled = preview.InventoryError == null && Gear.Catalog.Count > 0;
+        AddGear.ToolTip = preview.InventoryError ?? "Add a weapon or armor piece to carried inventory";
+        ToolTipService.SetShowOnDisabled(AddGear, true);
         Character.Text = $"Slot {preview.Original.Number:00}  ·  {preview.Original.Character!.Name}";
         View.SelectionChanged += (_, _) =>
         {
@@ -38,12 +43,22 @@ public partial class EquipmentWindow : Window
             if (!_updating && Selected is { } item && Upgrade.SelectedIndex >= 0)
                 Edit(() => Draft.WithWeaponUpgrade(item.Handle, Upgrade.SelectedIndex));
         };
+        Skill.SelectionChanged += (_, _) =>
+        {
+            if (!_updating && Selected is { } item && Skill.SelectedItem is WeaponSkill skill)
+                Edit(() => Draft.WithAshOfWar(item.Handle, skill.Id, skill.DefaultAffinity));
+        };
+        Affinity.SelectionChanged += (_, _) =>
+        {
+            if (!_updating && Selected is { } item && Affinity.SelectedItem is string affinity)
+                Edit(() => Draft.WithAshOfWar(item.Handle, item.AshId, affinity));
+        };
         Filter();
     }
 
-    private void Filter()
+    private void Filter(uint? focus = null)
     {
-        var selected = Selected?.Handle;
+        var selected = focus ?? Selected?.Handle;
         string query = Search.Text.Trim();
         var items = Gear.Pieces.Where(p => View.SelectedIndex switch
             {
@@ -55,7 +70,7 @@ public partial class EquipmentWindow : Window
                 6 => p.Changed,
                 _ => true
             })
-            .Where(p => query.Length == 0 || $"{p.Name} {p.OriginalName} {p.Location} {p.OriginalLocation} {p.Id}"
+            .Where(p => query.Length == 0 || $"{p.Name} {p.OriginalName} {p.Location} {p.OriginalLocation} {p.Id} {p.AshName}"
                 .Contains(query, StringComparison.OrdinalIgnoreCase))
             .OrderBy(p => p.Slot == null ? p.Stored ? 23 : 22 : (int)p.Slot)
             .ThenBy(p => p.Name).ToArray();
@@ -70,6 +85,7 @@ public partial class EquipmentWindow : Window
             : "No matching equipment. Choose All owned gear or change your search.";
         ShowPiece();
         Review.IsEnabled = ResetGear.IsEnabled = Gear.Changes != 0;
+        UndoGear.IsEnabled = _undo.Count > 0;
         Apply.IsEnabled = !Gear.Pieces.SequenceEqual(_original.Equipment.Pieces);
         Feedback.SetResourceReference(ForegroundProperty, Gear.Peak > Gear.SavedPeak ? "Warning" : "Muted");
         Feedback.Text = Gear.Changes switch { 0 => "No equipment changes", 1 => "1 item changed", _ => $"{Gear.Changes} items changed" };
@@ -94,6 +110,19 @@ public partial class EquipmentWindow : Window
         Upgrade.ItemsSource = Enumerable.Range(0, item.MaxUpgrade + 1).Select(n => $"+{n}").ToArray();
         Upgrade.SelectedIndex = item.Upgrade;
         Max.IsEnabled = item.Upgrade != item.MaxUpgrade;
+        var skills = Gear.CompatibleSkills(item.Handle);
+        var current = skills.FirstOrDefault(s => s.Id == item.AshId);
+        SkillPanel.Visibility = current == null ? Visibility.Collapsed : Visibility.Visible;
+        Skill.ItemsSource = skills;
+        Skill.SelectedItem = current;
+        Affinity.ItemsSource = current?.Affinities;
+        Affinity.SelectedItem = item.Affinity;
+        Affinity.IsEnabled = current?.Affinities.Count > 1;
+        SkillHint.Text = item.AshId == 0
+            ? "Choose a compatible Ash to change affinity."
+            : "Original skill clears the Ash and restores Standard.";
+        if (item.ReleasesAsh)
+            SkillHint.Text += $" {item.SavedAsh} will return to carried inventory.";
         Alter.Visibility = item.Alternate == null ? Visibility.Collapsed : Visibility.Visible;
         Variant.Text = $"Switch to {item.Alternate}";
         Hint.Text = item.Kind switch
@@ -101,10 +130,12 @@ public partial class EquipmentWindow : Window
             EquipmentKind.Talisman => "Reorder equipped talismans within unlocked slots. Effects stay unchanged.",
             EquipmentKind.Arrow or EquipmentKind.Bolt => "Slot changes keep the original ammunition count.",
             EquipmentKind.Hand when item.MaxUpgrade == 0 => "This item cannot be upgraded.",
+            EquipmentKind.Hand when current == null => "This weapon has a fixed or unsupported skill.",
             EquipmentKind.Hand => "",
             _ => item.Stored ? "Retrieve this item from the chest in game to equip it."
                 : "To replace worn armor, select a compatible piece in the Armor view."
         };
+        Hint.Visibility = Hint.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _updating = false;
         ShowTarget();
     }
@@ -120,12 +151,19 @@ public partial class EquipmentWindow : Window
             : $"{other.Name} → {item.Location}";
     }
 
-    private void Edit(Func<CharacterEditPreview> operation)
+    private void Edit(Func<CharacterEditPreview> operation, bool adding = false)
     {
         try
         {
-            Draft = operation();
-            Filter();
+            var updated = operation();
+            if (!updated.Equipment.Pieces.SequenceEqual(Gear.Pieces)) _undo.Push(Draft);
+            Draft = updated;
+            if (adding)
+            {
+                Search.Clear();
+                View.SelectedIndex = 1;
+            }
+            Filter(adding ? Gear.Pieces.Last().Handle : null);
         }
         catch (InvalidDataException ex)
         {
@@ -133,6 +171,20 @@ public partial class EquipmentWindow : Window
             Feedback.SetResourceReference(ForegroundProperty, "Warning");
             Feedback.Text = ex.Message;
         }
+    }
+
+    private void AddItem(object sender, RoutedEventArgs e)
+    {
+        var picker = new AddGearWindow(Gear) { Owner = this };
+        if (picker.ShowDialog() == true && picker.Choice is { } choice)
+            Edit(() => Draft.WithNewEquipment(choice.Id), adding: true);
+    }
+
+    private void Undo(object sender, RoutedEventArgs e)
+    {
+        if (!_undo.TryPop(out var previous)) return;
+        Draft = previous;
+        Filter();
     }
 
     private void EquipItem(object sender, RoutedEventArgs e)

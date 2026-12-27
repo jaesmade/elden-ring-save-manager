@@ -9,6 +9,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Ersm.Core.Tests" />
     <EmbeddedResource Include="Equipment.txt" />
+    <EmbeddedResource Include="Infusions.txt" />
+    <EmbeddedResource Include="Ashes.txt" />
   </ItemGroup>
 
 </Project>

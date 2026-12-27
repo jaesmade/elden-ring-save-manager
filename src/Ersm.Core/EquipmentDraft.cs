@@ -16,7 +16,20 @@ public sealed record EquipmentPiece
     public string? Alternate => EquipmentCatalog.Alternate(EquipmentCatalog.Find(TaggedId)!)?.Name;
     public string Location => Slot?.Label() ?? (Stored ? "Storage" : "Carried");
     public string OriginalLocation => OriginalSlot?.Label() ?? (Stored ? "Storage" : "Carried");
-    public bool Changed => Slot != OriginalSlot || TaggedId != OriginalId;
+    public bool Added { get; internal init; }
+    public uint AshId { get; internal init; }
+    public string AshName => Infusions.Name(AshId);
+    public string Affinity => Kind == EquipmentKind.Hand ? Infusions.Affinity(Id) : "Standard";
+    public string SavedAsh => Infusions.Name(OriginalAshId);
+    public string ChangeSummary => Added ? "New item" : $"Was  {OriginalName}  ·  {OriginalLocation}" +
+        (OriginalAshId != AshId ? $"  ·  {SavedAsh}" : "");
+    public bool Changed => Added || Slot != OriginalSlot || TaggedId != OriginalId || AshId != OriginalAshId;
+    internal uint OriginalAshId { get; init; }
+    internal uint OriginalGem { get; init; }
+    internal uint GemHandle { get; init; }
+    internal bool SharedGem { get; init; }
+    internal bool NewAsh => AshId != 0 && AshId != OriginalAshId;
+    public bool ReleasesAsh => OriginalGem != 0 && AshId != OriginalAshId;
     internal uint OriginalId { get; init; }
     internal uint TaggedId { get; init; }
     internal int RecordOffset { get; init; }
@@ -31,17 +44,35 @@ public sealed partial class EquipmentDraft
 {
     private readonly int _talismanSlots;
     private readonly EquipmentPiece[] _pieces;
+    private readonly EquipmentPool? _pool;
+    public IReadOnlyList<GearOption> Catalog => _pool?.Catalog ?? [];
     public IReadOnlyList<EquipmentPiece> Pieces { get; }
     public string? Error { get; }
     public int Changes => Pieces.Count(p => p.Changed);
     public int SavedPeak { get; }
     public int Peak => Pieces.Where(p => p.MaxUpgrade > 0 && p.TaggedId != p.OriginalId)
         .Select(p => p.MaxUpgrade == 10 ? p.Upgrade * 5 / 2 : p.Upgrade).Append(SavedPeak).Max();
-    internal IEnumerable<uint> ArmorHistory => Pieces
-        .Where(p => p.TaggedId != p.OriginalId && p.TaggedId >> 28 == 1).Select(p => p.TaggedId);
+    internal IEnumerable<uint> Acquisitions => Pieces
+        .Where(p => p.Added || (p.TaggedId != p.OriginalId && p.TaggedId >> 28 == 1))
+        .Select(p => p.Kind == EquipmentKind.Hand ? p.Id / 10000 * 10000 : p.TaggedId)
+        .Concat(Pieces.Where(p => p.NewAsh).Select(p => 0x80000000 | p.AshId));
+    internal uint[] HeldAdditions => Pieces.Where(p => p.Added).Select(p => p.Handle)
+        .Concat(Pieces.Where(p => p.ReleasesAsh).Select(p => p.OriginalGem)).ToArray();
+    internal int Growth => Pieces.Where(p => p.Added).Sum(p => p.Kind == EquipmentKind.Hand ? 13 : 8);
 
-    private EquipmentDraft(EquipmentPiece[] pieces, int peak, int talismanSlots, string? error = null)
+    internal EquipmentExpansion? Expansion(CharacterLayout layout, int refillGrowth) =>
+        _pieces.Any(p => p.Added || p.NewAsh) ? new(_pool!, _pieces, layout, refillGrowth) : null;
+
+    private EquipmentDraft(EquipmentPiece[] pieces, int peak, int talismanSlots, EquipmentPool? pool, string? error = null)
     {
+        _pool = pool;
+        int next = pieces.Count(p => p.Added);
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            var p = pieces[i];
+            uint link = p.NewAsh ? pool!.Next(next++, 0xC0000000) : p.AshId == 0 ? 0 : p.OriginalGem;
+            if (p.GemHandle != link) pieces[i] = p with { GemHandle = link };
+        }
         _pieces = pieces;
         Pieces = Array.AsReadOnly(pieces);
         SavedPeak = peak;
@@ -78,7 +109,7 @@ public sealed partial class EquipmentDraft
         int displaced = Array.FindIndex(next, p => p.Slot == target);
         if (displaced >= 0) next[displaced] = next[displaced] with { Slot = piece.Slot };
         next[index] = piece with { Slot = target };
-        return new(next, SavedPeak, _talismanSlots);
+        return new(next, SavedPeak, _talismanSlots, _pool);
     }
 
     internal EquipmentDraft Upgrade(uint handle, int level)
@@ -103,9 +134,44 @@ public sealed partial class EquipmentDraft
     {
         var next = (EquipmentPiece[])_pieces.Clone();
         next[index] = next[index] with { TaggedId = id };
-        return new(next, SavedPeak, _talismanSlots);
+        return new(next, SavedPeak, _talismanSlots, _pool);
+    }
+
+    internal EquipmentDraft Add(uint id, int inventoryIndex)
+    {
+        var option = Catalog.FirstOrDefault(p => p.Id == id)
+            ?? throw new InvalidDataException("This equipment is not available for this character.");
+        uint type = option.Kind == EquipmentKind.Hand ? 0x80000000u : 0x90000000u;
+        var piece = new EquipmentPiece
+        {
+            Handle = _pool!.Next(Pieces.Count(p => p.Added), type), Index = inventoryIndex, Kind = option.Kind,
+            OriginalId = id, TaggedId = id, MaxUpgrade = option.MaxUpgrade, Added = true
+        };
+        return new([.. _pieces, piece], SavedPeak, _talismanSlots, _pool);
+    }
+
+    public IReadOnlyList<WeaponSkill> CompatibleSkills(uint handle)
+    {
+        var piece = _pieces[Find(handle)];
+        if (piece.Kind != EquipmentKind.Hand || piece.SharedGem) return [];
+        var skills = Infusions.Skills(piece.Id, _pool!.Expansion);
+        return skills.Any(s => s.Id == piece.OriginalAshId) ? skills : [];
+    }
+
+    internal EquipmentDraft Infuse(uint handle, uint ashId, string affinity)
+    {
+        int index = Find(handle);
+        var skill = CompatibleSkills(handle).FirstOrDefault(s => s.Id == ashId)
+            ?? throw new InvalidDataException("This Ash of War is incompatible with the weapon.");
+        var next = (EquipmentPiece[])_pieces.Clone();
+        var piece = next[index];
+        next[index] = piece with { AshId = ashId, TaggedId = Infusions.Infuse(piece.Id, skill, affinity) };
+        return new(next, SavedPeak, _talismanSlots, _pool);
     }
 
     internal EquipmentDraft Reset() => Changes == 0 ? this :
-        new(_pieces.Select(p => p with { Slot = p.OriginalSlot, TaggedId = p.OriginalId }).ToArray(), SavedPeak, _talismanSlots);
+        new(_pieces.Where(p => !p.Added).Select(p => p with
+        {
+            Slot = p.OriginalSlot, TaggedId = p.OriginalId, AshId = p.OriginalAshId
+        }).ToArray(), SavedPeak, _talismanSlots, _pool);
 }

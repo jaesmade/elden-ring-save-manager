@@ -48,6 +48,7 @@ internal static class EquipmentCatalog
 {
     internal sealed record Item(uint Id, EquipmentKind Kind, int Limit, string Name);
     private static readonly Dictionary<uint, Item> Items = Load();
+    internal static IEnumerable<Item> All => Items.Values;
 
     private static Dictionary<uint, Item> Load()
     {

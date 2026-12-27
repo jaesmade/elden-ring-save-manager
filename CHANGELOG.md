@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Add gear and customize weapon skills
+
+- Added a searchable gear picker with up to 478 weapons and shields and 720 pieces of armor. New copies can be upgraded, customized and equipped in the same draft.
+- Added 116 Ashes of War, compatible affinity choices, restoration of the original skill and undo. Replaced Ashes return to carried inventory. Expansion options depend on the save’s content flags.
+- Checked gear allocation, duplicate copies, combined inventory edits, attachment changes and full inventories with generated characters. Legendary armament additions remain excluded. In-game verification is pending.
+
 ### 2026-12-28 · Edit owned equipment
 
 - Added a searchable equipment editor for hand slots, armor, arrows, bolts and equipped talisman order. Duplicate weapons retain independent upgrade levels and inventory links.

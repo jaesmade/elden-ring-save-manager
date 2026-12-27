@@ -116,7 +116,68 @@ internal static class EquipmentSmoke
         if (!export.IsEnabled) throw new InvalidOperationException("Reset discarded held runes.");
         Click(window, "ResetRunes");
         if (export.IsEnabled) throw new InvalidOperationException("A reset left changes behind.");
+        Edit(dialog =>
+        {
+            void Add(string query, int category, string expected)
+            {
+                var select = dialog.Dispatcher.InvokeAsync(() =>
+                {
+                    var picker = Application.Current.Windows.OfType<AddGearWindow>().Single();
+                    try
+                    {
+                        ((ComboBox)picker.FindName("Category")).SelectedIndex = category;
+                        var search = (TextBox)picker.FindName("Search");
+                        search.Text = "no such equipment";
+                        if (((Button)picker.FindName("Add")).IsEnabled)
+                            throw new InvalidOperationException("An empty search can add equipment.");
+                        search.Text = query;
+                        if (picker.Choice?.Name != expected) throw new InvalidOperationException("Unexpected gear result.");
+                        Click(picker, "Add");
+                    }
+                    finally { if (picker.IsVisible) picker.Close(); }
+                }, DispatcherPriority.ContextIdle);
+                Click(dialog, "AddGear");
+                if (!select.Task.IsCompleted) throw new InvalidOperationException("No gear picker.");
+                select.Task.GetAwaiter().GetResult();
+            }
+
+            Add("Uchigatana", 1, "Uchigatana");
+            var list = (ListBox)dialog.FindName("Pieces");
+            var target = (ComboBox)dialog.FindName("Target");
+            var skill = (ComboBox)dialog.FindName("Skill");
+            var affinity = (ComboBox)dialog.FindName("Affinity");
+            if (list.SelectedItem is not EquipmentPiece { Added: true, Id: 9000000 })
+                throw new InvalidOperationException("New weapon was not selected.");
+            target.SelectedIndex = 1;
+            Click(dialog, "Equip");
+            ((ComboBox)dialog.FindName("Upgrade")).SelectedIndex = 12;
+            skill.SelectedItem = skill.Items.Cast<WeaponSkill>().Single(s => s.Name == "Bloody Slash");
+            if (!Equals(affinity.SelectedItem, "Blood") || affinity.Items.Contains("Cold"))
+                throw new InvalidOperationException("Wrong affinity defaults or restrictions.");
+            affinity.SelectedItem = "Occult";
+            if (list.SelectedItem is not EquipmentPiece { Id: 9001212, AshId: 20400, Slot: EquipmentSlot.Right1 })
+                throw new InvalidOperationException("Affinity did not preserve the new weapon, slot and level.");
+            skill.SelectedIndex = 0;
+            if (list.SelectedItem is not EquipmentPiece { Id: 9000012, AshId: 0 } || affinity.IsEnabled)
+                throw new InvalidOperationException("Removing the Ash did not restore Standard.");
+            Click(dialog, "UndoGear");
+            if (list.SelectedItem is not EquipmentPiece { Id: 9001212, AshId: 20400 })
+                throw new InvalidOperationException("Undo lost the previous skill.");
+            Add("Drake Knight Helm", 2, "Drake Knight Helm");
+            Click(dialog, "Equip");
+            Click(dialog, "Review");
+            if (dialog.Draft.Equipment.Changes != 4 || dialog.Draft.Equipment.Pieces.Count(p => p.Added) != 2)
+                throw new InvalidOperationException("The review lost new or displaced items.");
+            Click(dialog, "Apply");
+        });
+        if (!export.IsEnabled) throw new InvalidOperationException("New gear failed to reach the character draft.");
+        Edit(dialog =>
+        {
+            Click(dialog, "ResetGear");
+            Click(dialog, "Apply");
+        });
+        if (export.IsEnabled) throw new InvalidOperationException("Pending additions survived a reset.");
         window.Close();
-        Console.WriteLine("Equipment search, upgrades, swapping, alteration, review, narrow layout, cancel and reset passed.");
+        Console.WriteLine("Equipment additions, Ashes, affinities, upgrades, swapping, alteration, review, undo and reset passed.");
     }
 }

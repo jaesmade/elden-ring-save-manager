@@ -6,17 +6,18 @@ namespace Ersm.Core;
 internal sealed partial class V260Goods
 {
     internal int Write(Span<byte> entry, CharacterLayout layout, int slot, List<(int Start, int Length)> ranges,
-        uint[] armor)
+        EquipmentDraft gear)
     {
-        if (Changes == 0 && armor.Length == 0) return 0;
+        var handles = gear.HeldAdditions;
+        if (Changes == 0 && handles.Length == 0 && !gear.Acquisitions.Any()) return 0;
         int start = Entry(slot);
         uint order = _state!.Order;
-        WriteBag(entry, start, _state.Held, false, ref order, ranges);
-        WriteBag(entry, start, _state.Stored, true, ref order, ranges);
+        WriteBag(entry, start, _state.Held, false, ref order, ranges, handles);
+        WriteBag(entry, start, _state.Stored, true, ref order, ranges, []);
 
         // An item added in both places still has just one history and refill record.
         var additions = Inventory.Where(s => s.OriginalQuantity == 0).DistinctBy(s => s.Item.Id).ToArray();
-        var newHistory = additions.Select(s => s.HistoryId).Union(armor).Except(_state.History).ToArray();
+        var newHistory = additions.Select(s => s.HistoryId).Union(gear.Acquisitions).Except(_state.History).ToArray();
         if (newHistory.Length != 0)
         {
             int offset = layout.HistoryOffset;
@@ -60,14 +61,15 @@ internal sealed partial class V260Goods
     }
 
     private void WriteBag(Span<byte> entry, int start, Bag bag, bool stored, ref uint order,
-        List<(int Start, int Length)> ranges)
+        List<(int Start, int Length)> ranges, uint[] handles)
     {
         var changes = _rows.Where(r => r.Stack.Stored == stored && r.Stack.Quantity != r.Stack.OriginalQuantity);
         var removed = new HashSet<int>();
-        var additions = new List<InventoryStack>();
+        var additions = new List<(uint Handle, int Quantity)>();
+        foreach (uint handle in handles) additions.Add((handle, 1));
         foreach (var row in changes)
         {
-            if (row.Index < 0) additions.Add(row.Stack);
+            if (row.Index < 0) additions.Add((GoodsHandle | (uint)row.Stack.Item.Id, row.Stack.Quantity));
             else if (row.Stack.Quantity == 0) removed.Add(row.Index);
             else
             {
@@ -84,7 +86,10 @@ internal sealed partial class V260Goods
         }
         if (additions.Count > 0)
         {
-            var free = bag.Free.Concat(removed).Order().Take(additions.Count).ToArray();
+            // Gear positions are already referenced in the equipment draft.
+            // Reserve those before reusing any slots released by goods edits.
+            var free = bag.Free.Take(handles.Length).Concat(bag.Free.Skip(handles.Length).Concat(removed).Order())
+                .Take(additions.Count).ToArray();
             int highWater = ReadInt32LittleEndian(entry[bag.Counters..]);
             for (int i = 0; i < additions.Count; i++)
             {
@@ -93,7 +98,7 @@ internal sealed partial class V260Goods
                 highWater = Math.Max(highWater, bag.Keys + index);
                 int offset = bag.Record(index);
                 var stack = additions[i];
-                WriteUInt32LittleEndian(entry[offset..], GoodsHandle | (uint)stack.Item.Id);
+                WriteUInt32LittleEndian(entry[offset..], stack.Handle);
                 WriteInt32LittleEndian(entry[(offset + 4)..], stack.Quantity);
                 WriteUInt32LittleEndian(entry[(offset + 8)..], ++order);
                 ranges.Add((start + offset, Stride));
@@ -110,15 +115,22 @@ internal sealed partial class V260Goods
         }
     }
 
-    internal void Verify(ReadOnlySpan<byte> entry, CharacterLayout layout, uint[] armor)
+    internal void Verify(ReadOnlySpan<byte> entry, CharacterLayout layout, EquipmentDraft gear)
     {
-        if (Changes == 0 && armor.Length == 0) return;
+        var handles = gear.HeldAdditions;
+        if (Changes == 0 && handles.Length == 0 && !gear.Acquisitions.Any()) return;
         var after = Read(entry, layout);
         var expected = Inventory.Where(s => s.Quantity > 0).Select(s => s with { OriginalQuantity = s.Quantity });
         if (after._state == null || !expected.SequenceEqual(after.Inventory))
             throw new InvalidDataException("The inventory differs from the reviewed stacks.");
         var history = new HashSet<uint>(_state!.History);
-        history.UnionWith(armor);
+        history.UnionWith(gear.Acquisitions);
+        for (int i = 0; i < handles.Length; i++)
+        {
+            int offset = after._state.Held.Record(_state.Held.Free[i]);
+            if (ReadUInt32LittleEndian(entry[offset..]) != handles[i] || ReadUInt32LittleEndian(entry[(offset + 4)..]) != 1)
+                throw new InvalidDataException("New equipment or a returned Ash is missing from the carried inventory.");
+        }
         var refills = new Dictionary<uint, uint>(_state.Refills);
         foreach (var stack in Inventory.Where(s => s.OriginalQuantity == 0))
         {

@@ -178,20 +178,32 @@ internal sealed partial class V260Goods
         if (draft.Inventory.Count(s => s.Stored == stored && s.Quantity > 0)
             > bag.Free.Length + draft.Inventory.Count(s => s.Stored == stored && s.OriginalQuantity > 0))
             throw new InvalidDataException(stored ? "The storage chest is full." : "The carried inventory is full.");
-        var additions = draft.Inventory.Where(s => s.OriginalQuantity == 0).ToArray();
-        if ((ulong)_state.Order + (uint)additions.Length > uint.MaxValue)
-            throw new InvalidDataException("Item acquisition order is full.");
-        var ids = additions.Select(s => s.HistoryId).Distinct().ToArray();
-        if (ids.Count(id => !_state.Refills.ContainsKey(id)) * 8 > _state.RemainingBytes)
-            throw new InvalidDataException("Not enough room in this character slot for chest settings.");
         return draft;
     }
 
-    internal void CheckHistory(IEnumerable<uint> armor)
+    internal int GearPosition(int number)
     {
-        var ids = Inventory.Where(s => s.OriginalQuantity == 0).Select(s => s.HistoryId).Union(armor);
-        if (!ids.Any()) return;
         if (_state == null) throw new InvalidDataException(Error);
+        if (number >= _state.Held.Free.Length)
+            throw new InvalidDataException("No free carried equipment slots.");
+        return _state.Held.Keys + _state.Held.Free[number];
+    }
+
+    internal void CheckCapacity(EquipmentDraft gear)
+    {
+        var handles = gear.HeldAdditions;
+        var additions = Inventory.Where(s => s.OriginalQuantity == 0).ToArray();
+        var ids = additions.Select(s => s.HistoryId).Union(gear.Acquisitions).ToArray();
+        if (ids.Length == 0 && handles.Length == 0) return;
+        if (_state == null) throw new InvalidDataException(Error);
+        int held = additions.Count(s => !s.Stored) - Inventory.Count(s => !s.Stored && s.Quantity == 0);
+        if (handles.Length + Math.Max(held, 0) > _state.Held.Free.Length)
+            throw new InvalidDataException("Not enough carried slots for gear, returned Ashes and goods.");
+        if ((ulong)_state.Order + (uint)(handles.Length + additions.Length) > uint.MaxValue)
+            throw new InvalidDataException("Item acquisition order is full.");
+        int refillGrowth = ids.Count(id => id >> 28 == 4 && !_state.Refills.ContainsKey(id)) * 8;
+        if (refillGrowth + gear.Growth > _state.RemainingBytes)
+            throw new InvalidDataException("Not enough space in the character slot for equipment and chest settings.");
         if (ids.Count(id => !_state.History.Contains(id)) > HistoryCapacity - _state.History.Count)
             throw new InvalidDataException("Item history is full.");
     }

@@ -57,7 +57,7 @@ public sealed class CharacterEditPreview
     {
         Goods = goods ?? source.Goods;
         Equipment = equipment ?? source.Equipment;
-        if (goods != null || equipment != null) Goods.CheckHistory(Equipment.ArmorHistory);
+        if (goods != null || equipment != null) Goods.CheckCapacity(Equipment);
         Destination = source.Destination;
         Owner = source.Owner;
         Before = source.Before;
@@ -91,6 +91,12 @@ public sealed class CharacterEditPreview
         WithEquipment(Equipment.Upgrade(handle, level));
 
     public CharacterEditPreview WithArmorVariant(uint handle) => WithEquipment(Equipment.Alter(handle));
+
+    public CharacterEditPreview WithNewEquipment(uint catalogId) =>
+        WithEquipment(Equipment.Add(catalogId, Goods.GearPosition(Equipment.Pieces.Count(p => p.Added))));
+
+    public CharacterEditPreview WithAshOfWar(uint handle, uint ashId, string affinity) =>
+        WithEquipment(Equipment.Infuse(handle, ashId, affinity));
 
     public CharacterEditPreview ResetEquipment() => WithEquipment(Equipment.Reset());
 

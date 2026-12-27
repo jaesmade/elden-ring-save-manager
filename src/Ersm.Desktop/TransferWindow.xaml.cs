@@ -211,7 +211,7 @@ public partial class TransferWindow : Window
             var gear = preview.Equipment;
             EquipmentSummary.Text = gear.Error ?? (gear.Changes switch
             {
-                0 => "Equip gear, upgrade weapons or alter armor",
+                0 => "Add gear, change Ashes of War or upgrade weapons",
                 1 => "1 item changed",
                 int n => $"{n} items changed"
             });

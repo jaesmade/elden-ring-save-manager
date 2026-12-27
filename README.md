@@ -25,7 +25,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
 | Attributes and level | Choose **Edit…** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
 | Inventory | Choose **Edit… → Inventory…** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
-| Equipment | Choose **Edit… → Equipment…** to [equip owned gear, upgrade weapons or alter armor](#edit-equipment). |
+| Equipment | Choose **Edit… → Equipment…** to [add gear, upgrade weapons, alter armor and change Ashes of War or affinities](#edit-equipment). |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -84,16 +84,22 @@ ERSM checks [inventory counts, equipment links and acquisition history](https://
 
 ### Edit equipment
 
-Choose **Edit… → Equipment…** on an occupied v260 character. Start in **Equipped** or switch to **All owned gear** to find spare weapons and armor. **Ctrl+F** searches by name, ID or slot. The position number distinguishes copies of an item.
+Choose **Edit… → Equipment…** on an occupied v260 character. Start in **Equipped** or switch to **All owned gear** to find spare weapons and armor. **Ctrl+F** searches by name, ID, skill or slot. The position number distinguishes copies of an item.
+
+- **Add gear…** Search by name or ID, filter by weapon or armor slot and choose **Add to inventory**. ERSM selects the new copy in the draft. Weapons start at +0. You can upgrade, customize and equip the new piece before saving. Adding another copy gives it a separate inventory position.
+- **Ash of War and affinity.** Select a compatible weapon, pick a skill and choose one of its allowed affinities. Switching skills selects the new skill’s default affinity. For example, an Uchigatana with Bloody Slash can use Blood or Occult. Changing affinity keeps the upgrade level. **Original skill** removes the Ash and restores Standard affinity.
+- **Ash ownership.** ERSM creates a new attached Ash without consuming a loose copy. Replacing or clearing an Ash from the original save returns it to carried inventory. Unsaved skill choices are discarded on replacement. Fixed, unsupported and shared skills cannot be changed. The editor does not grant whetblades or alter quest flags.
 
 - **Equip or swap.** Pick a carried weapon, shield, staff or seal and choose one of six hand slots. **Equip** returns the displaced item to inventory. **Swap** exchanges two equipped items. Armor fits only its own body slot. Arrows and bolts have separate slots. Equipped talismans can change places within unlocked slots while keeping the same effects.
 - **Upgrade.** Select a level or **Max** on a supported weapon. Standard upgrades go to +25 and Somber upgrades to +10. Stored weapons can be upgraded in place. No runes or materials are spent. Existing affinities and Ashes of War are preserved.
 - **Alter armor.** Switch between matching regular and altered variants for 81 supported pairs. The piece keeps its position and equipped slot. Both variants remain in acquisition history.
-- **Review changes.** Check the original and proposed items and locations. An upgrade can raise the saved [matchmaking weapon level](https://elden-ring-save-manager.readthedocs.io/en/main/user-guide/character-editor/). Lowering an upgrade later leaves this peak intact. **Reset equipment** restores the saved gear without discarding inventory or character changes. **Apply to draft** returns to the character editor.
+- **Review changes.** Check new items, skills and locations. An upgrade can raise the saved [matchmaking weapon level](https://elden-ring-save-manager.readthedocs.io/en/main/user-guide/character-editor/). Lowering an upgrade later leaves this peak intact. **Undo** reverses the last action in the current equipment dialog. **Reset equipment** restores the saved gear without discarding inventory or character changes. **Apply to draft** returns to the character editor.
 
-This editor works with owned gear. Creating new equipment, transferring it from storage, changing affinities or Ashes of War, and adding or removing talisman effects are outside this release. Item types and upgrade paths use the [item tables](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items) and [equipment data](https://github.com/oisis/EldenRing-SaveForge/tree/main/backend/db/data). ERSM checks [equipment links](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#item-and-equipment-blocks), both player checksums and the load-screen profile. If it cannot verify a loadout, other character edits remain available.
+With all content enabled, the catalogue includes 478 weapons and shields, 720 armor pieces and 116 Ashes of War. Expansion choices follow the [save’s DLC markers](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#dlc-0x32). ERSM cannot verify the installed game files. The nine [legendary armaments](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34) are excluded from new additions to leave trophy progress alone.
 
-**In-game confirmation is pending.** Test **Export new save…** offline before updating Steam. Check the load-screen gear, equipped slots, upgrades, armor, effects and another character. Save and reload to confirm the changes persist.
+Compatibility and upgrade paths use the [weapon and Ash tables](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items) and [equipment data](https://github.com/oisis/EldenRing-SaveForge/tree/main/backend/db/data). ERSM checks [equipment links](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#item-and-equipment-blocks), capacity, acquisition history, player checksums and the load-screen profile. If it cannot verify a loadout, other character edits remain available.
+
+**In-game confirmation is pending.** Test **Export new save…** offline before updating Steam. Check the load-screen gear, equipped slots, upgrades, armor, skills, affinities and another character. Verify replaced Ashes in the inventory. Save and reload to confirm the changes persist.
 
 ### Migrate a v251 character
 
@@ -169,7 +175,7 @@ The automated tests create temporary synthetic saves. The dropdown check uses an
 
 Close the game for `AttributeSmoke.cs` and `InventorySmoke.cs`. Both generate temporary Vagabonds. The first checks input validation, level distribution, resets and the narrow layout. The second checks search, carried and stored items, protected stacks, review, cancellation and independent resets. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
 
-`EquipmentSmoke.cs` uses a generated starting loadout to check weapon upgrades, swaps, armor variants, search, review and reset without accessing a player save.
+`EquipmentSmoke.cs` uses a generated starting loadout to check new gear, weapon upgrades, swaps, armor variants, skill and affinity selection, undo, search, review and reset without accessing a player save.
 
 ### Compare rune captures
 
