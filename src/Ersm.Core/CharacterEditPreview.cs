@@ -16,7 +16,8 @@ public sealed class CharacterEditPreview
     public bool StatsChanged => OriginalStats != ProposedStats;
     public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0 || Equipment.Changes > 0;
+    public EquipmentDraft Equipment { get; }
     internal V260Goods Goods { get; }
     public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory;
     public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems;
@@ -48,12 +49,15 @@ public sealed class CharacterEditPreview
         OriginalRunes = ProposedRunes = V260Runes.Read(entry, summary, Layout);
         OriginalStats = ProposedStats = V260Stats.Read(entry, summary, Layout);
         Goods = V260Goods.Read(entry, Layout);
+        Equipment = EquipmentDraft.Read(entry, summary, Layout);
     }
 
     private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats,
-        V260Goods? goods = null)
+        V260Goods? goods = null, EquipmentDraft? equipment = null)
     {
         Goods = goods ?? source.Goods;
+        Equipment = equipment ?? source.Equipment;
+        if (goods != null || equipment != null) Goods.CheckHistory(Equipment.ArmorHistory);
         Destination = source.Destination;
         Owner = source.Owner;
         Before = source.Before;
@@ -76,6 +80,19 @@ public sealed class CharacterEditPreview
 
     public CharacterEditPreview WithItemQuantity(int itemId, bool stored, int quantity) =>
         new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
+
+    private CharacterEditPreview WithEquipment(EquipmentDraft equipment) =>
+        new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, equipment: equipment);
+
+    public CharacterEditPreview WithEquipped(uint handle, EquipmentSlot target) =>
+        WithEquipment(Equipment.Equip(handle, target));
+
+    public CharacterEditPreview WithWeaponUpgrade(uint handle, int level) =>
+        WithEquipment(Equipment.Upgrade(handle, level));
+
+    public CharacterEditPreview WithArmorVariant(uint handle) => WithEquipment(Equipment.Alter(handle));
+
+    public CharacterEditPreview ResetEquipment() => WithEquipment(Equipment.Reset());
 
     public CharacterEditPreview WithAttributes(CharacterAttributes attributes)
     {

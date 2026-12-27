@@ -5,9 +5,10 @@ namespace Ersm.Core;
 
 internal sealed partial class V260Goods
 {
-    internal int Write(Span<byte> entry, CharacterLayout layout, int slot, List<(int Start, int Length)> ranges)
+    internal int Write(Span<byte> entry, CharacterLayout layout, int slot, List<(int Start, int Length)> ranges,
+        uint[] armor)
     {
-        if (Changes == 0) return 0;
+        if (Changes == 0 && armor.Length == 0) return 0;
         int start = Entry(slot);
         uint order = _state!.Order;
         WriteBag(entry, start, _state.Held, false, ref order, ranges);
@@ -15,21 +16,21 @@ internal sealed partial class V260Goods
 
         // An item added in both places still has just one history and refill record.
         var additions = Inventory.Where(s => s.OriginalQuantity == 0).DistinctBy(s => s.Item.Id).ToArray();
-        var newHistory = additions.Where(s => !_state.History.Contains(s.HistoryId)).ToArray();
+        var newHistory = additions.Select(s => s.HistoryId).Union(armor).Except(_state.History).ToArray();
         if (newHistory.Length != 0)
         {
             int offset = layout.HistoryOffset;
             var history = entry.Slice(offset, V260StartingHistory.HistorySize);
             int count = _state.History.Count;
             int first = count;
-            foreach (var stack in newHistory)
+            foreach (uint id in newHistory)
             {
                 int index = count;
-                while (index > 0 && ReadUInt32LittleEndian(history[(index * 8)..]) > stack.HistoryId) index--;
+                while (index > 0 && ReadUInt32LittleEndian(history[(index * 8)..]) > id) index--;
                 first = Math.Min(first, index);
                 var records = history[((index + 1) * 8)..];
                 records[..((count - index) * 8)].CopyTo(records[8..]);
-                WriteUInt32LittleEndian(records, stack.HistoryId);
+                WriteUInt32LittleEndian(records, id);
                 WriteUInt32LittleEndian(records[4..], 1);
                 count++;
             }
@@ -109,14 +110,15 @@ internal sealed partial class V260Goods
         }
     }
 
-    internal void Verify(ReadOnlySpan<byte> entry, CharacterLayout layout)
+    internal void Verify(ReadOnlySpan<byte> entry, CharacterLayout layout, uint[] armor)
     {
-        if (Changes == 0) return;
+        if (Changes == 0 && armor.Length == 0) return;
         var after = Read(entry, layout);
         var expected = Inventory.Where(s => s.Quantity > 0).Select(s => s with { OriginalQuantity = s.Quantity });
         if (after._state == null || !expected.SequenceEqual(after.Inventory))
             throw new InvalidDataException("The inventory differs from the reviewed stacks.");
         var history = new HashSet<uint>(_state!.History);
+        history.UnionWith(armor);
         var refills = new Dictionary<uint, uint>(_state.Refills);
         foreach (var stack in Inventory.Where(s => s.OriginalQuantity == 0))
         {

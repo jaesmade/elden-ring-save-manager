@@ -25,6 +25,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
 | Attributes and level | Choose **Edit…** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
 | Inventory | Choose **Edit… → Inventory…** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
+| Equipment | Choose **Edit… → Equipment…** to [equip owned gear, upgrade weapons or alter armor](#edit-equipment). |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -80,6 +81,19 @@ Open **Edit… → Inventory…** on an occupied v260 slot. ERSM supports 201 st
 4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
 
 ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
+
+### Edit equipment
+
+Choose **Edit… → Equipment…** on an occupied v260 character. Start in **Equipped** or switch to **All owned gear** to find spare weapons and armor. **Ctrl+F** searches by name, ID or slot. The position number distinguishes copies of an item.
+
+- **Equip or swap.** Pick a carried weapon, shield, staff or seal and choose one of six hand slots. **Equip** returns the displaced item to inventory. **Swap** exchanges two equipped items. Armor fits only its own body slot. Arrows and bolts have separate slots. Equipped talismans can change places within unlocked slots while keeping the same effects.
+- **Upgrade.** Select a level or **Max** on a supported weapon. Standard upgrades go to +25 and Somber upgrades to +10. Stored weapons can be upgraded in place. No runes or materials are spent. Existing affinities and Ashes of War are preserved.
+- **Alter armor.** Switch between matching regular and altered variants for 81 supported pairs. The piece keeps its position and equipped slot. Both variants remain in acquisition history.
+- **Review changes.** Check the original and proposed items and locations. An upgrade can raise the saved [matchmaking weapon level](https://elden-ring-save-manager.readthedocs.io/en/main/user-guide/character-editor/). Lowering an upgrade later leaves this peak intact. **Reset equipment** restores the saved gear without discarding inventory or character changes. **Apply to draft** returns to the character editor.
+
+This editor works with owned gear. Creating new equipment, transferring it from storage, changing affinities or Ashes of War, and adding or removing talisman effects are outside this release. Item types and upgrade paths use the [item tables](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items) and [equipment data](https://github.com/oisis/EldenRing-SaveForge/tree/main/backend/db/data). ERSM checks [equipment links](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#item-and-equipment-blocks), both player checksums and the load-screen profile. If it cannot verify a loadout, other character edits remain available.
+
+**In-game confirmation is pending.** Test **Export new save…** offline before updating Steam. Check the load-screen gear, equipped slots, upgrades, armor, effects and another character. Save and reload to confirm the changes persist.
 
 ### Migrate a v251 character
 
@@ -141,6 +155,7 @@ dotnet test ERSM.slnx -c Release --no-build
 dotnet run --file tests/DropdownSmoke.cs -c Release
 dotnet run --file tests/AttributeSmoke.cs -c Release
 dotnet run --file tests/InventorySmoke.cs -c Release
+dotnet run --file tests/EquipmentSmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
@@ -153,6 +168,8 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
 Close the game for `AttributeSmoke.cs` and `InventorySmoke.cs`. Both generate temporary Vagabonds. The first checks input validation, level distribution, resets and the narrow layout. The second checks search, carried and stored items, protected stacks, review, cancellation and independent resets. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
+
+`EquipmentSmoke.cs` uses a generated starting loadout to check weapon upgrades, swaps, armor variants, search, review and reset without accessing a player save.
 
 ### Compare rune captures
 

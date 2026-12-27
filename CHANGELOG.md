@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Edit owned equipment
+
+- Added a searchable equipment editor for hand slots, armor, arrows, bolts and equipped talisman order. Duplicate weapons retain independent upgrade levels and inventory links.
+- Added standard and Somber weapon upgrades and 81 armor variant pairs. The draft shows changes to the highest weapon level, preserves attached Ashes of War and checks equipment against the load-screen profile.
+- Tested all twelve generated starting loadouts and combined exports with inventory and character edits. In-game confirmation is pending.
+
 ### 2026-12-27 · Edit inventory and storage
 
 - Added search, quantity editing, additions and removal for 201 base-game goods in carried inventory and storage. Review all changes before applying them to the character draft.

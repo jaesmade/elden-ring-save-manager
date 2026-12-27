@@ -33,8 +33,8 @@ internal static class V260StartingTail
         // Entry 4 is unused. Keep it and the unused trailing bytes zero.
         WriteUInt32LittleEndian(output[20..], Checksum(player.Slice(0x64, 4)));
         WriteUInt32LittleEndian(output[24..], Checksum(player.Slice(0x68, 4)));
-        WriteUInt32LittleEndian(output[28..], Equipment(start.Equipment, [0, 2, 4, 1, 3, 5, 6, 8, 7, 9]));
-        WriteUInt32LittleEndian(output[32..], Equipment(start.Equipment, [12, 13, 14, 15, 17, 18, 19, 20, 21]));
+        WriteUInt32LittleEndian(output[28..], WeaponChecksum(start.Equipment));
+        WriteUInt32LittleEndian(output[32..], ArmorChecksum(start.Equipment));
 
         // Ten quick items followed by six pouch slots. The checksum uses
         // untagged item IDs even though the inventory stores handles.
@@ -49,6 +49,12 @@ internal static class V260StartingTail
             WriteUInt32LittleEndian(items[(i * 4)..], start.Spells[i]);
         WriteUInt32LittleEndian(output[40..], Checksum(items[..(14 * 4)]));
     }
+
+    internal static uint WeaponChecksum(ReadOnlySpan<byte> equipment) =>
+        Equipment(equipment, [0, 2, 4, 1, 3, 5, 6, 8, 7, 9]);
+
+    internal static uint ArmorChecksum(ReadOnlySpan<byte> equipment) =>
+        Equipment(equipment, [12, 13, 14, 15, 17, 18, 19, 20, 21]);
 
     private static uint Equipment(ReadOnlySpan<byte> equipment, ReadOnlySpan<int> order)
     {

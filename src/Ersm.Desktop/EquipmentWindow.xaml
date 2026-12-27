@@ -1,0 +1,160 @@
+<Window x:Class="Ersm.Desktop.EquipmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ERSM  •  Equipment" Width="930" Height="660" MinWidth="740" MinHeight="485"
+        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" PreviewKeyDown="HandleKeys">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top">
+            <DockPanel>
+                <TextBlock Text="Equipment" FontFamily="Georgia" FontSize="25" Foreground="{StaticResource Gold}"/>
+                <TextBlock x:Name="Character" Foreground="{StaticResource Muted}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBlock Foreground="{StaticResource Muted}" Margin="0,6,0,16" TextWrapping="Wrap"
+                       Text="Choose owned gear to change slots, upgrade a weapon or switch armor variants. Stored gear stays in the chest."/>
+            <DockPanel Margin="0,0,0,14">
+                <ComboBox x:Name="View" Style="{StaticResource Picker}" SelectedIndex="0" Width="187"
+                          Margin="0,0,12,0" AutomationProperties.Name="Equipment view">
+                    <ComboBoxItem Content="Equipped"/>
+                    <ComboBoxItem Content="All owned gear"/>
+                    <ComboBoxItem Content="Weapons &amp; shields"/>
+                    <ComboBoxItem Content="Armor"/>
+                    <ComboBoxItem Content="Ammunition"/>
+                    <ComboBoxItem Content="Storage"/>
+                    <ComboBoxItem Content="Review changes"/>
+                </ComboBox>
+                <Button x:Name="Review" DockPanel.Dock="Right" Content="Review changes" Margin="12,0,0,0"
+                        Padding="14,6" Click="ShowChanges" Foreground="{StaticResource Gold}"/>
+                <Grid>
+                    <TextBox x:Name="Search" Background="#242B2B" BorderBrush="#515A58" Padding="9,4"
+                             Foreground="{StaticResource Light}" CaretBrush="{StaticResource Light}" VerticalContentAlignment="Center"
+                             AutomationProperties.Name="Search equipment" ToolTip="Search equipment (Ctrl+F)"/>
+                    <TextBlock Text="Search by name, slot or ID" Foreground="{StaticResource Muted}" Margin="10,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Feedback" Margin="0,10,0,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="ResetGear" Click="Reset" Content="Reset equipment"/>
+                <Button DockPanel.Dock="Right" x:Name="Apply" Content="Apply to draft" Click="ApplyChanges"
+                        Background="{StaticResource Gold}" Foreground="#211D15"/>
+                <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,10,0"/>
+            </DockPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="#171D1E">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="13,10">
+                        <TextBlock x:Name="Count" Style="{StaticResource Label}" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource Label}" Text="ITEM   /   LOCATION"/>
+                    </DockPanel>
+                    <Grid>
+                        <ListBox x:Name="Pieces" BorderThickness="0" Background="Transparent" Foreground="{StaticResource Light}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Owned equipment">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Row" Background="Transparent" Padding="12,9" BorderBrush="{StaticResource Line}"
+                                                        BorderThickness="2,0,0,1">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Row" Property="Background" Value="#242C2C"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Row" Property="Background" Value="#393229"/>
+                                                        <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Gold}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Location}" DockPanel.Dock="Right" Margin="8,0,0,0" Foreground="{StaticResource Gold}"/>
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                        <TextBlock Foreground="{StaticResource Muted}" FontSize="12" Margin="0,3,0,0">
+                                            <Run Text="{Binding Id, Mode=OneWay, StringFormat=ID {0}}"/><Run Text="   ·   "/><Run Text="{Binding Index, Mode=OneWay, StringFormat=Position {0}}"/>
+                                        </TextBlock>
+                                        <TextBlock Foreground="{StaticResource Gold}" FontSize="12" Margin="0,3,0,0"
+                                                   Visibility="{Binding Changed, Converter={StaticResource BoolToVisibility}}" TextWrapping="Wrap">
+                                            <Run Text="Was  "/><Run Text="{Binding OriginalName, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding OriginalLocation, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="Empty" VerticalAlignment="Center" TextWrapping="Wrap" Margin="22" TextAlignment="Center"
+                                   Foreground="{StaticResource Muted}"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Margin="14,0,0,0" Background="#1A2021" CornerRadius="6" Padding="18">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="Details">
+                        <TextBlock Text="SELECTED ITEM" Style="{StaticResource Label}"/>
+                        <TextBlock x:Name="ItemName" FontFamily="Georgia" FontSize="21" Margin="0,6,0,4" TextWrapping="Wrap"
+                                   Foreground="{StaticResource Gold}"/>
+                        <TextBlock x:Name="Location" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                        <StackPanel x:Name="EquipPanel" Margin="0,20,0,0">
+                            <TextBlock Text="EQUIP IN" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <DockPanel>
+                                <Button x:Name="Equip" Content="Equip" Click="EquipItem" DockPanel.Dock="Right" Margin="10,0,0,0" Padding="12,6"/>
+                                <ComboBox x:Name="Target" Style="{StaticResource Picker}" DisplayMemberPath="Name"
+                                          AutomationProperties.Name="Equipment slot"/>
+                            </DockPanel>
+                            <TextBlock x:Name="Destination" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                        <StackPanel x:Name="UpgradePanel" Margin="0,20,0,0">
+                            <TextBlock x:Name="UpgradeLabel" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <DockPanel>
+                                <Button x:Name="Max" DockPanel.Dock="Right" Content="Max" Padding="12,6" Click="Maximize" Margin="10,0,0,0"/>
+                                <ComboBox x:Name="Upgrade" Style="{StaticResource Picker}" AutomationProperties.Name="Weapon upgrade level"/>
+                            </DockPanel>
+                            <TextBlock Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                                       Text="Keeps the current affinity and Ash of War. No runes or stones are spent."/>
+                        </StackPanel>
+                        <Button x:Name="Alter" Click="AlterArmor" Margin="0,18,0,0" HorizontalContentAlignment="Stretch">
+                            <TextBlock x:Name="Variant" Foreground="{StaticResource Gold}" TextWrapping="Wrap"/>
+                        </Button>
+                        <TextBlock x:Name="Hint" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,1434 @@
+10200|Arms|0|Bare arms
+40200|Arms|0|Iron Gauntlets
+50200|Arms|0|Kaiden Gauntlets
+60200|Arms|0|Drake Knight Gauntlets
+80200|Arms|0|Scaled Gauntlets
+90200|Arms|0|Perfumer Gloves
+100200|Arms|0|Traveler's Gloves
+120200|Arms|0|Alberich's Bracers
+130200|Arms|0|Spellblade's Gloves
+140200|Arms|0|Bull-Goat Gauntlets
+150200|Arms|0|Ronin's Gauntlets
+170200|Arms|0|Blaidd's Gauntlets
+180200|Arms|0|Black Knife Gauntlets
+190200|Arms|0|Exile Gauntlets
+200200|Arms|0|Banished Knight Gauntlets
+210200|Arms|0|Briar Gauntlets
+230200|Arms|0|Night's Cavalry Gauntlets
+240200|Arms|0|Blue Silver Bracelets
+260200|Arms|0|Malformed Dragon Gauntlets
+270200|Arms|0|Tree Sentinel Gauntlets
+280200|Arms|0|Royal Knight Gauntlets
+290200|Arms|0|Nox Bracelets
+330200|Arms|0|Guardian Bracers
+340200|Arms|0|Cleanrot Gauntlets
+350200|Arms|0|Fire Monk Gauntlets
+351200|Arms|0|Blackflame Monk Gauntlets
+360200|Arms|0|Fire Prelate Gauntlets
+420200|Arms|0|Vulgar Militia Gauntlets
+460200|Arms|0|Elden Lord Bracers
+470200|Arms|0|Radahn's Gauntlets
+510200|Arms|0|Queen's Bracelets
+520200|Arms|0|Godskin Apostle Bracelets
+530200|Arms|0|Godskin Noble Bracelets
+540200|Arms|0|Depraved Perfumer Gloves
+570200|Arms|0|Crucible Gauntlets
+580200|Arms|0|Lusat's Manchettes
+581200|Arms|0|Azur's Manchettes
+590200|Arms|0|All-Knowing Gauntlets
+600200|Arms|0|Twinned Gauntlets
+630200|Arms|0|Astrologer Gloves
+640200|Arms|0|Lionel's Gauntlets
+650200|Arms|0|Hoslow's Gauntlets
+660200|Arms|0|Vagabond Knight Gauntlets
+670200|Arms|0|Warrior Gauntlets
+680200|Arms|0|War Surgeon Gloves
+690200|Arms|0|Royal Remains Gauntlets
+720200|Arms|0|Beast Champion Gauntlets
+730200|Arms|0|Champion Bracers
+740200|Arms|0|Noble's Gloves
+760200|Arms|0|Maliketh's Gauntlets
+770200|Arms|0|Malenia's Gauntlet
+780200|Arms|0|Veteran's Gauntlets
+790200|Arms|0|Bloodhound Knight Gauntlets
+830200|Arms|0|Sorcerer Manchettes
+860200|Arms|0|Raging Wolf Gauntlets
+870200|Arms|0|Land of Reeds Gauntlets
+872200|Arms|0|White Reed Gauntlets
+880200|Arms|0|Confessor Gloves
+900200|Arms|0|Traveling Maiden Gloves
+910200|Arms|0|Preceptor's Gloves
+930200|Arms|0|Bandit Manchettes
+940200|Arms|0|Eccentric's Manchettes
+950200|Arms|0|Fingerprint Gauntlets
+963200|Arms|0|Bloodsoaked Manchettes
+970200|Arms|0|Omen Gauntlets
+980200|Arms|0|Carian Knight Gauntlets
+990200|Arms|0|Errant Sorcerer Manchettes
+1000200|Arms|0|Battlemage Manchettes
+1020200|Arms|0|Traveler's Manchettes
+1040200|Arms|0|Gold Bracelets
+1070200|Arms|0|Zamor Bracelets
+1100200|Arms|0|Chain Gauntlets
+1130200|Arms|0|Mushroom Arms
+1400200|Arms|0|Leather Gloves
+1500200|Arms|0|Knight Gauntlets
+1700200|Arms|0|Godrick Soldier Gauntlets
+1710200|Arms|0|Raya Lucarian Gauntlets
+1720200|Arms|0|Leyndell Soldier Gauntlets
+1730200|Arms|0|Radahn Soldier Gauntlets
+1740200|Arms|0|Mausoleum Gauntlets
+1750200|Arms|0|Haligtree Gauntlets
+1760200|Arms|0|Gelmir Knight Gauntlets
+1770200|Arms|0|Godrick Knight Gauntlets
+1780200|Arms|0|Cuckoo Knight Gauntlets
+1790200|Arms|0|Leyndell Knight Gauntlets
+1800200|Arms|0|Redmane Knight Gauntlets
+1810200|Arms|0|Mausoleum Knight Gauntlets
+1820200|Arms|0|Haligtree Knight Gauntlets
+1830200|Arms|0|Foot Soldier Gauntlets
+1890200|Arms|0|Omenkiller Long Gloves
+1980200|Arms|0|Highwayman Gauntlets
+3000200|Arms|0|Dryleaf Arm Wraps
+3010200|Arms|0|Gaius's Gauntlets
+5000200|Arms|0|Oathseeker Knight Gauntlets
+5010200|Arms|0|Verdigris Gauntlets
+5020200|Arms|0|Iron Rivet Gauntlets
+5030200|Arms|0|Thiollier's Gloves
+5060200|Arms|0|High Priest Gloves
+5070200|Arms|0|Braided Arm Wraps
+5080200|Arms|0|Dancer's Bracer
+5090200|Arms|0|Gauntlets of Night
+5100200|Arms|0|Igon's Gauntlets
+5110200|Arms|0|Ansbach's Manchettes
+5120200|Arms|0|Freyja's Gauntlets
+5130200|Arms|0|Gauntlets of Solitude
+5140200|Arms|0|Messmer Soldier Gauntlets
+5150200|Arms|0|Black Knight Gauntlets
+5160200|Arms|0|Rakshasa Gauntlets
+5180200|Arms|0|Fire Knight Gauntlets
+5190200|Arms|0|Leather Arm Wraps
+5200200|Arms|0|Death Knight Gauntlets
+5210200|Arms|0|Ascetic's Wrist Guards
+5220200|Arms|0|Messmer's Gauntlets
+5230200|Arms|0|Gravebird Bracelets
+5240200|Arms|0|Common Soldier Gauntlets
+5250200|Arms|0|Horned Warrior Gauntlets
+5253200|Arms|0|Divine Bird Warrior Gauntlets
+5260200|Arms|0|Rellana's Gloves
+5270200|Arms|0|Young Lion's Gauntlets
+5280200|Arms|0|Shadow Militiaman Gauntlets
+5340200|Arms|0|Gold Tattoo (Arm)
+5350200|Arms|0|Silver Grooved Gauntlets
+5360200|Arms|0|Leontiel's Leather Gloves
+5370200|Arms|0|Steel Gauntlets
+50000000|Arrow|0|Arrow
+50010000|Arrow|0|Arrow - Fire
+50020000|Arrow|0|Arrow - Serpent
+50030000|Arrow|0|Arrow - Bone (Fletched)
+50040000|Arrow|0|Arrow - St. Trina's
+50060000|Arrow|0|Arrow - Shattershard (Fletched)
+50080000|Arrow|0|Arrow - Rainbow Stone (Fletched)
+50090000|Arrow|0|Arrow - Golden
+50100000|Arrow|0|Arrow - Dwelling
+50110000|Arrow|0|Arrow - Bone
+50130000|Arrow|0|Arrow - Firebone (Fletched)
+50140000|Arrow|0|Arrow - Firebone
+50150000|Arrow|0|Arrow - Poisonbone (Fletched)
+50160000|Arrow|0|Arrow - Poisonbone
+50170000|Arrow|0|Arrow - Sleepbone (Fletched)
+50180000|Arrow|0|Arrow - Sleepbone
+50190000|Arrow|0|Arrow - Stormwing Bone
+50200000|Arrow|0|Arrow - Lightningbone (Fletched)
+50210000|Arrow|0|Arrow - Lightningbone
+50220000|Arrow|0|Arrow - Rainbow Stone
+50230000|Arrow|0|Arrow - Shattershard
+50240000|Arrow|0|Arrow - Spiritflame
+50260000|Arrow|0|Arrow - Magicbone (Fletched)
+50270000|Arrow|0|Arrow - Magicbone
+50280000|Arrow|0|Arrow - Haligbone (Fletched)
+50290000|Arrow|0|Arrow - Haligbone
+50300000|Arrow|0|Arrow - Bloodbone (Fletched)
+50310000|Arrow|0|Arrow - Bloodbone
+50320000|Arrow|0|Arrow - Coldbone (Fletched)
+50330000|Arrow|0|Arrow - Coldbone
+50340000|Arrow|0|Arrow - Rotbone (Fletched)
+50350000|Arrow|0|Arrow - Rotbone
+50540000|Arrow|0|Piquebone Arrow (Fletched)
+50550000|Arrow|0|Piquebone Arrow
+51000000|Arrow|0|Great Arrow
+51010000|Arrow|0|Great Arrow - Golem's
+51020000|Arrow|0|Great Arrow - Golden
+51030000|Arrow|0|Arrow - Golem's Magic
+51040000|Arrow|0|Great Arrow - Radahn's Spear
+51050000|Arrow|0|Arrow - Bone (Fletched)
+51060000|Arrow|0|Arrow - Bone
+51500000|Arrow|0|Igon's Harpoon
+52000000|Bolt|0|Bolt
+52010000|Bolt|0|Bolt - Lightning
+52020000|Bolt|0|Bolt - Perfumer's
+52030000|Bolt|0|Bolt - Black-Key
+52040000|Bolt|0|Bolt - Burred
+52050000|Bolt|0|Bolt - Meteor
+52060000|Bolt|0|Bolt - Explosive
+52070000|Bolt|0|Bolt - Golden
+52080000|Bolt|0|Bolt - Lordsworn's
+52090000|Bolt|0|Bolt - Bone
+52100000|Bolt|0|Bolt - Firebone
+52110000|Bolt|0|Bolt - Lightningbone
+52120000|Bolt|0|Bolt - Magicbone
+52130000|Bolt|0|Bolt - Haligbone
+52140000|Bolt|0|Bolt - Poisonbone
+52150000|Bolt|0|Bolt - Bloodbone
+52160000|Bolt|0|Bolt - Coldbone
+52170000|Bolt|0|Bolt - Rotbone
+52180000|Bolt|0|Bolt - Sleepbone
+52190000|Bolt|0|Bolt - Flaming
+52520000|Bolt|0|Piquebone Bolt
+53000000|Bolt|0|Greatbolt - Ballista Bolt
+53010000|Bolt|0|Greatbolt - Lightning
+53020000|Bolt|0|Greatbolt - Explosive
+53030000|Bolt|0|Greatbolt - Bone Ballista Bolt
+53500000|Bolt|0|Rabbath's Greatbolt
+10100|Chest|0|Bare chest
+40100|Chest|0|Scale Armor
+50100|Chest|0|Kaiden Armor
+60100|Chest|0|Drake Knight Armor
+61100|Chest|0|Drake Knight Armor (Altered)
+80100|Chest|0|Scaled Armor
+81100|Chest|0|Scaled Armor (Altered)
+90100|Chest|0|Perfumer Robe
+91100|Chest|0|Perfumer Robe (Altered)
+100100|Chest|0|Perfumer's Traveling Garb
+101100|Chest|0|Perfumer's Traveling Garb (Altered)
+120100|Chest|0|Alberich's Robe
+121100|Chest|0|Alberich's Robe (Altered)
+130100|Chest|0|Spellblade's Traveling Attire
+131100|Chest|0|Spellblade's Traveling Attire (Altered)
+140100|Chest|0|Bull-Goat Armor
+150100|Chest|0|Ronin's Armor
+151100|Chest|0|Ronin's Armor (Altered)
+160100|Chest|0|Cloth Garb
+170100|Chest|0|Blaidd's Armor
+171100|Chest|0|Blaidd's Armor (Altered)
+180100|Chest|0|Black Knife Armor
+181100|Chest|0|Black Knife Armor (Altered)
+190100|Chest|0|Exile Armor
+200100|Chest|0|Banished Knight Armor
+201100|Chest|0|Banished Knight Armor (Altered)
+210100|Chest|0|Briar Armor
+211100|Chest|0|Briar Armor (Altered)
+220100|Chest|0|Page Garb
+221100|Chest|0|Page Garb (Altered)
+230100|Chest|0|Night's Cavalry Armor
+231100|Chest|0|Night's Cavalry Armor (Altered)
+240100|Chest|0|Blue Silver Mail Armor
+241100|Chest|0|Blue Silver Mail Armor (Altered)
+250100|Chest|0|Nomadic Merchant's Finery
+251100|Chest|0|Nomadic Merchant's Finery (Altered)
+260100|Chest|0|Malformed Dragon Armor
+270100|Chest|0|Tree Sentinel Armor
+271100|Chest|0|Tree Sentinel Armor (Altered)
+280100|Chest|0|Royal Knight Armor
+281100|Chest|0|Royal Knight Armor (Altered)
+290100|Chest|0|Nox Monk Armor
+291100|Chest|0|Nox Monk Armor (Altered)
+292100|Chest|0|Nox Swordstress Armor
+293100|Chest|0|Night Maiden Armor
+294100|Chest|0|Nox Swordstress Armor (Altered)
+300100|Chest|0|Fur Raiment
+301100|Chest|0|Shaman Furs
+310100|Chest|0|Gravekeeper Cloak
+311100|Chest|0|Gravekeeper Cloak (Altered)
+320100|Chest|0|Sanguine Noble Robe
+330100|Chest|0|Guardian Garb (Full Bloom)
+331100|Chest|0|Guardian Garb
+340100|Chest|0|Cleanrot Armor
+341100|Chest|0|Cleanrot Armor (Altered)
+350100|Chest|0|Fire Monk Armor
+351100|Chest|0|Blackflame Monk Armor
+360100|Chest|0|Fire Prelate Armor
+361100|Chest|0|Fire Prelate Armor (Altered)
+370100|Chest|0|Aristocrat Garb
+371100|Chest|0|Aristocrat Garb (Altered)
+380100|Chest|0|Aristocrat Coat
+390100|Chest|0|Old Aristocrat Gown
+420100|Chest|0|Vulgar Militia Armor
+430100|Chest|0|Sage Robe
+460100|Chest|0|Elden Lord Armor
+461100|Chest|0|Elden Lord Armor (Altered)
+470100|Chest|0|Radahn's Lion Armor
+471100|Chest|0|Radahn's Lion Armor (Altered)
+480100|Chest|0|Lord of Blood's Robe
+481100|Chest|0|Lord of Blood's Robe (Altered)
+510100|Chest|0|Queen's Robe
+520100|Chest|0|Godskin Apostle Robe
+530100|Chest|0|Godskin Noble Robe
+540100|Chest|0|Depraved Perfumer Robe
+541100|Chest|0|Depraved Perfumer Robe (Altered)
+570100|Chest|0|Crucible Axe Armor
+571100|Chest|0|Crucible Tree Armor
+572100|Chest|0|Crucible Axe Armor (Altered)
+573100|Chest|0|Crucible Tree Armor (Altered)
+580100|Chest|0|Lusat's Robe
+581100|Chest|0|Azur's Glintstone Robe
+590100|Chest|0|All-Knowing Armor
+591100|Chest|0|All-Knowing Armor (Altered)
+600100|Chest|0|Twinned Armor
+601100|Chest|0|Twinned Armor (Altered)
+620100|Chest|0|Corhyn's Robe
+621100|Chest|0|Prophet Robe (Altered)
+622100|Chest|0|Prophet Robe
+630100|Chest|0|Astrologer Robe
+631100|Chest|0|Astrologer Robe (Altered)
+640100|Chest|0|Lionel's Armor
+641100|Chest|0|Lionel's Armor (Altered)
+650100|Chest|0|Hoslow's Armor
+652100|Chest|0|Hoslow's Armor (Altered)
+660100|Chest|0|Vagabond Knight Armor
+661100|Chest|0|Vagabond Knight Armor (Altered)
+670100|Chest|0|Blue Cloth Vest
+680100|Chest|0|War Surgeon Gown
+681100|Chest|0|War Surgeon Gown (Altered)
+690100|Chest|0|Royal Remains Armor
+720100|Chest|0|Beast Champion Armor
+721100|Chest|0|Beast Champion Armor (Altered)
+730100|Chest|0|Champion Pauldron
+740100|Chest|0|Noble's Traveling Garb
+760100|Chest|0|Maliketh's Armor
+761100|Chest|0|Maliketh's Armor (Altered)
+770100|Chest|0|Malenia's Armor
+771100|Chest|0|Malenia's Armor (Altered)
+780100|Chest|0|Veteran's Armor
+781100|Chest|0|Veteran's Armor (Altered)
+790100|Chest|0|Bloodhound Knight Armor
+791100|Chest|0|Bloodhound Knight Armor (Altered)
+800100|Chest|0|Festive Garb
+801100|Chest|0|Festive Garb (Altered)
+802100|Chest|0|Blue Festive Garb
+810100|Chest|0|Commoner's Garb
+811100|Chest|0|Commoner's Garb (Altered)
+812000|Chest|0|Commoner's Simple Garb
+812100|Chest|0|Commoner's Simple Garb (Altered)
+830100|Chest|0|Raya Lucarian Robe
+840100|Chest|0|Marionette Soldier Armor
+860100|Chest|0|Raging Wolf Armor
+861100|Chest|0|Raging Wolf Armor (Altered)
+870100|Chest|0|Land of Reeds Armor
+871100|Chest|0|Land of Reeds Armor (Altered)
+872100|Chest|0|White Reed Armor
+880100|Chest|0|Confessor Armor
+881100|Chest|0|Confessor Armor (Altered)
+890100|Chest|0|Prisoner Clothing
+900100|Chest|0|Traveling Maiden Robe
+901100|Chest|0|Traveling Maiden Robe (Altered)
+902100|Chest|0|Finger Maiden Robe
+903100|Chest|0|Finger Maiden Robe (Altered)
+910100|Chest|0|Preceptor's Long Gown
+911100|Chest|0|Preceptor's Long Gown (Altered)
+930100|Chest|0|Raptor's Black Feathers
+931100|Chest|0|Bandit Garb
+940100|Chest|0|Eccentric's Armor
+950100|Chest|0|Fingerprint Armor
+951100|Chest|0|Fingerprint Armor (Altered)
+960100|Chest|0|Consort's Robe
+961100|Chest|0|Ruler's Robe
+962100|Chest|0|Upper-Class Robe
+963100|Chest|0|Marais Robe
+964100|Chest|0|Official's Attire
+970100|Chest|0|Omen Armor
+980100|Chest|0|Carian Knight Armor
+981100|Chest|0|Carian Knight Armor (Altered)
+990100|Chest|0|Errant Sorcerer Robe
+991100|Chest|0|Errant Sorcerer Robe (Altered)
+1000100|Chest|0|Battlemage Robe
+1010100|Chest|0|Snow Witch Robe
+1011100|Chest|0|Snow Witch Robe (Altered)
+1020100|Chest|0|Traveler's Clothes
+1030100|Chest|0|Juvenile Scholar Robe
+1040100|Chest|0|Goldmask's Rags
+1050100|Chest|0|Fell Omen Cloak
+1060100|Chest|0|Dirty Chainmail
+1070100|Chest|0|Zamor Armor
+1100100|Chest|0|Chain Armor
+1101100|Chest|0|Eye Surcoat
+1102100|Chest|0|Tree Surcoat
+1130100|Chest|0|Mushroom Body
+1400100|Chest|0|Leather Armor
+1500100|Chest|0|Knight Armor
+1700100|Chest|0|Tree-and-Beast Surcoat
+1710100|Chest|0|Cuckoo Surcoat
+1720100|Chest|0|Erdtree Surcoat
+1730100|Chest|0|Redmane Surcoat
+1740100|Chest|0|Mausoleum Surcoat
+1750100|Chest|0|Haligtree Crest Surcoat
+1760100|Chest|0|Gelmir Knight Armor
+1761100|Chest|0|Gelmir Knight Armor (Altered)
+1770100|Chest|0|Godrick Knight Armor
+1771100|Chest|0|Godrick Knight Armor (Altered)
+1780100|Chest|0|Cuckoo Knight Armor
+1781100|Chest|0|Cuckoo Knight Armor (Altered)
+1790100|Chest|0|Leyndell Knight Armor
+1791100|Chest|0|Leyndell Knight Armor (Altered)
+1800100|Chest|0|Redmane Knight Armor
+1801100|Chest|0|Redmane Knight Armor (Altered)
+1810100|Chest|0|Mausoleum Knight Armor
+1811100|Chest|0|Mausoleum Knight Armor (Altered)
+1820100|Chest|0|Haligtree Knight Armor
+1821100|Chest|0|Haligtree Knight Armor (Altered)
+1830100|Chest|0|Chain-Draped Tabard
+1840100|Chest|0|Foot Soldier Tabard
+1850100|Chest|0|Leather-Draped Tabard
+1860100|Chest|0|Scarlet Tabard
+1870100|Chest|0|Bloodsoaked Tabard
+1880100|Chest|0|Ivory-Draped Tabard
+1890100|Chest|0|Omenkiller Robe
+1930100|Chest|0|Deathbed Dress
+1940100|Chest|0|Fia's Robe
+1941100|Chest|0|Fia's Robe (Altered)
+1980100|Chest|0|Highwayman Cloth Armor
+1990100|Chest|0|High Page Clothes
+1991100|Chest|0|High Page Clothes (Altered)
+2000100|Chest|0|Rotten Gravekeeper Cloak
+2001100|Chest|0|Rotten Gravekeeper Cloak (Altered)
+2030000|Chest|0|Lazuli Robe
+3000100|Chest|0|Dryleaf Robe
+3001100|Chest|0|Dryleaf Robe (Altered)
+3010100|Chest|0|Gaius's Armor
+5000100|Chest|0|Leda's Armor
+5002100|Chest|0|Oathseeker Knight Armor
+5010100|Chest|0|Verdigris Armor
+5020100|Chest|0|Iron Rivet Armor
+5030100|Chest|0|Thiollier's Garb
+5031100|Chest|0|Thiollier's Garb (Altered)
+5060100|Chest|0|High Priest Robe
+5062100|Chest|0|Finger Robe
+5070100|Chest|0|Braided Cord Robe
+5080100|Chest|0|Dancer's Dress
+5081100|Chest|0|Dancer's Dress (Altered)
+5090100|Chest|0|Armor of Night
+5100100|Chest|0|Igon's Armor
+5101100|Chest|0|Igon's Armor (Altered)
+5110100|Chest|0|Ansbach's Attire
+5111100|Chest|0|Ansbach's Attire (Altered)
+5120100|Chest|0|Freyja's Armor
+5121100|Chest|0|Freyja's Armor (Altered)
+5130100|Chest|0|Armor of Solitude
+5131100|Chest|0|Armor of Solitude (Altered)
+5140100|Chest|0|Messmer Soldier Armor
+5141100|Chest|0|Messmer Soldier Armor (Altered)
+5150100|Chest|0|Black Knight Armor
+5160100|Chest|0|Rakshasa Armor
+5180100|Chest|0|Fire Knight Armor
+5181100|Chest|0|Fire Knight Armor (Altered)
+5190100|Chest|0|Gloried Attire
+5191100|Chest|0|Highland Attire
+5200100|Chest|0|Death Knight Armor
+5210100|Chest|0|Ascetic's Loincloth
+5220100|Chest|0|Messmer's Armor
+5230100|Chest|0|Gravebird's Blackquill Armor
+5231100|Chest|0|Gravebird Armor
+5240100|Chest|0|Common Soldier Cloth Armor
+5250100|Chest|0|Horned Warrior Armor
+5252100|Chest|0|Divine Beast Warrior Armor
+5253100|Chest|0|Divine Bird Warrior Armor
+5260100|Chest|0|Rellana's Armor
+5270100|Chest|0|Young Lion's Armor
+5271100|Chest|0|Young Lion's Armor (Altered)
+5280100|Chest|0|Shadow Militiaman Armor
+5340100|Chest|0|Gold Tattoo (Chest)
+5350100|Chest|0|Silver Grooved Armor
+5360100|Chest|0|Leontiel's Armor
+5370100|Chest|0|Steel Armor
+110000|Hand|0|Unarmed
+1000000|Hand|25|Dagger
+1010000|Hand|10|Black Knife
+1020000|Hand|25|Parrying Dagger
+1030000|Hand|25|Miséricorde
+1040000|Hand|10|Reduvia
+1050000|Hand|25|Crystal Knife
+1060000|Hand|25|Celebrant's Sickle
+1070000|Hand|10|Glintstone Kris
+1080000|Hand|10|Scorpion's Stinger
+1090000|Hand|25|Great Knife
+1100000|Hand|25|Wakizashi
+1110000|Hand|10|Cinquedea
+1130000|Hand|25|Ivory Sickle
+1140000|Hand|25|Bloodstained Dagger
+1150000|Hand|25|Erdsteel Dagger
+1160000|Hand|10|Blade of Calling
+1500000|Hand|25|Main-gauche
+1510000|Hand|25|Fire Knight's Shortsword
+2000000|Hand|25|Longsword
+2010000|Hand|25|Short Sword
+2020000|Hand|25|Broadsword
+2040000|Hand|25|Lordsworn's Straight Sword
+2050000|Hand|25|Weathered Straight Sword
+2060000|Hand|10|Ornamental Straight Sword
+2070000|Hand|10|Golden Epitaph
+2080000|Hand|10|Nox Flowing Sword
+2090000|Hand|10|Inseparable Sword
+2110000|Hand|10|Coded Sword
+2140000|Hand|10|Sword of Night and Flame
+2150000|Hand|10|Crystal Sword
+2180000|Hand|10|Carian Knight's Sword
+2190000|Hand|10|Sword of St. Trina
+2200000|Hand|10|Miquellan Knight's Sword
+2210000|Hand|25|Cane Sword
+2220000|Hand|10|Regalia of Eochaid
+2230000|Hand|25|Noble's Slender Sword
+2240000|Hand|25|Warhawk's Talon
+2250000|Hand|10|Lazuli Glintstone Sword
+2260000|Hand|10|Rotten Crystal Sword
+2510000|Hand|10|Velvet Sword of St. Trina
+2520000|Hand|10|Star-Lined Sword
+2530000|Hand|25|Carian Sorcery Sword
+2540000|Hand|10|Stone-Sheathed Sword
+2550000|Hand|10|Sword of Light
+2560000|Hand|10|Sword of Darkness
+3000000|Hand|25|Bastard Sword
+3010000|Hand|25|Forked Greatsword
+3020000|Hand|25|Iron Greatsword
+3030000|Hand|25|Lordsworn's Greatsword
+3040000|Hand|25|Knight's Greatsword
+3050000|Hand|25|Flamberge
+3060000|Hand|10|Ordovis's Greatsword
+3070000|Hand|10|Alabaster Lord's Sword
+3080000|Hand|25|Banished Knight's Greatsword
+3090000|Hand|10|Dark Moon Greatsword
+3100000|Hand|10|Sacred Relic Sword
+3130000|Hand|10|Helphen's Steeple
+3140000|Hand|10|Blasphemous Blade
+3150000|Hand|10|Marais Executioner's Sword
+3160000|Hand|10|Sword of Milos
+3170000|Hand|10|Golden Order Greatsword
+3180000|Hand|25|Claymore
+3190000|Hand|25|Gargoyle's Greatsword
+3200000|Hand|10|Death's Poker
+3210000|Hand|10|Gargoyle's Blackblade
+3500000|Hand|25|Sword Lance
+3510000|Hand|10|Greatsword of Damnation
+3520000|Hand|25|Lizard Greatsword
+3550000|Hand|10|Greatsword of Solitude
+3560000|Hand|10|Leontiel's Greatsword
+4000000|Hand|25|Greatsword
+4010000|Hand|25|Watchdog's Greatsword
+4020000|Hand|10|Maliketh's Black Blade
+4030000|Hand|25|Troll's Golden Sword
+4040000|Hand|25|Zweihander
+4050000|Hand|10|Starscourge Greatsword
+4060000|Hand|10|Royal Greatsword
+4070000|Hand|10|Godslayer's Greatsword
+4080000|Hand|10|Ruins Greatsword
+4100000|Hand|10|Grafted Blade Greatsword
+4110000|Hand|10|Troll Knight's Sword
+4500000|Hand|10|Ancient Meteoric Ore Greatsword
+4520000|Hand|25|Fire Knight's Greatsword
+4530000|Hand|10|Greatsword of Radahn (Lord)
+4540000|Hand|10|Moonrithyll's Knight Sword
+4550000|Hand|10|Greatsword of Radahn (Light)
+5000000|Hand|25|Estoc
+5010000|Hand|25|Cleanrot Knight's Sword
+5020000|Hand|25|Rapier
+5030000|Hand|25|Rogier's Rapier
+5040000|Hand|25|Antspur Rapier
+5050000|Hand|10|Frozen Needle
+5060000|Hand|25|Noble's Estoc
+6000000|Hand|10|Bloody Helice
+6010000|Hand|25|Godskin Stitcher
+6020000|Hand|25|Great Épée
+6040000|Hand|10|Dragon King's Cragblade
+6500000|Hand|25|Queelign's Greatsword
+7000000|Hand|25|Falchion
+7010000|Hand|25|Beastman's Curved Sword
+7020000|Hand|25|Shotel
+7030000|Hand|25|Shamshir
+7040000|Hand|25|Bandit's Curved Sword
+7050000|Hand|10|Magma Blade
+7060000|Hand|25|Flowing Curved Sword
+7070000|Hand|10|Wing of Astel
+7080000|Hand|25|Scavenger's Curved Sword
+7100000|Hand|10|Eclipse Shotel
+7110000|Hand|25|Serpent-God's Curved Sword
+7120000|Hand|25|Mantis Blade
+7140000|Hand|25|Scimitar
+7150000|Hand|25|Grossmesser
+7500000|Hand|10|Spirit Sword
+7510000|Hand|10|Falx
+7520000|Hand|10|Dancing Blade of Ranah
+7530000|Hand|10|Horned Warrior's Sword
+8010000|Hand|10|Onyx Lord's Greatsword
+8020000|Hand|25|Dismounter
+8030000|Hand|10|Bloodhound's Fang
+8040000|Hand|10|Magma Wyrm's Scalesword
+8050000|Hand|10|Zamor Curved Sword
+8060000|Hand|25|Omen Cleaver
+8070000|Hand|25|Monk's Flameblade
+8080000|Hand|25|Beastman's Cleaver
+8100000|Hand|10|Morgott's Cursed Sword
+8500000|Hand|10|Putrescence Cleaver
+8510000|Hand|25|Freyja's Greatsword
+8520000|Hand|10|Horned Warrior's Greatsword
+8530000|Hand|25|Hefty Scimitar
+9000000|Hand|25|Uchigatana
+9010000|Hand|25|Nagakiba
+9020000|Hand|10|Hand of Malenia
+9030000|Hand|10|Meteoric Ore Blade
+9040000|Hand|10|Rivers of Blood
+9060000|Hand|10|Moonveil
+9070000|Hand|10|Dragonscale Blade
+9080000|Hand|25|Serpentbone Blade
+9500000|Hand|10|Sword of Night
+10000000|Hand|25|Twinblade
+10010000|Hand|25|Godskin Peeler
+10030000|Hand|25|Twinned Knight Swords
+10050000|Hand|10|Eleonora's Poleblade
+10080000|Hand|25|Gargoyle's Twinblade
+10090000|Hand|10|Gargoyle's Black Blades
+10500000|Hand|10|Euporia
+10510000|Hand|25|Black Steel Twinblade
+11000000|Hand|25|Mace
+11010000|Hand|25|Club
+11030000|Hand|25|Curved Club
+11040000|Hand|25|Warpick
+11050000|Hand|25|Morning Star
+11060000|Hand|10|Varré's Bouquet
+11070000|Hand|25|Spiked Club
+11080000|Hand|25|Hammer
+11090000|Hand|25|Monk's Flamemace
+11100000|Hand|10|Envoy's Horn
+11110000|Hand|10|Scepter of the All-Knowing
+11120000|Hand|10|Nox Flowing Hammer
+11130000|Hand|10|Ringed Finger
+11140000|Hand|25|Stone Club
+11150000|Hand|10|Marika's Hammer
+11500000|Hand|10|Flowerstone Gavel
+12000000|Hand|25|Large Club
+12010000|Hand|25|Greathorn Hammer
+12020000|Hand|25|Battle Hammer
+12060000|Hand|25|Great Mace
+12080000|Hand|25|Curved Great Club
+12130000|Hand|25|Celebrant's Skull
+12140000|Hand|25|Pickaxe
+12150000|Hand|10|Beastclaw Greathammer
+12160000|Hand|10|Envoy's Long Horn
+12170000|Hand|10|Cranial Vessel Candlestand
+12180000|Hand|25|Great Stars
+12190000|Hand|25|Brick Hammer
+12200000|Hand|10|Devourer's Scepter
+12210000|Hand|25|Rotten Battle Hammer
+12500000|Hand|25|Smithscript Greathammer
+12510000|Hand|10|Anvil Hammer
+12520000|Hand|25|Black Steel Greathammer
+12530000|Hand|25|Bloodfiend's Arm
+13000000|Hand|25|Nightrider Flail
+13010000|Hand|25|Flail
+13020000|Hand|10|Family Heads
+13030000|Hand|10|Bastard's Stars
+13040000|Hand|25|Chainlink Flail
+13500000|Hand|10|Serpent Flail
+13510000|Hand|10|Golden Order Flail
+14000000|Hand|25|Battle Axe
+14010000|Hand|25|Forked Hatchet
+14020000|Hand|25|Hand Axe
+14030000|Hand|25|Jawbone Axe
+14040000|Hand|25|Iron Cleaver
+14050000|Hand|25|Ripple Blade
+14060000|Hand|25|Celebrant's Cleaver
+14080000|Hand|10|Icerind Hatchet
+14100000|Hand|25|Highland Axe
+14110000|Hand|25|Sacrificial Axe
+14120000|Hand|10|Rosus' Axe
+14140000|Hand|10|Stormhawk Axe
+14500000|Hand|25|Smithscript Axe
+14510000|Hand|10|Death Knight's Twin Axes
+14520000|Hand|25|Messmer Soldier's Axe
+14540000|Hand|25|Forked-Tongue Hatchet
+15000000|Hand|25|Greataxe
+15010000|Hand|25|Warped Axe
+15020000|Hand|25|Great Omenkiller Cleaver
+15030000|Hand|25|Crescent Moon Axe
+15040000|Hand|10|Axe of Godrick
+15050000|Hand|25|Longhaft Axe
+15060000|Hand|25|Rusted Anchor
+15080000|Hand|25|Executioner's Greataxe
+15110000|Hand|10|Winged Greathorn
+15120000|Hand|25|Butchering Knife
+15130000|Hand|25|Gargoyle's Great Axe
+15140000|Hand|10|Gargoyle's Black Axe
+15500000|Hand|10|Death Knight's Longhaft Axe
+15510000|Hand|10|Bonny Butchering Knife
+16000000|Hand|25|Short Spear
+16010000|Hand|25|Spear
+16020000|Hand|10|Crystal Spear
+16030000|Hand|25|Clayman's Harpoon
+16040000|Hand|10|Cleanrot Spear
+16050000|Hand|25|Partisan
+16060000|Hand|25|Celebrant's Rib-Rake
+16070000|Hand|25|Pike
+16080000|Hand|25|Torchpole
+16090000|Hand|10|Bolt of Gransax
+16110000|Hand|25|Cross-Naginata
+16120000|Hand|10|Death Ritual Spear
+16130000|Hand|10|Inquisitor's Girandole
+16140000|Hand|25|Spiked Spear
+16150000|Hand|25|Iron Spear
+16160000|Hand|10|Rotten Crystal Spear
+16500000|Hand|25|Smithscript Spear
+16520000|Hand|25|Swift Spear
+16540000|Hand|25|Bloodfiend's Fork
+16550000|Hand|10|Bloodfiend's Sacred Spear
+17010000|Hand|10|Mohgwyn's Sacred Spear
+17020000|Hand|10|Siluria's Tree
+17030000|Hand|10|Serpent-Hunter
+17050000|Hand|10|Vyke's War Spear
+17060000|Hand|25|Lance
+17070000|Hand|25|Treespear
+17500000|Hand|10|Spear of the Impaler
+17510000|Hand|25|Messmer Soldier's Spear
+17520000|Hand|10|Barbed Staff-Spear
+18000000|Hand|25|Halberd
+18010000|Hand|25|Pest's Glaive
+18020000|Hand|25|Lucerne
+18030000|Hand|25|Banished Knight's Halberd
+18040000|Hand|10|Commander's Standard
+18050000|Hand|25|Nightrider Glaive
+18060000|Hand|25|Ripple Crescent Halberd
+18070000|Hand|25|Vulgar Militia Saw
+18080000|Hand|10|Golden Halberd
+18090000|Hand|25|Glaive
+18100000|Hand|10|Loretta's War Sickle
+18110000|Hand|25|Guardian's Swordspear
+18130000|Hand|25|Vulgar Militia Shotel
+18140000|Hand|10|Dragon Halberd
+18150000|Hand|25|Gargoyle's Halberd
+18160000|Hand|10|Gargoyle's Black Halberd
+18500000|Hand|10|Spirit Glaive
+18510000|Hand|10|Poleblade of the Bud
+19000000|Hand|25|Scythe
+19010000|Hand|25|Grave Scythe
+19020000|Hand|10|Halo Scythe
+19060000|Hand|10|Winged Scythe
+19500000|Hand|10|Obsidian Lamina
+20000000|Hand|25|Whip
+20020000|Hand|25|Thorned Whip
+20030000|Hand|10|Magma Whip Candlestick
+20050000|Hand|25|Hoslow's Petal Whip
+20060000|Hand|10|Giant's Red Braid
+20070000|Hand|25|Urumi
+20500000|Hand|10|Tooth Whip
+21000000|Hand|25|Caestus
+21010000|Hand|25|Spiked Caestus
+21060000|Hand|10|Grafted Dragon
+21070000|Hand|25|Iron Ball
+21080000|Hand|25|Star Fist
+21100000|Hand|25|Katar
+21110000|Hand|10|Clinging Bone
+21120000|Hand|10|Veteran's Prosthesis
+21130000|Hand|10|Cipher Pata
+21500000|Hand|10|Thiollier's Hidden Needle
+21510000|Hand|25|Pata
+21520000|Hand|10|Poisoned Hand
+21530000|Hand|10|Madding Hand
+21540000|Hand|25|Golem Fist
+21550000|Hand|10|Shield of Night
+22000000|Hand|25|Hookclaws
+22010000|Hand|25|Venomous Fang
+22020000|Hand|25|Bloodhound Claws
+22030000|Hand|25|Raptor Talons
+22500000|Hand|10|Claws of Night
+23000000|Hand|25|Prelate's Inferno Crozier
+23010000|Hand|10|Watchdog's Staff
+23020000|Hand|25|Great Club
+23030000|Hand|10|Envoy's Greathorn
+23040000|Hand|25|Duelist Greataxe
+23050000|Hand|10|Axe of Godfrey
+23060000|Hand|10|Dragon Greatclaw
+23070000|Hand|10|Staff of the Avatar
+23080000|Hand|10|Fallingstar Beast Jaw
+23100000|Hand|10|Ghiza's Wheel
+23110000|Hand|25|Giant-Crusher
+23120000|Hand|25|Golem's Halberd
+23130000|Hand|25|Troll's Hammer
+23140000|Hand|10|Rotten Staff
+23150000|Hand|25|Rotten Greataxe
+23500000|Hand|10|Devonia's Hammer
+23510000|Hand|10|Shadow Sunflower Blossom
+23520000|Hand|10|Gazing Finger
+24000000|Hand|25|Torch
+24020000|Hand|25|Steel-Wire Torch
+24040000|Hand|10|St. Trina's Torch
+24050000|Hand|25|Ghostflame Torch
+24060000|Hand|25|Beast-Repellent Torch
+24070000|Hand|10|Sentry's Torch
+24500000|Hand|10|Nanaya's Torch
+24510000|Hand|10|Lamenting Visage
+30000000|Hand|25|Buckler
+30010000|Hand|25|Perfumer's Shield
+30020000|Hand|25|Man-Serpent's Shield
+30030000|Hand|25|Rickety Shield
+30040000|Hand|25|Pillory Shield
+30060000|Hand|25|Beastman's Jar-Shield
+30070000|Hand|25|Red Thorn Roundshield
+30080000|Hand|25|Scripture Wooden Shield
+30090000|Hand|25|Riveted Wooden Shield
+30100000|Hand|25|Blue-White Wooden Shield
+30110000|Hand|25|Rift Shield
+30120000|Hand|25|Iron Roundshield
+30130000|Hand|25|Gilded Iron Shield
+30140000|Hand|25|Ice Crest Shield
+30150000|Hand|25|Smoldering Shield
+30190000|Hand|25|Spiralhorn Shield
+30200000|Hand|10|Coil Shield
+30510000|Hand|25|Smithscript Shield
+31000000|Hand|25|Kite Shield
+31010000|Hand|25|Marred Leather Shield
+31020000|Hand|25|Marred Wooden Shield
+31030000|Hand|25|Banished Knight's Shield
+31040000|Hand|25|Albinauric Shield
+31050000|Hand|25|Sun Realm Shield
+31060000|Hand|10|Silver Mirrorshield
+31070000|Hand|25|Round Shield
+31080000|Hand|25|Scorpion Kite Shield
+31090000|Hand|25|Twinbird Kite Shield
+31100000|Hand|25|Blue-Gold Kite Shield
+31130000|Hand|25|Brass Shield
+31140000|Hand|25|Great Turtle Shell
+31170000|Hand|25|Shield of the Guilty
+31190000|Hand|25|Carian Knight's Shield
+31230000|Hand|25|Large Leather Shield
+31240000|Hand|25|Horse Crest Wooden Shield
+31250000|Hand|25|Candletree Wooden Shield
+31260000|Hand|25|Flame Crest Wooden Shield
+31270000|Hand|25|Hawk Crest Wooden Shield
+31280000|Hand|25|Beast Crest Heater Shield
+31290000|Hand|25|Red Crest Heater Shield
+31300000|Hand|25|Blue Crest Heater Shield
+31310000|Hand|25|Eclipse Crest Heater Shield
+31320000|Hand|25|Inverted Hawk Heater Shield
+31330000|Hand|25|Heater Shield
+31340000|Hand|25|Black Leather Shield
+31500000|Hand|25|Messmer Soldier Shield
+31510000|Hand|25|Wolf Crest Shield
+31520000|Hand|25|Serpent Crest Shield
+31530000|Hand|10|Golden Lion Shield
+31540000|Hand|25|Silver Grooved Shield
+32000000|Hand|25|Dragon Towershield
+32020000|Hand|25|Distinguished Greatshield
+32030000|Hand|10|Crucible Hornshield
+32040000|Hand|10|Dragonclaw Shield
+32050000|Hand|25|Briar Greatshield
+32080000|Hand|10|Erdtree Greatshield
+32090000|Hand|25|Golden Beast Crest Shield
+32120000|Hand|10|Jellyfish Shield
+32130000|Hand|25|Fingerprint Stone Shield
+32140000|Hand|10|Icon Shield
+32150000|Hand|10|One-Eyed Shield
+32160000|Hand|10|Visage Shield
+32170000|Hand|25|Spiked Palisade Shield
+32190000|Hand|25|Manor Towershield
+32200000|Hand|25|Crossed-Tree Towershield
+32210000|Hand|25|Inverted Hawk Towershield
+32220000|Hand|10|Ant's Skull Plate
+32230000|Hand|25|Redmane Greatshield
+32240000|Hand|25|Eclipse Crest Greatshield
+32250000|Hand|25|Cuckoo Greatshield
+32260000|Hand|25|Golden Greatshield
+32270000|Hand|25|Gilded Greatshield
+32280000|Hand|25|Haligtree Crest Greatshield
+32290000|Hand|25|Wooden Greatshield
+32300000|Hand|25|Lordsworn's Shield
+32500000|Hand|25|Black Steel Greatshield
+32520000|Hand|10|Verdigris Greatshield
+33000000|Hand|25|Glintstone Staff
+33040000|Hand|10|Crystal Staff
+33050000|Hand|25|Gelmir Glintstone Staff
+33060000|Hand|25|Demi-Human Queen's Staff
+33090000|Hand|10|Carian Regal Scepter
+33120000|Hand|25|Digger's Staff
+33130000|Hand|25|Astrologer's Staff
+33170000|Hand|25|Carian Glintblade Staff
+33180000|Hand|25|Prince of Death's Staff
+33190000|Hand|25|Albinauric Staff
+33200000|Hand|25|Academy Glintstone Staff
+33210000|Hand|25|Carian Glintstone Staff
+33230000|Hand|10|Azur's Glintstone Staff
+33240000|Hand|10|Lusat's Glintstone Staff
+33250000|Hand|0|Meteorite Staff
+33260000|Hand|25|Staff of the Guilty
+33270000|Hand|10|Rotten Crystal Staff
+33280000|Hand|25|Staff of Loss
+33510000|Hand|10|Staff of the Great Beyond
+33520000|Hand|25|Maternal Staff
+34000000|Hand|25|Finger Seal
+34010000|Hand|25|Godslayer's Seal
+34020000|Hand|25|Giant's Seal
+34030000|Hand|25|Gravel Stone Seal
+34040000|Hand|25|Clawmark Seal
+34060000|Hand|10|Golden Order Seal
+34070000|Hand|10|Erdtree Seal
+34080000|Hand|10|Dragon Communion Seal
+34090000|Hand|10|Frenzied Flame Seal
+34500000|Hand|25|Dryleaf Seal
+34510000|Hand|25|Fire Knight's Seal
+34520000|Hand|25|Spiraltree Seal
+40000000|Hand|25|Shortbow
+40010000|Hand|25|Misbegotten Shortbow
+40020000|Hand|25|Red Branch Shortbow
+40030000|Hand|10|Harp Bow
+40050000|Hand|25|Composite Bow
+40500000|Hand|25|Bone Bow
+41000000|Hand|25|Longbow
+41010000|Hand|25|Albinauric Bow
+41020000|Hand|25|Horn Bow
+41030000|Hand|10|Erdtree Bow
+41040000|Hand|10|Serpent Bow
+41060000|Hand|10|Pulley Bow
+41070000|Hand|10|Black Bow
+41510000|Hand|10|Ansbach's Longbow
+42000000|Hand|10|Lion Greatbow
+42010000|Hand|10|Golem Greatbow
+42030000|Hand|10|Erdtree Greatbow
+42040000|Hand|25|Greatbow
+42500000|Hand|25|Igon's Greatbow
+43000000|Hand|25|Soldier's Crossbow
+43020000|Hand|25|Light Crossbow
+43030000|Hand|25|Heavy Crossbow
+43050000|Hand|10|Pulley Crossbow
+43060000|Hand|10|Full Moon Crossbow
+43080000|Hand|25|Arbalest
+43110000|Hand|10|Crepus's Black-Key Crossbow
+43500000|Hand|10|Repeating Crossbow
+43510000|Hand|25|Spread Crossbow
+44000000|Hand|25|Hand Ballista
+44010000|Hand|10|Jar Cannon
+44500000|Hand|10|Rabbath's Cannon
+60500000|Hand|25|Dryleaf Arts
+60510000|Hand|25|Dane's Footwork
+61500000|Hand|25|Firespark Perfume Bottle
+61510000|Hand|25|Chilling Perfume Bottle
+61520000|Hand|25|Frenzyflame Perfume Bottle
+61530000|Hand|25|Lightning Perfume Bottle
+61540000|Hand|10|Deadly Poison Perfume Bottle
+62500000|Hand|25|Dueling Shield
+62510000|Hand|25|Carian Thrusting Shield
+62520000|Hand|25|Ritual Thrusting Shield
+63500000|Hand|25|Smithscript Dagger
+64500000|Hand|25|Backhand Blade
+64510000|Hand|25|Smithscript Cirque
+64520000|Hand|10|Curseblade's Cirque
+64530000|Hand|25|Reverse-Bladed Sword
+66500000|Hand|25|Great Katana
+66510000|Hand|10|Dragon-Hunter's Great Katana
+66520000|Hand|10|Rakshasa's Great Katana
+66530000|Hand|25|Reed Great Katana
+67500000|Hand|25|Milady
+67510000|Hand|10|Leda's Sword
+67520000|Hand|10|Rellana's Twin Blades
+67530000|Hand|25|Idus Sword
+68500000|Hand|25|Beast Claw (Weapon)
+68510000|Hand|10|Red Bear's Claw
+10000|Head|0|Bare head
+40000|Head|0|Iron Helmet
+50000|Head|0|Kaiden Helm
+60000|Head|0|Drake Knight Helm
+61000|Head|0|Drake Knight Helm (Altered)
+80000|Head|0|Scaled Helm
+90000|Head|0|Perfumer Hood
+100000|Head|0|Traveler's Hat
+120000|Head|0|Alberich's Pointed Hat
+121000|Head|0|Alberich's Pointed Hat (Altered)
+130000|Head|0|Spellblade's Pointed Hat
+140000|Head|0|Bull-Goat Helm
+150000|Head|0|Iron Kasa
+160000|Head|0|Guilty Hood
+170000|Head|0|Black Wolf Mask
+180000|Head|0|Black Knife Hood
+190000|Head|0|Exile Hood
+200000|Head|0|Banished Knight Helm
+201000|Head|0|Banished Knight Helm (Altered)
+210000|Head|0|Briar Helm
+220000|Head|0|Page Hood
+230000|Head|0|Night's Cavalry Helm
+231000|Head|0|Night's Cavalry Helm (Altered)
+240000|Head|0|Blue Silver Mail Hood
+250000|Head|0|Nomadic Merchant's Chapeau
+260000|Head|0|Malformed Dragon Helm
+270000|Head|0|Tree Sentinel Helm
+280000|Head|0|Royal Knight Helm
+290000|Head|0|Nox Monk Hood
+291000|Head|0|Nox Monk Hood (Altered)
+292000|Head|0|Nox Swordstress Crown
+293000|Head|0|Night Maiden Twin Crown
+294000|Head|0|Nox Swordstress Crown (Altered)
+300000|Head|0|Great Horned Headband
+301000|Head|0|Shining Horned Headband
+310000|Head|0|Duelist Helm
+320000|Head|0|Sanguine Noble Hood
+330000|Head|0|Guardian Mask
+340000|Head|0|Cleanrot Helm
+341000|Head|0|Cleanrot Helm (Altered)
+350000|Head|0|Fire Monk Hood
+351000|Head|0|Blackflame Monk Hood
+360000|Head|0|Fire Prelate Helm
+370000|Head|0|Aristocrat Headband
+380000|Head|0|Aristocrat Hat
+390000|Head|0|Old Aristocrat Cowl
+420000|Head|0|Vulgar Militia Helm
+430000|Head|0|Sage Hood
+440000|Head|0|Pumpkin Helm
+460000|Head|0|Elden Lord Crown
+470000|Head|0|Radahn's Redmane Helm
+510000|Head|0|Queen's Crescent Crown
+520000|Head|0|Godskin Apostle Hood
+530000|Head|0|Godskin Noble Hood
+540000|Head|0|Depraved Perfumer Headscarf
+570000|Head|0|Crucible Axe Helm
+571000|Head|0|Crucible Tree Helm
+580000|Head|0|Lusat's Glintstone Crown
+581000|Head|0|Azur's Glintstone Crown
+590000|Head|0|All-Knowing Helm
+600000|Head|0|Twinned Helm
+620000|Head|0|Prophet Blindfold
+630000|Head|0|Astrologer Hood
+640000|Head|0|Lionel's Helm
+650000|Head|0|Hoslow's Helm
+651000|Head|0|Diallos's Mask
+660000|Head|0|Vagabond Knight Helm
+670000|Head|0|Blue Cloth Cowl
+680000|Head|0|White Mask
+690000|Head|0|Royal Remains Helm
+720000|Head|0|Beast Champion Helm
+730000|Head|0|Champion Headband
+740000|Head|0|Crimson Hood
+741000|Head|0|Navy Hood
+760000|Head|0|Maliketh's Helm
+770000|Head|0|Malenia's Winged Helm
+780000|Head|0|Veteran's Helm
+790000|Head|0|Bloodhound Knight Helm
+800000|Head|0|Festive Hood
+801000|Head|0|Festive Hood (Altered)
+802000|Head|0|Blue Festive Hood
+810000|Head|0|Commoner's Headband
+811000|Head|0|Commoner's Headband (Altered)
+820000|Head|0|Envoy Crown
+830000|Head|0|Twinsage Glintstone Crown
+831000|Head|0|Olivinus Glintstone Crown
+832000|Head|0|Lazuli Glintstone Crown
+833000|Head|0|Karolos Glintstone Crown
+834000|Head|0|Witch's Glintstone Crown
+840000|Head|0|Marionette Soldier Helm
+850000|Head|0|Marionette Soldier Birdhelm
+860000|Head|0|Raging Wolf Helm
+870000|Head|0|Land of Reeds Helm
+872000|Head|0|Okina Mask
+880000|Head|0|Confessor Hood
+881000|Head|0|Confessor Hood (Altered)
+890000|Head|0|Prisoner Iron Mask
+891000|Head|0|Blackguard's Iron Mask
+900000|Head|0|Traveling Maiden Hood
+902000|Head|0|Finger Maiden Fillet
+910000|Head|0|Preceptor's Big Hat
+911000|Head|0|Mask of Confidence
+930000|Head|0|Skeletal Mask
+940000|Head|0|Eccentric's Hood
+941000|Head|0|Eccentric's Hood (Altered)
+950000|Head|0|Fingerprint Helm
+960000|Head|0|Consort's Mask
+961000|Head|0|Ruler's Mask
+963000|Head|0|Marais Mask
+964000|Head|0|Bloodsoaked Mask
+970000|Head|0|Omen Helm
+980000|Head|0|Carian Knight Helm
+990000|Head|0|Hierodas Glintstone Crown
+1000000|Head|0|Haima Glintstone Crown
+1010000|Head|0|Snow Witch Hat
+1030000|Head|0|Juvenile Scholar Cap
+1040000|Head|0|Radiant Gold Mask
+1060000|Head|0|Albinauric Mask
+1070000|Head|0|Zamor Mask
+1080000|Head|0|Imp Head (Cat)
+1081000|Head|0|Imp Head (Fanged)
+1082000|Head|0|Imp Head (Long-Tongued)
+1083000|Head|0|Imp Head (Corpse)
+1084000|Head|0|Imp Head (Wolf)
+1085000|Head|0|Imp Head (Elder)
+1090000|Head|0|Silver Tear Mask
+1100000|Head|0|Chain Coif
+1101000|Head|0|Greathelm
+1110000|Head|0|Octopus Head
+1120000|Head|0|Jar
+1130000|Head|0|Mushroom Head
+1300000|Head|0|Nox Mirrorhelm
+1301000|Head|0|Iji's Mirrorhelm
+1400000|Head|0|Black Hood
+1401000|Head|0|Bandit Mask
+1500000|Head|0|Knight Helm
+1600000|Head|0|Greathood
+1700000|Head|0|Godrick Soldier Helm
+1710000|Head|0|Raya Lucarian Helm
+1720000|Head|0|Leyndell Soldier Helm
+1730000|Head|0|Radahn Soldier Helm
+1750000|Head|0|Haligtree Helm
+1760000|Head|0|Gelmir Knight Helm
+1770000|Head|0|Godrick Knight Helm
+1780000|Head|0|Cuckoo Knight Helm
+1790000|Head|0|Leyndell Knight Helm
+1800000|Head|0|Redmane Knight Helm
+1820000|Head|0|Haligtree Knight Helm
+1830000|Head|0|Foot Soldier Cap
+1840000|Head|0|Foot Soldier Helmet
+1850000|Head|0|Gilded Foot Soldier Cap
+1860000|Head|0|Foot Soldier Helm
+1880000|Head|0|Sacred Crown Helm
+1890000|Head|0|Omensmirk Mask
+1900000|Head|0|Ash-of-War Scarab
+1901000|Head|0|Incantation Scarab
+1902000|Head|0|Glintstone Scarab
+1910000|Head|0|Crimson Tear Scarab
+1920000|Head|0|Cerulean Tear Scarab
+1940000|Head|0|Fia's Hood
+1980000|Head|0|Highwayman Hood
+1990000|Head|0|High Page Hood
+2000000|Head|0|Rotten Duelist Helm
+2010000|Head|0|Mushroom Crown
+2020000|Head|0|Black Dumpling
+3000000|Head|0|Dane's Hat
+3010000|Head|0|Gaius's Helm
+5000000|Head|0|Oathseeker Knight Helm
+5010000|Head|0|Verdigris Helm
+5020000|Head|0|Pelt of Ralva
+5021000|Head|0|Fang Helm
+5030000|Head|0|Thiollier's Mask
+5060000|Head|0|High Priest Hat
+5070000|Head|0|Caterpillar Mask
+5080000|Head|0|Dancer's Hood
+5090000|Head|0|Helm of Night
+5100000|Head|0|Igon's Helm
+5101000|Head|0|Igon's Helm (Altered)
+5110000|Head|0|Wise Man's Mask
+5120000|Head|0|Freyja's Helm
+5130000|Head|0|Helm of Solitude
+5140000|Head|0|Messmer Soldier Helm
+5150000|Head|0|Black Knight Helm
+5160000|Head|0|Rakshasa Helm
+5180000|Head|0|Fire Knight Helm
+5182000|Head|0|Death Mask Helm
+5183000|Head|0|Winged Serpent Helm
+5184000|Head|0|Salza's Hood
+5190000|Head|0|Leather Headband
+5191000|Head|0|Leather Crown
+5200000|Head|0|Death Knight Helm
+5210000|Head|0|Curseblade Mask
+5220000|Head|0|Messmer's Helm
+5221000|Head|0|Messmer's Helm (Altered)
+5230000|Head|0|Gravebird Helm
+5240000|Head|0|Common Soldier Helm
+5250000|Head|0|Horned Warrior Helm
+5252000|Head|0|Divine Beast Helm
+5253000|Head|0|Divine Bird Helm
+5260000|Head|0|Rellana's Helm
+5270000|Head|0|Young Lion's Helm
+5272000|Head|0|Circlet of Light
+5280000|Head|0|Shadow Militiaman Helm
+5290000|Head|0|Divine Beast Head
+5300000|Head|0|St. Trina's Blossom
+5310000|Head|0|Crucible Hammer-Helm
+5320000|Head|0|Greatjar
+5330000|Head|0|Imp Head (Lion)
+5340000|Head|0|Broken Gold Mask
+5350000|Head|0|Silver Grooved Helm
+5360000|Head|0|Leontiel's Hat
+5370000|Head|0|Steel Helm
+10300|Legs|0|Bare legs
+40300|Legs|0|Leather Trousers
+50300|Legs|0|Kaiden Trousers
+60300|Legs|0|Drake Knight Greaves
+80300|Legs|0|Scaled Greaves
+90300|Legs|0|Perfumer Sarong
+100300|Legs|0|Traveler's Slops
+120300|Legs|0|Alberich's Trousers
+130300|Legs|0|Spellblade's Trousers
+140300|Legs|0|Bull-Goat Greaves
+150300|Legs|0|Ronin's Greaves
+160300|Legs|0|Cloth Trousers
+170300|Legs|0|Blaidd's Greaves
+180300|Legs|0|Black Knife Greaves
+190300|Legs|0|Exile Greaves
+200300|Legs|0|Banished Knight Greaves
+210300|Legs|0|Briar Greaves
+220300|Legs|0|Page Trousers
+230300|Legs|0|Night's Cavalry Greaves
+240300|Legs|0|Blue Silver Mail Skirt
+250300|Legs|0|Nomadic Merchant's Trousers
+260300|Legs|0|Malformed Dragon Greaves
+270300|Legs|0|Tree Sentinel Greaves
+280300|Legs|0|Royal Knight Greaves
+290300|Legs|0|Nox Greaves
+300300|Legs|0|Fur Leggings
+301300|Legs|0|Shaman Leggings
+310300|Legs|0|Duelist Greaves
+320300|Legs|0|Sanguine Noble Waistcloth
+330300|Legs|0|Guardian Greaves
+340300|Legs|0|Cleanrot Greaves
+350300|Legs|0|Fire Monk Greaves
+351300|Legs|0|Blackflame Monk Greaves
+360300|Legs|0|Fire Prelate Greaves
+370300|Legs|0|Aristocrat Boots
+390300|Legs|0|Old Aristocrat Shoes
+420300|Legs|0|Vulgar Militia Greaves
+430300|Legs|0|Sage Trousers
+460300|Legs|0|Elden Lord Greaves
+470300|Legs|0|Radahn's Greaves
+510300|Legs|0|Queen's Leggings
+520300|Legs|0|Godskin Apostle Trousers
+530300|Legs|0|Godskin Noble Trousers
+540300|Legs|0|Depraved Perfumer Trousers
+570300|Legs|0|Crucible Greaves
+580300|Legs|0|Old Sorcerer's Legwraps
+590300|Legs|0|All-Knowing Greaves
+600300|Legs|0|Twinned Greaves
+620300|Legs|0|Prophet Trousers
+630300|Legs|0|Astrologer Trousers
+640300|Legs|0|Lionel's Greaves
+650300|Legs|0|Hoslow's Greaves
+660300|Legs|0|Vagabond Knight Greaves
+670300|Legs|0|Warrior Greaves
+680300|Legs|0|War Surgeon Trousers
+690300|Legs|0|Royal Remains Greaves
+720300|Legs|0|Beast Champion Greaves
+730300|Legs|0|Champion Gaiters
+740300|Legs|0|Noble's Trousers
+760300|Legs|0|Maliketh's Greaves
+770300|Legs|0|Malenia's Greaves
+780300|Legs|0|Veteran's Greaves
+790300|Legs|0|Bloodhound Knight Greaves
+810300|Legs|0|Commoner's Shoes
+830300|Legs|0|Sorcerer Leggings
+860300|Legs|0|Raging Wolf Greaves
+870300|Legs|0|Land of Reeds Greaves
+872300|Legs|0|White Reed Greaves
+880300|Legs|0|Confessor Boots
+890300|Legs|0|Prisoner Trousers
+900300|Legs|0|Traveling Maiden Boots
+902300|Legs|0|Finger Maiden Shoes
+910300|Legs|0|Preceptor's Trousers
+930300|Legs|0|Bandit Boots
+940300|Legs|0|Eccentric's Breeches
+950300|Legs|0|Fingerprint Greaves
+960300|Legs|0|Consort's Trousers
+970300|Legs|0|Omen Greaves
+980300|Legs|0|Carian Knight Greaves
+990300|Legs|0|Errant Sorcerer Boots
+1000300|Legs|0|Battlemage Legwraps
+1010300|Legs|0|Snow Witch Skirt
+1020300|Legs|0|Traveler's Boots
+1040300|Legs|0|Gold Waistwrap
+1070300|Legs|0|Zamor Legwraps
+1100300|Legs|0|Chain Leggings
+1130300|Legs|0|Mushroom Legs
+1400300|Legs|0|Leather Boots
+1500300|Legs|0|Knight Greaves
+1700300|Legs|0|Godrick Soldier Greaves
+1710300|Legs|0|Raya Lucarian Greaves
+1720300|Legs|0|Leyndell Soldier Greaves
+1730300|Legs|0|Radahn Soldier Greaves
+1740300|Legs|0|Mausoleum Greaves
+1750300|Legs|0|Haligtree Greaves
+1760300|Legs|0|Gelmir Knight Greaves
+1770300|Legs|0|Godrick Knight Greaves
+1780300|Legs|0|Cuckoo Knight Greaves
+1790300|Legs|0|Leyndell Knight Greaves
+1800300|Legs|0|Redmane Knight Greaves
+1810300|Legs|0|Mausoleum Knight Greaves
+1820300|Legs|0|Haligtree Knight Greaves
+1830300|Legs|0|Foot Soldier Greaves
+1890300|Legs|0|Omenkiller Boots
+2000300|Legs|0|Rotten Duelist Greaves
+3000300|Legs|0|Dryleaf Cuissardes
+3010300|Legs|0|Gaius's Greaves
+5000300|Legs|0|Oathseeker Knight Greaves
+5010300|Legs|0|Verdigris Greaves
+5020300|Legs|0|Iron Rivet Greaves
+5030300|Legs|0|Thiollier's Trousers
+5060300|Legs|0|High Priest Undergarments
+5070300|Legs|0|Soiled Loincloth
+5080300|Legs|0|Dancer's Trousers
+5090300|Legs|0|Greaves of Night
+5100300|Legs|0|Igon's Loincloth
+5110300|Legs|0|Ansbach's Boots
+5120300|Legs|0|Freyja's Greaves
+5130300|Legs|0|Greaves of Solitude
+5140300|Legs|0|Messmer Soldier Greaves
+5150300|Legs|0|Black Knight Greaves
+5160300|Legs|0|Rakshasa Greaves
+5180300|Legs|0|Fire Knight Greaves
+5190300|Legs|0|Leather Leg Wraps
+5200300|Legs|0|Death Knight Greaves
+5210300|Legs|0|Ascetic's Ankle Guards
+5220300|Legs|0|Messmer's Greaves
+5230300|Legs|0|Gravebird Anklets
+5240300|Legs|0|Common Soldier Greaves
+5250300|Legs|0|Horned Warrior Greaves
+5253300|Legs|0|Divine Bird Warrior Greaves
+5260300|Legs|0|Rellana's Greaves
+5270300|Legs|0|Young Lion's Greaves
+5280300|Legs|0|Shadow Militiaman Greaves
+5340300|Legs|0|Gold Tattoo (Leg)
+5350300|Legs|0|Silver Grooved Greaves
+5360300|Legs|0|Leontiel's Boots
+5370300|Legs|0|Steel Greaves
+1000|Talisman|0|Crimson Amber Medallion
+1001|Talisman|0|Crimson Amber Medallion +1
+1002|Talisman|0|Crimson Amber Medallion +2
+1010|Talisman|0|Cerulean Amber Medallion
+1011|Talisman|0|Cerulean Amber Medallion +1
+1012|Talisman|0|Cerulean Amber Medallion +2
+1020|Talisman|0|Viridian Amber Medallion
+1021|Talisman|0|Viridian Amber Medallion +1
+1022|Talisman|0|Viridian Amber Medallion +2
+1030|Talisman|0|Arsenal Charm
+1031|Talisman|0|Arsenal Charm +1
+1032|Talisman|0|Great-Jar's Arsenal
+1040|Talisman|0|Erdtree's Favor
+1041|Talisman|0|Erdtree's Favor +1
+1042|Talisman|0|Erdtree's Favor +2
+1050|Talisman|0|Radagon's Scarseal
+1051|Talisman|0|Radagon's Soreseal
+1060|Talisman|0|Starscourge Heirloom
+1070|Talisman|0|Prosthesis-Wearer Heirloom
+1080|Talisman|0|Stargazer Heirloom
+1090|Talisman|0|Two Fingers Heirloom
+1100|Talisman|0|Silver Scarab
+1110|Talisman|0|Gold Scarab
+1140|Talisman|0|Moon of Nokstella
+1150|Talisman|0|Green Turtle Talisman
+1160|Talisman|0|Stalwart Horn Charm
+1161|Talisman|0|Stalwart Horn Charm +1
+1170|Talisman|0|Immunizing Horn Charm
+1171|Talisman|0|Immunizing Horn Charm +1
+1180|Talisman|0|Clarifying Horn Charm
+1181|Talisman|0|Clarifying Horn Charm +1
+1190|Talisman|0|Prince of Death's Pustule
+1191|Talisman|0|Prince of Death's Cyst
+1200|Talisman|0|Mottled Necklace
+1201|Talisman|0|Mottled Necklace +1
+1210|Talisman|0|Bull-Goat's Talisman
+1220|Talisman|0|Marika's Scarseal
+1221|Talisman|0|Marika's Soreseal
+1230|Talisman|0|Warrior Jar Shard
+1231|Talisman|0|Shard of Alexander
+1250|Talisman|0|Millicent's Prosthesis
+2000|Talisman|0|Magic Scorpion Charm
+2010|Talisman|0|Lightning Scorpion Charm
+2020|Talisman|0|Fire Scorpion Charm
+2030|Talisman|0|Sacred Scorpion Charm
+2040|Talisman|0|Red-Feathered Branchsword
+2050|Talisman|0|Ritual Sword Talisman
+2060|Talisman|0|Spear Talisman
+2070|Talisman|0|Hammer Talisman
+2080|Talisman|0|Winged Sword Insignia
+2081|Talisman|0|Rotten Winged Sword Insignia
+2090|Talisman|0|Dagger Talisman
+2100|Talisman|0|Arrow's Reach Talisman
+2110|Talisman|0|Blue Dancer Charm
+2120|Talisman|0|Twinblade Talisman
+2130|Talisman|0|Axe Talisman
+2140|Talisman|0|Lance Talisman
+2150|Talisman|0|Arrow's Sting Talisman
+2160|Talisman|0|Lord of Blood's Exultation
+2170|Talisman|0|Kindred of Rot's Exultation
+2180|Talisman|0|Claw Talisman
+2190|Talisman|0|Roar Medallion
+2200|Talisman|0|Curved Sword Talisman
+2210|Talisman|0|Companion Jar
+2220|Talisman|0|Perfumer's Talisman
+3000|Talisman|0|Graven-School Talisman
+3001|Talisman|0|Graven-Mass Talisman
+3040|Talisman|0|Faithful's Canvas Talisman
+3050|Talisman|0|Flock's Canvas Talisman
+3060|Talisman|0|Old Lord's Talisman
+3070|Talisman|0|Radagon Icon
+3080|Talisman|0|Primal Glintstone Blade
+3090|Talisman|0|Godfrey Icon
+4000|Talisman|0|Dragoncrest Shield Talisman
+4001|Talisman|0|Dragoncrest Shield Talisman +1
+4002|Talisman|0|Dragoncrest Shield Talisman +2
+4003|Talisman|0|Dragoncrest Greatshield Talisman
+4010|Talisman|0|Spelldrake Talisman
+4011|Talisman|0|Spelldrake Talisman +1
+4012|Talisman|0|Spelldrake Talisman +2
+4020|Talisman|0|Flamedrake Talisman
+4021|Talisman|0|Flamedrake Talisman +1
+4022|Talisman|0|Flamedrake Talisman +2
+4030|Talisman|0|Boltdrake Talisman
+4031|Talisman|0|Boltdrake Talisman +1
+4032|Talisman|0|Boltdrake Talisman +2
+4040|Talisman|0|Haligdrake Talisman
+4041|Talisman|0|Haligdrake Talisman +1
+4042|Talisman|0|Haligdrake Talisman +2
+4050|Talisman|0|Pearldrake Talisman
+4051|Talisman|0|Pearldrake Talisman +1
+4052|Talisman|0|Pearldrake Talisman +2
+4060|Talisman|0|Crucible Scale Talisman
+4070|Talisman|0|Crucible Feather Talisman
+4080|Talisman|0|Blue-Feathered Branchsword
+4090|Talisman|0|Ritual Shield Talisman
+4100|Talisman|0|Greatshield Talisman
+4110|Talisman|0|Crucible Knot Talisman
+5000|Talisman|0|Crimson Seed Talisman
+5010|Talisman|0|Cerulean Seed Talisman
+5020|Talisman|0|Blessed Dew Talisman
+5030|Talisman|0|Taker's Cameo
+5040|Talisman|0|Godskin Swaddling Cloth
+5050|Talisman|0|Assassin's Crimson Dagger
+5060|Talisman|0|Assassin's Cerulean Dagger
+6000|Talisman|0|Crepus's Vial
+6010|Talisman|0|Concealing Veil
+6020|Talisman|0|Carian Filigreed Crest
+6040|Talisman|0|Longtail Cat Talisman
+6050|Talisman|0|Shabriri's Woe
+6060|Talisman|0|Daedicar's Woe
+6070|Talisman|0|Sacrificial Twig
+6080|Talisman|0|Furled Finger's Trick-Mirror
+6090|Talisman|0|Host's Trick-Mirror
+6110|Talisman|0|Ancestral Spirit's Horn
+7000|Talisman|0|Crimson Amber Medallion +3
+7010|Talisman|0|Cerulean Amber Medallion +3
+7020|Talisman|0|Viridian Amber Medallion +3
+7030|Talisman|0|Two-Headed Turtle Talisman
+7040|Talisman|0|Stalwart Horn Charm +2
+7050|Talisman|0|Immunizing Horn Charm +2
+7060|Talisman|0|Clarifying Horn Charm +2
+7080|Talisman|0|Mottled Necklace +2
+7090|Talisman|0|Spelldrake Talisman +3
+7100|Talisman|0|Flamedrake Talisman +3
+7110|Talisman|0|Boltdrake Talisman +3
+7120|Talisman|0|Golden Braid
+7130|Talisman|0|Pearldrake Talisman +3
+7140|Talisman|0|Crimson Seed Talisman +1
+7150|Talisman|0|Cerulean Seed Talisman +1
+8000|Talisman|0|Blessed Blue Dew Talisman
+8010|Talisman|0|Fine Crucible Feather Talisman
+8020|Talisman|0|Outer God Heirloom
+8030|Talisman|0|Shattered Stone Talisman
+8040|Talisman|0|Two-Handed Sword Talisman
+8050|Talisman|0|Crusade Insignia
+8060|Talisman|0|Aged One's Exultation
+8070|Talisman|0|Arrow's Soaring Sting Talisman
+8090|Talisman|0|Pearl Shield Talisman
+8100|Talisman|0|Dried Bouquet
+8110|Talisman|0|Smithing Talisman
+8120|Talisman|0|Ailment Talisman
+8130|Talisman|0|Retaliatory Crossed-Tree
+8140|Talisman|0|Lacerating Crossed-Tree
+8150|Talisman|0|Sharpshot Talisman
+8160|Talisman|0|St. Trina's Smile
+8170|Talisman|0|Talisman of the Dread
+8180|Talisman|0|Enraged Divine Beast
+8190|Talisman|0|Beloved Stardust
+8200|Talisman|0|Talisman of Lord's Bestowal
+8210|Talisman|0|Verdigris Discus
+8220|Talisman|0|Rellana's Cameo
+8230|Talisman|0|Blade of Mercy
+8240|Talisman|0|Talisman of All Crucibles

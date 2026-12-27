@@ -154,9 +154,12 @@ internal static class CharacterCopy
             ranges.Add((Entry(slot) + preview.Layout.RuneChecksumsOffset + offset, length));
             if (lifetimeChanged) ranges.Add((Profile(slot) + V260Runes.ProfileLifetime, 4));
         }
-        if (preview.NameChanged || lifetimeChanged || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
+        preview.Equipment.Write(entry, profile, preview.Layout, slot, ranges);
+        if (preview.NameChanged || lifetimeChanged || preview.Equipment.Changes > 0
+            || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
             ranges.Add((GlobalOffset, 16));
-        int growth = preview.Goods.Write(entry, preview.Layout, slot, ranges);
+        var armor = preview.Equipment.ArmorHistory.Distinct().ToArray();
+        int growth = preview.Goods.Write(entry, preview.Layout, slot, ranges, armor);
         var expected = preview.Layout with
         {
             StorageOffset = preview.Layout.StorageOffset + growth,
@@ -172,7 +175,8 @@ internal static class CharacterCopy
             throw new InvalidDataException("The edited rune totals or checksums differ from the preview.");
         if (V260Stats.Read(entry, profile, layout) != preview.ProposedStats)
             throw new InvalidDataException("The edited attributes, level or resources differ from the preview.");
-        preview.Goods.Verify(entry, layout);
+        preview.Goods.Verify(entry, layout, armor);
+        preview.Equipment.Verify(entry, profile, layout);
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges,
             growth == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, growth));
     }

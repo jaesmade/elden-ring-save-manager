@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 3, editing existing characters.** Verify name, held rune, attribute, level and inventory edits in game. Expand item coverage and start equipment editing next. In-game slider mapping, additional appearance presets and more class combinations are low priority.
+**Current priority — Phase 3, editing existing characters.** Verify character, inventory and equipment edits in game, then expand item coverage. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -97,7 +97,9 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 | Runes | Add and set implemented. Controlled purchase and in-game reload checks pending. | Preview both balances, reject overflow and verify the lifetime copy and player checksums. |
 | Stats | Eight attributes and level implemented. In-game reload pending. | Enforce class minimums, caps and point allocation. Review level, HP, FP, stamina and lifetime rune totals together. |
 | Inventory | Supported stackable goods implemented. In-game reload pending. | Verify live quantities and auto-refill. Check ownership, stack limits and special restrictions before adding new categories. |
-| Equipment | Equip owned items and change supported upgrades | Check slot compatibility, upgrade paths, inventory links and profile fields. |
+| Equipment | [Owned gear](README.md#edit-equipment), weapon upgrades, armor variants, ammunition slots and equipped talisman order implemented. In-game reload pending. | Check duplicate weapons, altered armor, effects, equipped slots, upgrades and the load-screen profile offline. |
+
+**Equipment follow-up.** Check a copy before and after resting and reloading, including stored upgrades and a second character. Adding new weapons or armor requires safe instance allocation, item history and acquisition flag handling. Verify affinity and Ash of War compatibility, equipment effects and talisman restrictions before expanding those controls.
 
 ## 4. Edit world progress
 

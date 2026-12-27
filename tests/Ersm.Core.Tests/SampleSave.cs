@@ -21,6 +21,16 @@ public sealed class SampleSave
         WriteUInt64LittleEndian(Bytes.AsSpan(0x19003B4), account);
     }
 
+    public void SetNativeCharacter(int slot, string name, byte classId = 0, byte gift = 0)
+    {
+        var option = V260CreationOption.All.First(t => t.ClassId == classId && t.Gift == gift);
+        ulong account = ReadUInt64LittleEndian(Bytes.AsSpan(0x19003B4));
+        var payload = V260NativeStart.Build(option, slot, name, account, new byte[16]);
+        Bytes[SaveLayout.Flag(slot)] = 1;
+        payload.Entry.CopyTo(Bytes, SaveLayout.Entry(slot));
+        payload.Profile.CopyTo(Bytes, SaveLayout.Profile(slot));
+    }
+
     public void SetCharacter(int slot, string name, uint level, uint seconds, bool active = true)
     {
         Bytes[0x1901D04 + slot - 1] = (byte)(active ? 1 : 0);

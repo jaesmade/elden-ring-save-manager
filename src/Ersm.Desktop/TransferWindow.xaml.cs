@@ -158,6 +158,14 @@ public partial class TransferWindow : Window
             preview = inventory.Draft;
             UpdateDraft();
         };
+        EditEquipment.IsEnabled = preview.Equipment.Error == null;
+        EditEquipment.Click += (_, _) =>
+        {
+            var equipment = new EquipmentWindow(preview) { Owner = this };
+            if (equipment.ShowDialog() != true) return;
+            preview = equipment.Draft;
+            UpdateDraft();
+        };
         ResetName.Click += (_, _) =>
         {
             EditedName.Text = slot.Name;
@@ -200,8 +208,17 @@ public partial class TransferWindow : Window
             });
             InventorySummary.SetResourceReference(ForegroundProperty, preview.InventoryError != null
                 ? "Warning" : preview.InventoryChanges > 0 ? "Gold" : "Muted");
-            Notice.Text = preview.InventoryChanges > 0
-                ? $"Inventory edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
+            var gear = preview.Equipment;
+            EquipmentSummary.Text = gear.Error ?? (gear.Changes switch
+            {
+                0 => "Equip gear, upgrade weapons or alter armor",
+                1 => "1 item changed",
+                int n => $"{n} items changed"
+            });
+            EquipmentSummary.SetResourceReference(ForegroundProperty, gear.Error != null
+                ? "Warning" : gear.Changes > 0 ? "Gold" : "Muted");
+            Notice.Text = preview.InventoryChanges > 0 || gear.Changes > 0
+                ? $"These edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
                 : originalNotice;
             var draft = preview;
             string? runeError = null;
@@ -249,10 +266,12 @@ public partial class TransferWindow : Window
             if (draft.OriginalRunes?.Held != draft.ProposedRunes?.Held)
                 summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
             if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
+            if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
+            if (gear.Peak > gear.SavedPeak) summary += $"   Matchmaking weapon level {gear.SavedPeak} → {gear.Peak}";
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0
+                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
                     ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
     }

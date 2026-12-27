@@ -182,10 +182,17 @@ internal sealed partial class V260Goods
         if ((ulong)_state.Order + (uint)additions.Length > uint.MaxValue)
             throw new InvalidDataException("Item acquisition order is full.");
         var ids = additions.Select(s => s.HistoryId).Distinct().ToArray();
-        if (ids.Count(id => !_state.History.Contains(id)) > HistoryCapacity - _state.History.Count)
-            throw new InvalidDataException("Item history is full.");
         if (ids.Count(id => !_state.Refills.ContainsKey(id)) * 8 > _state.RemainingBytes)
             throw new InvalidDataException("Not enough room in this character slot for chest settings.");
         return draft;
+    }
+
+    internal void CheckHistory(IEnumerable<uint> armor)
+    {
+        var ids = Inventory.Where(s => s.OriginalQuantity == 0).Select(s => s.HistoryId).Union(armor);
+        if (!ids.Any()) return;
+        if (_state == null) throw new InvalidDataException(Error);
+        if (ids.Count(id => !_state.History.Contains(id)) > HistoryCapacity - _state.History.Count)
+            throw new InvalidDataException("Item history is full.");
     }
 }
