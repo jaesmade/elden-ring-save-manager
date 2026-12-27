@@ -3,8 +3,12 @@ using static System.Buffers.Binary.BinaryPrimitives;
 namespace Ersm.Core;
 
 // Offsets are relative to the complete slot entry, including its checksum.
-internal readonly record struct CharacterLayout(int PlayerOffset, int OwnerOffset, uint BaseVersion)
+internal readonly record struct CharacterLayout(int PlayerOffset, int StorageOffset, int HistoryOffset,
+    int OwnerOffset, uint BaseVersion)
 {
+    internal int RefillOffset => PlayerOffset + V260Inventory.ProjectileCount;
+    internal int EquippedIdsOffset => StorageOffset - (0x9C + 0xC + 0x12F);
+    internal int DataEnd => PlayerChecksumsOffset + 0x80;
     internal int RunesOffset => PlayerOffset + 0x64;
     // The version tuple occupies the 16 bytes before the owner. Rune
     // checksums are words 5 and 6 in the player data hash.
@@ -46,7 +50,9 @@ internal readonly record struct CharacterLayout(int PlayerOffset, int OwnerOffse
         reader.Take(0xD0 + 3 * 0x58 + 0x1C + 0x9010 + 0x74 + 0x8C + 0x18);
         reader.Array(8);
         // Equipped items, flask, appearance, storage, gestures and regions.
-        reader.Take(0x9C + 0xC + 0x12F + 0x6010 + 0x100);
+        reader.Take(0x9C + 0xC + 0x12F);
+        int storage = entry.Length - reader.Remaining;
+        reader.Take(V260Inventory.StorageSize + 0x100);
         reader.Array(4);
         reader.Take(0x28); // horse
         switch (reader.Take(1)[0])
@@ -59,7 +65,9 @@ internal readonly record struct CharacterLayout(int PlayerOffset, int OwnerOffse
         if (reader.UInt32() != 0) throw UnexpectedLayout();
         uint menuSize = reader.UInt32();
         if (menuSize is not (0 or 0x1000)) throw UnexpectedLayout();
-        reader.Take((int)menuSize + 0x34 + 0x1B588); // menu, trophies and history
+        reader.Take((int)menuSize + 0x34); // menu and trophies
+        int history = entry.Length - reader.Remaining;
+        reader.Take(V260StartingHistory.HistorySize);
         if (reader.UInt32() != 0x100AE || reader.UInt32() != 0x400) throw UnexpectedLayout();
         reader.Take(0x400 + 3 + 0x1A + 0x1BF9A0); // tutorials and event flags
         for (int i = 0; i < 5; i++) reader.Array(1); // world blocks
@@ -78,7 +86,7 @@ internal readonly record struct CharacterLayout(int PlayerOffset, int OwnerOffse
         if (ReadUInt64LittleEndian(reader.Take(8)) != owner)
             throw new InvalidDataException($"The v{version} character's Steam ID differs from its save.");
         reader.Take(0x20 + 0x32 + 0x80); // activity, DLC and player data hash
-        return new(playerOffset, offset, previous);
+        return new(playerOffset, storage, history, offset, previous);
     }
 
     private static InvalidDataException UnexpectedLayout() => new("Unrecognized character layout or version history.");

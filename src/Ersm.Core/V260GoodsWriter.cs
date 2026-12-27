@@ -1,0 +1,130 @@
+using static System.Buffers.Binary.BinaryPrimitives;
+using static Ersm.Core.SaveLayout;
+
+namespace Ersm.Core;
+
+internal sealed partial class V260Goods
+{
+    internal int Write(Span<byte> entry, CharacterLayout layout, int slot, List<(int Start, int Length)> ranges)
+    {
+        if (Changes == 0) return 0;
+        int start = Entry(slot);
+        uint order = _state!.Order;
+        WriteBag(entry, start, _state.Held, false, ref order, ranges);
+        WriteBag(entry, start, _state.Stored, true, ref order, ranges);
+
+        // An item added in both places still has just one history and refill record.
+        var additions = Inventory.Where(s => s.OriginalQuantity == 0).DistinctBy(s => s.Item.Id).ToArray();
+        var newHistory = additions.Where(s => !_state.History.Contains(s.HistoryId)).ToArray();
+        if (newHistory.Length != 0)
+        {
+            int offset = layout.HistoryOffset;
+            var history = entry.Slice(offset, V260StartingHistory.HistorySize);
+            int count = _state.History.Count;
+            int first = count;
+            foreach (var stack in newHistory)
+            {
+                int index = count;
+                while (index > 0 && ReadUInt32LittleEndian(history[(index * 8)..]) > stack.HistoryId) index--;
+                first = Math.Min(first, index);
+                var records = history[((index + 1) * 8)..];
+                records[..((count - index) * 8)].CopyTo(records[8..]);
+                WriteUInt32LittleEndian(records, stack.HistoryId);
+                WriteUInt32LittleEndian(records[4..], 1);
+                count++;
+            }
+            WriteInt64LittleEndian(history, count);
+            ranges.Add((start + offset, 8));
+            ranges.Add((start + offset + 8 + first * 8, (count - first) * 8));
+        }
+
+        var missing = additions.Where(s => !_state.Refills.ContainsKey(s.HistoryId)).OrderBy(s => s.HistoryId).ToArray();
+        if (missing.Length == 0) return 0;
+
+        // The refill table has no spare records. Grow it into the unused
+        // serializer buffer, moving only the live suffix of this one slot.
+        int growth = 8 * missing.Length;
+        int from = layout.EquippedIdsOffset;
+        entry[from..layout.DataEnd].CopyTo(entry[(from + growth)..]);
+        int position = from;
+        foreach (var stack in missing)
+        {
+            WriteUInt32LittleEndian(entry[position..], stack.HistoryId);
+            WriteUInt32LittleEndian(entry[(position + 4)..], stack.Item.AutoRefill ? 1u : 0u);
+            position += 8;
+        }
+        WriteInt32LittleEndian(entry[layout.RefillOffset..], _state.Refills.Count + missing.Length);
+        ranges.Add((start + layout.RefillOffset, 4));
+        return growth;
+    }
+
+    private void WriteBag(Span<byte> entry, int start, Bag bag, bool stored, ref uint order,
+        List<(int Start, int Length)> ranges)
+    {
+        var changes = _rows.Where(r => r.Stack.Stored == stored && r.Stack.Quantity != r.Stack.OriginalQuantity);
+        var removed = new HashSet<int>();
+        var additions = new List<InventoryStack>();
+        foreach (var row in changes)
+        {
+            if (row.Index < 0) additions.Add(row.Stack);
+            else if (row.Stack.Quantity == 0) removed.Add(row.Index);
+            else
+            {
+                int offset = bag.Record(row.Index) + 4;
+                WriteInt32LittleEndian(entry[offset..], row.Stack.Quantity);
+                ranges.Add((start + offset, 4));
+            }
+        }
+
+        if (additions.Count != removed.Count)
+        {
+            WriteInt32LittleEndian(entry[bag.Offset..], bag.Used + additions.Count - removed.Count);
+            ranges.Add((start + bag.Offset, 4));
+        }
+        if (additions.Count > 0)
+        {
+            var free = bag.Free.Concat(removed).Order().Take(additions.Count).ToArray();
+            int highWater = ReadInt32LittleEndian(entry[bag.Counters..]);
+            for (int i = 0; i < additions.Count; i++)
+            {
+                int index = free[i];
+                removed.Remove(index);
+                highWater = Math.Max(highWater, bag.Keys + index);
+                int offset = bag.Record(index);
+                var stack = additions[i];
+                WriteUInt32LittleEndian(entry[offset..], GoodsHandle | (uint)stack.Item.Id);
+                WriteInt32LittleEndian(entry[(offset + 4)..], stack.Quantity);
+                WriteUInt32LittleEndian(entry[(offset + 8)..], ++order);
+                ranges.Add((start + offset, Stride));
+            }
+            WriteInt32LittleEndian(entry[bag.Counters..], highWater);
+            WriteUInt32LittleEndian(entry[(bag.Counters + 4)..], order);
+            ranges.Add((start + bag.Counters, 8));
+        }
+        foreach (int index in removed)
+        {
+            int offset = bag.Record(index);
+            entry.Slice(offset, Stride).Clear();
+            ranges.Add((start + offset, Stride));
+        }
+    }
+
+    internal void Verify(ReadOnlySpan<byte> entry, CharacterLayout layout)
+    {
+        if (Changes == 0) return;
+        var after = Read(entry, layout);
+        var expected = Inventory.Where(s => s.Quantity > 0).Select(s => s with { OriginalQuantity = s.Quantity });
+        if (after._state == null || !expected.SequenceEqual(after.Inventory))
+            throw new InvalidDataException("The inventory differs from the reviewed stacks.");
+        var history = new HashSet<uint>(_state!.History);
+        var refills = new Dictionary<uint, uint>(_state.Refills);
+        foreach (var stack in Inventory.Where(s => s.OriginalQuantity == 0))
+        {
+            history.Add(stack.HistoryId);
+            refills.TryAdd(stack.HistoryId, stack.Item.AutoRefill ? 1u : 0u);
+        }
+        if (!history.SetEquals(after._state.History) || refills.Count != after._state.Refills.Count ||
+            refills.Any(p => !after._state.Refills.TryGetValue(p.Key, out uint value) || value != p.Value))
+            throw new InvalidDataException("Item history or chest preferences differ from the reviewed changes.");
+    }
+}

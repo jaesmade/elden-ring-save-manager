@@ -1,0 +1,192 @@
+<Window x:Class="Ersm.Desktop.InventoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ERSM  •  Inventory" Width="910" Height="640" MinWidth="740" MinHeight="470"
+        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" PreviewKeyDown="HandleKeys">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBox">
+                <Setter Property="Background" Value="#242B2B"/>
+                <Setter Property="Foreground" Value="{StaticResource Light}"/>
+                <Setter Property="CaretBrush" Value="{StaticResource Light}"/>
+                <Setter Property="BorderBrush" Value="#515A58"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="8,4"/>
+                <Setter Property="MinHeight" Value="34"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource Light}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="Quantity" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="TextAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="3,4"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Changed}" Value="True">
+                        <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                        <Setter Property="Background" Value="#393229"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource Gold}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Valid}" Value="False">
+                        <Setter Property="Foreground" Value="{StaticResource Warning}"/>
+                        <Setter Property="Background" Value="#412822"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource Warning}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top">
+            <DockPanel>
+                <TextBlock Text="Inventory" Foreground="{StaticResource Gold}" FontSize="24" FontFamily="Georgia"/>
+                <TextBlock x:Name="Character" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}"/>
+            </DockPanel>
+            <TextBlock Margin="0,6,0,16" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                       Text="Choose Add items to browse supported goods. Keep at least one of any equipped or linked item."/>
+            <DockPanel Margin="0,0,0,14">
+                <ComboBox x:Name="Mode" DockPanel.Dock="Left" Style="{StaticResource Picker}"
+                          Width="156" SelectedIndex="0" Margin="0,0,12,0" AutomationProperties.Name="Item view">
+                    <ComboBoxItem Content="My items"/>
+                    <ComboBoxItem Content="Add items"/>
+                    <ComboBoxItem Content="Review changes"/>
+                </ComboBox>
+                <ComboBox x:Name="Location" DockPanel.Dock="Right" Style="{StaticResource Picker}"
+                          Width="158" SelectedIndex="0" Margin="12,0,0,0" AutomationProperties.Name="Location">
+                    <ComboBoxItem Content="All locations"/>
+                    <ComboBoxItem Content="Carried"/>
+                    <ComboBoxItem Content="Storage"/>
+                </ComboBox>
+                <Grid>
+                    <TextBox x:Name="Search" AutomationProperties.Name="Search inventory" ToolTip="Search inventory (Ctrl+F)"/>
+                    <TextBlock Text="Search by name, category or ID" Foreground="{StaticResource Muted}"
+                               Margin="11,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button x:Name="ResetItems" DockPanel.Dock="Left" Content="Reset all" Click="ResetAll"
+                    ToolTip="Restore all saved quantities, including hidden stacks"/>
+            <Button x:Name="Apply" DockPanel.Dock="Right" Content="Apply to draft" IsDefault="True"
+                    Click="ApplyChanges" Background="{StaticResource Gold}" Foreground="#211D15"/>
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,10,0"/>
+            <TextBlock x:Name="Feedback" Margin="14,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13"/>
+        </DockPanel>
+        <Border Background="#171D1E" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                    <Grid Margin="14,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="54"/>
+                            <ColumnDefinition Width="68"/>
+                            <ColumnDefinition Width="54"/>
+                            <ColumnDefinition Width="202"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Label}" Text="ITEM"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="LOCATION"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" HorizontalAlignment="Center" Text="SAVED"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource Label}" HorizontalAlignment="Center" Text="NEW"/>
+                        <TextBlock Grid.Column="4" Style="{StaticResource Label}" HorizontalAlignment="Center" Text="LIMIT"/>
+                        <TextBlock Grid.Column="5" Style="{StaticResource Label}" HorizontalAlignment="Right" x:Name="Count"/>
+                    </Grid>
+                </Border>
+                <Grid>
+                    <ListBox x:Name="Rows" Background="Transparent" Foreground="{StaticResource Light}" BorderThickness="0"
+                             Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,9">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="88"/>
+                                            <ColumnDefinition Width="54"/>
+                                            <ColumnDefinition Width="68"/>
+                                            <ColumnDefinition Width="54"/>
+                                            <ColumnDefinition Width="202"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Stack.Item.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Place}"/>
+                                            <TextBlock Text="{Binding Change}" Foreground="{StaticResource Gold}" FontSize="12">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Stack.OriginalQuantity}"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                        <TextBox Grid.Column="3" Style="{StaticResource Quantity}" VerticalAlignment="Center"
+                                                 AutomationProperties.Name="{Binding Label}" ToolTip="{Binding Range}"
+                                                 Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Stack.Limit}" Foreground="{StaticResource Muted}"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Content="Max" Click="FillOne" IsEnabled="{Binding CanFill}" Padding="9,5"
+                                                    AutomationProperties.Name="{Binding Label, StringFormat=Maximize {0}}"/>
+                                            <Button Content="Reset" Click="ResetOne" IsEnabled="{Binding Changed}" Padding="9,5"
+                                                    Margin="6,0,0,0" AutomationProperties.Name="{Binding Label, StringFormat=Reset {0}}"/>
+                                            <Button Content="Add 1" Click="AddOne" Margin="6,0,0,0" Padding="9,5"
+                                                    IsEnabled="{Binding CanAdd}" Foreground="{StaticResource Gold}"
+                                                    Visibility="{Binding Available, Converter={StaticResource BoolToVisibility}}"
+                                                    AutomationProperties.Name="{Binding Label, StringFormat=Add one {0}}"/>
+                                            <Button Content="Remove" Click="RemoveOne" Margin="6,0,0,0" Padding="9,5"
+                                                    IsEnabled="{Binding CanRemove}" Foreground="{StaticResource Warning}"
+                                                    Visibility="{Binding Owned, Converter={StaticResource BoolToVisibility}}"
+                                                    ToolTip="{Binding Range}" ToolTipService.ShowOnDisabled="True"
+                                                    AutomationProperties.Name="{Binding Label, StringFormat=Remove {0}}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="Empty" TextWrapping="Wrap" TextAlignment="Center" Margin="24,0"
+                               Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</Window>

@@ -162,6 +162,12 @@
                     <TextBlock x:Name="RuneHint" Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="StatsIssue" Visibility="Collapsed" Foreground="{StaticResource Warning}"
                                Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    <DockPanel Margin="0,14,0,0">
+                        <Button x:Name="EditInventory" Content="Inventory…" Foreground="{StaticResource Gold}"
+                                Margin="0,0,12,0" AutomationProperties.Name="Edit inventory"/>
+                        <TextBlock x:Name="InventorySummary" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{StaticResource Muted}"/>
+                    </DockPanel>
                 </StackPanel>
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">

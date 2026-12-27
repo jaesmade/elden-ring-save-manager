@@ -16,7 +16,12 @@ public sealed class CharacterEditPreview
     public bool StatsChanged => OriginalStats != ProposedStats;
     public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged || StatsChanged;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0;
+    internal V260Goods Goods { get; }
+    public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory;
+    public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems;
+    public string? InventoryError => Goods.Error;
+    public int InventoryChanges => Goods.Changes;
     internal CharacterStats? RaisedTo => Proposed.Character!.Level > Original.Character!.Level ? ProposedStats : null;
     internal string Before { get; }
     internal ulong Owner { get; }
@@ -42,10 +47,13 @@ public sealed class CharacterEditPreview
             throw new InvalidDataException("The saved character names disagree or contain invalid UTF-16.");
         OriginalRunes = ProposedRunes = V260Runes.Read(entry, summary, Layout);
         OriginalStats = ProposedStats = V260Stats.Read(entry, summary, Layout);
+        Goods = V260Goods.Read(entry, Layout);
     }
 
-    private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats)
+    private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats,
+        V260Goods? goods = null)
     {
+        Goods = goods ?? source.Goods;
         Destination = source.Destination;
         Owner = source.Owner;
         Before = source.Before;
@@ -65,6 +73,9 @@ public sealed class CharacterEditPreview
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
         return new(this, name, ProposedRunes?.Held, ProposedStats);
     }
+
+    public CharacterEditPreview WithItemQuantity(int itemId, bool stored, int quantity) =>
+        new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
 
     public CharacterEditPreview WithAttributes(CharacterAttributes attributes)
     {

@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-27 · Edit inventory and storage
+
+- Added search, quantity editing, additions and removal for 201 base-game goods in carried inventory and storage. Review all changes before applying them to the character draft.
+- Protected linked items, checked stack and capacity limits, and preserved acquisition history and existing auto-refill preferences. Inventory edits can be exported or applied alongside character edits.
+- Tested with generated characters and the desktop inventory dialog. In-game confirmation is pending.
+
 ### 2026-12-27 · Edit attributes and level
 
 - Added eight attribute inputs, class minimums, individual resets, a target level and optional even distribution. The review shows level, HP, FP, stamina and rune totals alongside name changes.

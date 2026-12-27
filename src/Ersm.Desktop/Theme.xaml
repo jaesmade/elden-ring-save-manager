@@ -203,7 +203,7 @@
                             ToolTip="Generate a new character or use a verified starting save"
                             AutomationProperties.Name="{Binding Number, StringFormat=Create character · Slot {0}}"/>
                     <Button x:Name="EditCharacter" Visibility="Collapsed" Padding="6,5" Margin="2,2" FontSize="13"
-                            Content="Edit…" ToolTip="Edit name, runes, attributes and level"
+                            Content="Edit…" ToolTip="Edit name, runes, attributes, level and inventory"
                             AutomationProperties.Name="{Binding Summary, StringFormat=Edit character · Slot {0}}"/>
                     <Button x:Name="Copy" Padding="6,5" Margin="2,2" FontSize="13" Content="Copy" ToolTip="Copy this character to another slot"
                             Visibility="{Binding DataContext.CanCopy, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}"

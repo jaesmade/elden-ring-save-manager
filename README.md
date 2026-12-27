@@ -24,6 +24,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Rename | Choose **Edit…** on an occupied slot. [Review the name](#rename-a-character) before saving. |
 | Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
 | Attributes and level | Choose **Edit…** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
+| Inventory | Choose **Edit… → Inventory…** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -68,6 +69,17 @@ Review **Current** and **Proposed** before saving. The editor uses the [HP, FP a
 Level changes leave held runes alone. When raising a level, ERSM increases lifetime earnings only if needed to cover the [cost of leveling from the starting class](https://elden-ring.mgame.gg/tools/level-calculator) plus held runes. Lowering a level leaves lifetime earnings intact and grants no refund. The editor checks the [player data, profile and checksums](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/) before writing. An unverified class, attribute block or rune balance disables stat edits.
 
 **In-game confirmation is pending.** Test **Export new save…** offline first. Check the load-screen level, status screen, rune balance and an untouched character, then save and reload. **Update Steam slot** immediately writes all reviewed changes to the selected Steam profile.
+
+### Edit inventory
+
+Open **Edit… → Inventory…** on an occupied v260 slot. ERSM supports 201 stackable base-game goods, including Golden Runes, upgrade materials, boluses, crafting materials, greases and throwables. Rune items are separate from the held rune balance. Equipment, ammunition, key items, quest items, shared-container recipes and DLC-only goods are outside this catalogue.
+
+1. Use **My items** to edit existing stacks or **Add items** to find missing ones. Search by name, category or ID with **Ctrl+F**. Filter by **Carried** or **Storage**. A stack in each location has its own quantity and limit.
+2. Type the new quantity or choose **Max**. **Remove** sets the quantity to zero. Unequip linked items in game before removing them. **Reset** restores one saved quantity and **Reset all** restores every inventory change, including hidden rows.
+3. Choose **Review changes** and check each location. **Apply to draft** returns to the character editor without writing a file. **Cancel** discards changes made since opening the inventory dialog. Name, rune and attribute changes can be saved at the same time.
+4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
+
+ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
 
 ### Migrate a v251 character
 
@@ -128,6 +140,7 @@ dotnet build ERSM.slnx -c Release
 dotnet test ERSM.slnx -c Release --no-build
 dotnet run --file tests/DropdownSmoke.cs -c Release
 dotnet run --file tests/AttributeSmoke.cs -c Release
+dotnet run --file tests/InventorySmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
@@ -139,7 +152,7 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
-Close the game for `AttributeSmoke.cs`. It generates a temporary Vagabond and checks input validation, level distribution, resets and the narrow layout without a player save. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
+Close the game for `AttributeSmoke.cs` and `InventorySmoke.cs`. Both generate temporary Vagabonds. The first checks input validation, level distribution, resets and the narrow layout. The second checks search, carried and stored items, protected stacks, review, cancellation and independent resets. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
 
 ### Compare rune captures
 

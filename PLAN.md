@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 3, editing existing characters.** Verify name, held rune, attribute and level edits in game. Inventory editing is the next development milestone. In-game slider mapping, additional appearance presets and more class combinations are low priority.
+**Current priority — Phase 3, editing existing characters.** Verify name, held rune, attribute, level and inventory edits in game. Expand item coverage and start equipment editing next. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -84,6 +84,8 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 
 **Implemented — [attributes and level](README.md#edit-attributes-and-level).** All twelve classes support manual allocation, redistribution and a target level. Generated starts cover all class minimums, every legal target level, derived stats, dependent checksums and combined changes. No sample folder is needed. Verify an exported character in game, including level changes in both directions, redistribution at a fixed level, partially depleted bars, lifetime earnings and a second untouched slot. Expand support for equipment effects only when their calculations are known.
 
+**Implemented — [inventory](README.md#edit-inventory).** Search, add, edit and remove 201 supported base-game goods in carried inventory and storage. Generated characters cover stacked goods in both locations, equipment links, history, auto-refill, full storage and unrelated byte preservation. Verify an exported character offline through a rest, save and reload. Check consumption and auto-refill, reacquisition after removal, equipment links and an untouched slot. Expand to ammunition, DLC goods and other item types as their constraints are verified.
+
 **Optional rune verification.** The two player checksums and the lifetime copy in the profile matched all 159 occupied slots in the first 20 captures. Two saves of the same character show an increase of 4,334 in both fields. The [rune comparison](README.md#compare-rune-captures) also accepts a purchase capture to check a decrease.
 
 1. Keep one character in the same slot. Copy the save after quitting at each step. Use `21_Runes_Before.sl2`, `22_Runes_Gain.sl2` after using a Golden Rune and `23_Runes_Spend.sl2` after one merchant purchase. Record each displayed balance. Keep level, gear and attributes fixed and avoid combat and death.
@@ -94,7 +96,7 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 | Identity | Rename implemented. Appearance editing deferred. | Respect encoded name length and valid appearance values. Synchronize the load-screen profile. |
 | Runes | Add and set implemented. Controlled purchase and in-game reload checks pending. | Preview both balances, reject overflow and verify the lifetime copy and player checksums. |
 | Stats | Eight attributes and level implemented. In-game reload pending. | Enforce class minimums, caps and point allocation. Review level, HP, FP, stamina and lifetime rune totals together. |
-| Inventory | Search for an item, add it, adjust quantity or remove it | Validate game and DLC item IDs, stack limits, unique items, storage capacity and inventory references. |
+| Inventory | Supported stackable goods implemented. In-game reload pending. | Verify live quantities and auto-refill. Check ownership, stack limits and special restrictions before adding new categories. |
 | Equipment | Equip owned items and change supported upgrades | Check slot compatibility, upgrade paths, inventory links and profile fields. |
 
 ## 4. Edit world progress

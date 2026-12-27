@@ -107,6 +107,7 @@ public partial class TransferWindow : Window
         Source.ToolTip = preview.Destination;
         SlotPickers.Visibility = Visibility.Collapsed;
         CharacterFields.Visibility = Visibility.Visible;
+        string originalNotice = Notice.Text;
         if (preview.OriginalStats is { } stats && preview.OriginalRunes.HasValue)
         {
             Width = Math.Min(1040, SystemParameters.WorkArea.Width);
@@ -149,6 +150,14 @@ public partial class TransferWindow : Window
         RuneAmount.TextChanged += (_, _) => UpdateDraft();
         RuneMode.SelectionChanged += (_, _) => ResetAmount();
         ResetRunes.Click += (_, _) => ResetAmount();
+        EditInventory.IsEnabled = preview.InventoryError == null;
+        EditInventory.Click += (_, _) =>
+        {
+            var inventory = new InventoryWindow(preview) { Owner = this };
+            if (inventory.ShowDialog() != true) return;
+            preview = inventory.Draft;
+            UpdateDraft();
+        };
         ResetName.Click += (_, _) =>
         {
             EditedName.Text = slot.Name;
@@ -183,6 +192,17 @@ public partial class TransferWindow : Window
             NameLength.SetResourceReference(ForegroundProperty, error == null ? "Muted" : "Warning");
             ResetName.IsEnabled = name != slot.Name;
             IncomingName.Text = error == null ? name : "—";
+            InventorySummary.Text = preview.InventoryError ?? (preview.InventoryChanges switch
+            {
+                0 => "Add or edit carried and stored goods",
+                1 => "1 stack changed",
+                int n => $"{n} stacks changed"
+            });
+            InventorySummary.SetResourceReference(ForegroundProperty, preview.InventoryError != null
+                ? "Warning" : preview.InventoryChanges > 0 ? "Gold" : "Muted");
+            Notice.Text = preview.InventoryChanges > 0
+                ? $"Inventory edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
+                : originalNotice;
             var draft = preview;
             string? runeError = null;
             if (preview.OriginalRunes.HasValue)
@@ -228,10 +248,12 @@ public partial class TransferWindow : Window
             }
             if (draft.OriginalRunes?.Held != draft.ProposedRunes?.Held)
                 summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
+            if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                draft.RunesChanged || draft.StatsChanged ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
+                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0
+                    ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
     }
 
