@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 3, editing existing characters.** Verify held rune edits and renames in game, then develop attribute editing. In-game slider mapping, additional appearance presets and more class combinations are low priority. No appearance captures are needed for Phase 3.
+**Current priority — Phase 3, editing existing characters.** Verify name, held rune, attribute and level edits in game. Inventory editing is the next development milestone. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -82,7 +82,9 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 
 **Implemented — name and held rune editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the original and proposed name, held balance and lifetime earnings. Reset either field independently and export or apply the reviewed changes together. The reader walks variable-length sections to verify the character and owner. The writer checks the exact allowed ranges for each edit. An unchanged draft produces byte-identical output.
 
-**Rune verification in progress.** The two player checksums and the lifetime copy in the profile matched all 159 occupied slots in the first 20 captures. Two saves of the same character show an increase of 4,334 in both fields. The [rune comparison](README.md#compare-rune-captures) also accepts a purchase capture to check a decrease.
+**Implemented — [attributes and level](README.md#edit-attributes-and-level).** All twelve classes support manual allocation, redistribution and a target level. Generated starts cover all class minimums, every legal target level, derived stats, dependent checksums and combined changes. No sample folder is needed. Verify an exported character in game, including level changes in both directions, redistribution at a fixed level, partially depleted bars, lifetime earnings and a second untouched slot. Expand support for equipment effects only when their calculations are known.
+
+**Optional rune verification.** The two player checksums and the lifetime copy in the profile matched all 159 occupied slots in the first 20 captures. Two saves of the same character show an increase of 4,334 in both fields. The [rune comparison](README.md#compare-rune-captures) also accepts a purchase capture to check a decrease.
 
 1. Keep one character in the same slot. Copy the save after quitting at each step. Use `21_Runes_Before.sl2`, `22_Runes_Gain.sl2` after using a Golden Rune and `23_Runes_Spend.sl2` after one merchant purchase. Record each displayed balance. Keep level, gear and attributes fixed and avoid combat and death.
 2. Compare the three saved balances and totals. Check that spending reduces only the held amount. Verify a separate edited export offline, check the name, status, inventory and a second character, then save and reload.
@@ -91,7 +93,7 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 | --- | --- | --- |
 | Identity | Rename implemented. Appearance editing deferred. | Respect encoded name length and valid appearance values. Synchronize the load-screen profile. |
 | Runes | Add and set implemented. Controlled purchase and in-game reload checks pending. | Preview both balances, reject overflow and verify the lifetime copy and player checksums. |
-| Stats | Edit the eight attributes and review level, HP, FP and stamina | Enforce class minimums, caps and level allocation. Recalculate dependent values together. |
+| Stats | Eight attributes and level implemented. In-game reload pending. | Enforce class minimums, caps and point allocation. Review level, HP, FP, stamina and lifetime rune totals together. |
 | Inventory | Search for an item, add it, adjust quantity or remove it | Validate game and DLC item IDs, stack limits, unique items, storage capacity and inventory references. |
 | Equipment | Equip owned items and change supported upgrades | Check slot compatibility, upgrade paths, inventory links and profile fields. |
 

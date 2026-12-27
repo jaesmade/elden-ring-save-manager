@@ -132,6 +132,10 @@
                 </UniformGrid>
                 <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
                            Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"/>
+                <DockPanel xmlns:local="clr-namespace:Ersm.Desktop">
+                <local:AttributeEditor x:Name="StatEditor" DockPanel.Dock="Right" Visibility="Collapsed"
+                                       Margin="18,0,0,0" VerticalAlignment="Top"/>
+                <StackPanel>
                 <StackPanel x:Name="CharacterFields" Visibility="Collapsed" Margin="0,0,0,18">
                     <DockPanel Margin="0,0,0,6">
                         <TextBlock x:Name="NameLength" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
@@ -156,6 +160,8 @@
                                  VerticalContentAlignment="Center" FontSize="16"/>
                     </DockPanel>
                     <TextBlock x:Name="RuneHint" Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="StatsIssue" Visibility="Collapsed" Foreground="{StaticResource Warning}"
+                               Margin="0,8,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
@@ -188,6 +194,8 @@
                         <TextBlock x:Name="IncomingDetail" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
+                </StackPanel>
+                </DockPanel>
                 <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
                     <UniformGrid Rows="1" Background="#202727">
                         <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT SAVE"/>

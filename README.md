@@ -23,6 +23,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Create | Choose **Create…** on an empty slot and [review a verified start](#create-a-character). |
 | Rename | Choose **Edit…** on an occupied slot. [Review the name](#rename-a-character) before saving. |
 | Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
+| Attributes and level | Choose **Edit…** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -52,6 +53,21 @@ Choose **Edit…** on an occupied v260 character. Enter digits without separator
 With 500 runes held, adding 200 or setting the balance to 700 increases lifetime earnings by 200. Setting the balance to 300 leaves lifetime earnings unchanged. The editor checks the [held limit of 999,999,999](https://www.gamebyte.com/elden-ring-player-makes-unfortunate-discovery-after-55-hours-of-rune-farming/) and rejects lifetime totals above the unsigned 32-bit limit. It leaves bloodstains, inventory, attributes and level untouched.
 
 ERSM verifies the [two player fields and their checksums](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/) and the load-screen copy of lifetime earnings. If these checks fail, only renaming remains available. Use **Export new save…** to test offline first. **Update Steam slot** immediately writes both reviewed changes on a selected Steam profile. In-game confirmation is pending.
+
+### Edit attributes and level
+
+Choose **Edit…** beside an occupied v260 slot. ERSM shows the starting class, each class minimum, the saved points and the proposed points. Use either approach.
+
+- Leave **Target level** blank and change any of the eight values. The proposed level follows the [attribute total](https://github.com/oisis/EldenRing-SaveForge/blob/main/spec/26-parameter-reference.md). To redistribute points at the same level, enter the current level as the target.
+- Enter a **Target level** from the class starting level through 713. Assign or remove the indicated points yourself, or choose **Spread evenly**. This button adds or removes one point per attribute in display order, repeating as needed and skipping limits. The editor requires the final points to match the target.
+
+Each attribute is limited to 99. **Reset** restores a single attribute. **Reset stats** clears the target and restores all eight saved values while keeping your name and held rune edits.
+
+Review **Current** and **Proposed** before saving. The editor uses the [HP, FP and stamina curves](https://coremined.com/eldenring/soft-caps/) for Vigor, Mind and Endurance. Full bars stay full, and partially depleted bars keep their current amounts up to the new maximum. The base [Crimson Amber Medallion](https://eldenring.wiki.gg/wiki/Crimson_Amber_Medallions) is supported. If ERSM cannot account for a modified bar, remove the relevant equipment or effect, save in game and reopen the save before changing that attribute. Other attributes remain editable.
+
+Level changes leave held runes alone. When raising a level, ERSM increases lifetime earnings only if needed to cover the [cost of leveling from the starting class](https://elden-ring.mgame.gg/tools/level-calculator) plus held runes. Lowering a level leaves lifetime earnings intact and grants no refund. The editor checks the [player data, profile and checksums](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/) before writing. An unverified class, attribute block or rune balance disables stat edits.
+
+**In-game confirmation is pending.** Test **Export new save…** offline first. Check the load-screen level, status screen, rune balance and an untouched character, then save and reload. **Update Steam slot** immediately writes all reviewed changes to the selected Steam profile.
 
 ### Migrate a v251 character
 
@@ -111,6 +127,7 @@ Use Windows and the .NET 10 SDK. From the repository root, run the following com
 dotnet build ERSM.slnx -c Release
 dotnet test ERSM.slnx -c Release --no-build
 dotnet run --file tests/DropdownSmoke.cs -c Release
+dotnet run --file tests/AttributeSmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
@@ -122,7 +139,7 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
-With the game closed, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` on a disposable v260 save to check the edit dialog and reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
+Close the game for `AttributeSmoke.cs`. It generates a temporary Vagabond and checks input validation, level distribution, resets and the narrow layout without a player save. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
 
 ### Compare rune captures
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Ersm.Core;
 using Microsoft.Win32;
 
@@ -106,6 +107,25 @@ public partial class TransferWindow : Window
         Source.ToolTip = preview.Destination;
         SlotPickers.Visibility = Visibility.Collapsed;
         CharacterFields.Visibility = Visibility.Visible;
+        if (preview.OriginalStats is { } stats && preview.OriginalRunes.HasValue)
+        {
+            Width = Math.Min(1040, SystemParameters.WorkArea.Width);
+            Height = Math.Min(780, SystemParameters.WorkArea.Height);
+            StatEditor.Visibility = Visibility.Visible;
+            StatEditor.Initialize(stats);
+            StatEditor.Changed += UpdateDraft;
+            SizeChanged += (_, _) =>
+            {
+                bool narrow = ActualWidth < 950;
+                DockPanel.SetDock(StatEditor, narrow ? Dock.Top : Dock.Right);
+                StatEditor.Margin = narrow ? new Thickness(0, 0, 0, 14) : new Thickness(18, 0, 0, 0);
+            };
+        }
+        else
+        {
+            StatsIssue.Visibility = Visibility.Visible;
+            StatsIssue.Text = "Attribute editing is unavailable. The class, stats or rune data could not be verified.";
+        }
         CurrentTitle.Text = "CURRENT";
         IncomingTitle.Text = "PROPOSED";
         CurrentName.Text = slot.Name;
@@ -115,9 +135,8 @@ public partial class TransferWindow : Window
         RuneFields.IsEnabled = preview.OriginalRunes.HasValue;
         if (preview.OriginalRunes is { } saved)
         {
-            CurrentDetail.Text = Describe(saved);
+            CurrentDetail.Text = Describe(saved, preview.OriginalStats);
             RuneLimit.Text = $"Maximum {RuneBalance.MaxHeld:N0}";
-            RuneHint.Text = "Gains increase lifetime earnings. Spending leaves lifetime earnings unchanged.";
             RuneAmount.Text = saved.Held.ToString(CultureInfo.InvariantCulture);
         }
         else
@@ -139,8 +158,13 @@ public partial class TransferWindow : Window
         Loaded += (_, _) => { EditedName.Focus(); EditedName.SelectAll(); };
         UpdateDraft();
 
-        static string Describe(RuneBalance balance) =>
-            $"Held runes   {balance.Held:N0}\nLifetime earned   {balance.Lifetime:N0}";
+        static string Describe(RuneBalance balance, CharacterStats? stats)
+        {
+            string runes = $"Held runes   {balance.Held:N0}\nLifetime earned   {balance.Lifetime:N0}";
+            if (stats == null) return runes;
+            return $"{runes}\n\nHP   {Bar(stats.Hp)}\nFP   {Bar(stats.Fp)}\nStamina   {Bar(stats.Stamina)}";
+            static string Bar(Vital value) => $"{value.Current:N0} / {value.Maximum:N0}";
+        }
 
         void ResetAmount()
         {
@@ -170,24 +194,44 @@ public partial class TransferWindow : Window
                     try { draft = RuneMode.SelectedIndex == 1 ? preview.WithAddedRunes(amount) : preview.WithHeldRunes(amount); }
                     catch (InvalidDataException ex) { runeError = ex.Message; }
                 }
-                IncomingDetail.Text = runeError == null ? Describe(draft.ProposedRunes!.Value) : "—";
                 ResetRunes.IsEnabled = runeError != null || draft.RunesChanged;
                 RuneLimit.SetResourceReference(ForegroundProperty, runeError == null ? "Muted" : "Warning");
             }
-            if (error != null || runeError != null || (name == slot.Name && !draft.RunesChanged))
+            string? statsError = StatEditor.Error;
+            if (StatEditor.Attributes is { } allocation && allocation.Error(preview.OriginalStats!.Origin) == null)
+            {
+                try { draft = draft.WithAttributes(allocation); }
+                catch (InvalidDataException ex) { statsError = ex.Message; }
+            }
+            IncomingStats.Text = Stats(new SlotView(draft.Proposed));
+            if (preview.OriginalRunes.HasValue)
+                RuneHint.Text = draft.Proposed.Character!.Level > preview.Original.Character!.Level
+                    ? "Lifetime earnings include the minimum cost of the proposed level. Your held balance is separate."
+                    : "Gains increase lifetime earnings. Spending leaves lifetime earnings unchanged.";
+            IncomingDetail.Text = runeError == null && draft.ProposedRunes is { } runes
+                ? Describe(runes, draft.ProposedStats) : "—";
+            if (error != null || runeError != null || statsError != null || (name == slot.Name && !draft.HasChanges))
             {
                 SetEdit(null);
-                Status.Text = error ?? runeError ?? "Change a value to review the edit.";
+                Status.Text = error ?? runeError ?? statsError ?? "Change a value to review the edit.";
                 return;
             }
             if (name != slot.Name) draft = draft.WithName(name);
             string summary = draft.NameChanged ? $"Rename {slot.Name} to {name} in slot {slot.Number}." : $"Slot {slot.Number} · {name}";
-            if (draft.RunesChanged)
+            if (draft.StatsChanged)
+            {
+                summary += draft.Original.Character!.Level == draft.Proposed.Character!.Level
+                    ? $"   Reallocate attributes at level {slot.Level}."
+                    : $"   Level {slot.Level} → {draft.Proposed.Character.Level}";
+                if (draft.ProposedRunes!.Value.Lifetime > draft.OriginalRunes!.Value.Lifetime)
+                    summary += $"   Lifetime earned → {draft.ProposedRunes.Value.Lifetime:N0}";
+            }
+            if (draft.OriginalRunes?.Held != draft.ProposedRunes?.Held)
                 summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                draft.RunesChanged ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
+                draft.RunesChanged || draft.StatsChanged ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
     }
 

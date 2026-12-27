@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-27 · Edit attributes and level
+
+- Added eight attribute inputs, class minimums, individual resets, a target level and optional even distribution. The review shows level, HP, FP, stamina and rune totals alongside name changes.
+- Synchronized the player level, load-screen level and dependent checksums. A higher level can raise the minimum lifetime rune total while leaving the held balance untouched.
+- Verified allocation for all twelve classes with generated characters. Checked byte preservation, combined edits, reset, invalid inputs and the desktop layout. In-game confirmation is pending.
+
 ### 2026-12-25 · Edit held runes alongside the character name
 
 - Added **Set balance** and **Add runes** with independent name and amount resets. The review shows held runes and lifetime earnings for the original and proposed character.

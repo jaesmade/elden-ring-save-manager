@@ -142,15 +142,20 @@ internal static class CharacterCopy
             ranges.Add((Profile(slot), CharacterEditPreview.NameSize));
         }
         bool lifetimeChanged = preview.OriginalRunes?.Lifetime != preview.ProposedRunes?.Lifetime;
+        if (preview.StatsChanged) V260Stats.Write(entry, profile, preview, ranges);
         if (preview.RunesChanged)
         {
-            V260Runes.Write(entry, profile, preview.Layout, preview.OriginalRunes!.Value, preview.ProposedRunes!.Value);
-            int length = lifetimeChanged ? 8 : 4;
-            ranges.Add((Entry(slot) + preview.Layout.RunesOffset, length));
-            ranges.Add((Entry(slot) + preview.Layout.RuneChecksumsOffset, length));
+            var original = preview.OriginalRunes!.Value;
+            var proposed = preview.ProposedRunes!.Value;
+            V260Runes.Write(entry, profile, preview.Layout, original, proposed, preview.RaisedTo);
+            int offset = original.Held == proposed.Held ? 4 : 0;
+            int length = (lifetimeChanged ? 8 : 4) - offset;
+            ranges.Add((Entry(slot) + preview.Layout.RunesOffset + offset, length));
+            ranges.Add((Entry(slot) + preview.Layout.RuneChecksumsOffset + offset, length));
             if (lifetimeChanged) ranges.Add((Profile(slot) + V260Runes.ProfileLifetime, 4));
         }
-        if (preview.NameChanged || lifetimeChanged) ranges.Add((GlobalOffset, 16));
+        if (preview.NameChanged || lifetimeChanged || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
+            ranges.Add((GlobalOffset, 16));
         MD5.HashData(entry[16..], entry[..16]);
         var layout = CharacterLayout.Read(entry, current.SteamId, preview.Proposed.Character, 260);
         if (layout != preview.Layout ||
@@ -158,6 +163,8 @@ internal static class CharacterCopy
             throw new InvalidDataException("The edited character name differs from the load-screen profile.");
         if (V260Runes.Read(entry, profile, layout) != preview.ProposedRunes)
             throw new InvalidDataException("The edited rune totals or checksums differ from the preview.");
+        if (V260Stats.Read(entry, profile, layout) != preview.ProposedStats)
+            throw new InvalidDataException("The edited attributes, level or resources differ from the preview.");
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges);
     }
 

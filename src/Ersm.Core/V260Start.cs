@@ -59,7 +59,9 @@ internal sealed record V260Start(byte[] Player, byte[] Equipment, byte[] Profile
             [110000, 8530000], [5370000, 5370100, 5370200, 5370300])
     };
 
-    internal static StartingClass OriginFor(byte id) => Starts[id].Origin;
+    internal static StartingClass OriginFor(byte id) => FindOrigin(id)
+        ?? throw new InvalidDataException($"No verified starting data for class ID {id}.");
+    internal static StartingClass? FindOrigin(byte id) => Starts.GetValueOrDefault(id)?.Origin;
 
     internal static V260Start Build(byte classId, string name, byte bodyCode, byte optionCode,
         byte keepsakeCode, uint seconds, ReadOnlySpan<byte> face)

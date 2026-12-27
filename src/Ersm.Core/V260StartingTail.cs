@@ -27,10 +27,8 @@ internal static class V260StartingTail
     {
         var player = start.Player.AsSpan();
         WriteUInt32LittleEndian(output, Checksum(player.Slice(0x60, 4)));
-        WriteUInt32LittleEndian(output[4..], Checksum(player.Slice(0x34, 36)));
-        Span<byte> origin = stackalloc byte[4];
-        WriteUInt32LittleEndian(origin, player[0xB7]);
-        WriteUInt32LittleEndian(output[8..], Checksum(origin));
+        WriteUInt32LittleEndian(output[4..], V260Stats.AttributeChecksum(player));
+        WriteUInt32LittleEndian(output[8..], V260Stats.ClassChecksum(player[0xB7]));
         WriteUInt32LittleEndian(output[12..], Checksum(player.Slice(0xB8, 1)));
         // Entry 4 is unused. Keep it and the unused trailing bytes zero.
         WriteUInt32LittleEndian(output[20..], Checksum(player.Slice(0x64, 4)));

@@ -11,9 +11,13 @@ public sealed class CharacterEditPreview
     public SaveSlot Proposed { get; }
     public RuneBalance? OriginalRunes { get; }
     public RuneBalance? ProposedRunes { get; }
-    public bool NameChanged => Original != Proposed;
+    public CharacterStats? OriginalStats { get; }
+    public CharacterStats? ProposedStats { get; }
+    public bool StatsChanged => OriginalStats != ProposedStats;
+    public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged;
+    internal CharacterStats? RaisedTo => Proposed.Character!.Level > Original.Character!.Level ? ProposedStats : null;
     internal string Before { get; }
     internal ulong Owner { get; }
     internal CharacterLayout Layout { get; }
@@ -37,24 +41,42 @@ public sealed class CharacterEditPreview
         if (!name.SequenceEqual(summary[..NameSize]) || !name.StartsWith(Encoding.Unicode.GetBytes(character.Name)))
             throw new InvalidDataException("The saved character names disagree or contain invalid UTF-16.");
         OriginalRunes = ProposedRunes = V260Runes.Read(entry, summary, Layout);
+        OriginalStats = ProposedStats = V260Stats.Read(entry, summary, Layout);
     }
 
-    private CharacterEditPreview(CharacterEditPreview source, SaveSlot proposed, RuneBalance? runes)
+    private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats)
     {
         Destination = source.Destination;
         Owner = source.Owner;
         Before = source.Before;
         Layout = source.Layout;
         Original = source.Original;
-        Proposed = proposed;
+        OriginalStats = source.OriginalStats;
+        ProposedStats = stats;
+        var character = Original.Character!;
+        Proposed = Original with { Character = character with
+            { Name = name, Level = stats == null ? character.Level : (uint)stats.Level } };
         OriginalRunes = source.OriginalRunes;
-        ProposedRunes = runes;
+        ProposedRunes = OriginalRunes is { } saved ? saved.Set(held ?? saved.Held, RaisedTo) : null;
     }
 
     public CharacterEditPreview WithName(string name)
     {
         if (CharacterDraft.NameError(name) is string error) throw new InvalidDataException(error);
-        return new(this, Original with { Character = Original.Character! with { Name = name } }, ProposedRunes);
+        return new(this, name, ProposedRunes?.Held, ProposedStats);
+    }
+
+    public CharacterEditPreview WithAttributes(CharacterAttributes attributes)
+    {
+        if (OriginalStats == null || OriginalRunes == null)
+            throw new InvalidDataException("Cannot verify this character's attributes, level or rune data.");
+        return new(this, Proposed.Character!.Name, ProposedRunes!.Value.Held, OriginalStats.Allocate(attributes));
+    }
+
+    public CharacterEditPreview WithLevel(int target)
+    {
+        if (ProposedStats is not { } stats) throw new InvalidDataException("Cannot verify the character's attributes.");
+        return WithAttributes(stats.Attributes.SpreadToLevel(stats.Origin, target));
     }
 
     // Both modes describe the entire edit relative to the original save.
@@ -65,7 +87,8 @@ public sealed class CharacterEditPreview
     {
         if (OriginalRunes is not { } saved)
             throw new InvalidDataException("Cannot verify this character's rune balance.");
-        return new(this, Proposed, saved.Set(add ? (ulong)saved.Held + value : value));
+        ulong held = add ? (ulong)saved.Held + value : value;
+        return new(this, Proposed.Character!.Name, held, ProposedStats);
     }
 
     internal void UpdateName(Span<byte> entry, Span<byte> profile)
