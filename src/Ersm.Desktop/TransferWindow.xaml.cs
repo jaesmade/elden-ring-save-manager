@@ -267,6 +267,8 @@ public partial class TransferWindow : Window
                 summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
             if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
             if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
+            if (gear.LegendaryCount > gear.SavedLegendaryCount)
+                summary += $"   Legendary armaments {gear.SavedLegendaryCount} → {gear.LegendaryCount}/9";
             if (gear.Peak > gear.SavedPeak) summary += $"   Matchmaking weapon level {gear.SavedPeak} → {gear.Peak}";
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),

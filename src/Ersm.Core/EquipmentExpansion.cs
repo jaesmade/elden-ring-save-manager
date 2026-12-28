@@ -10,12 +10,14 @@ internal sealed class EquipmentPool
     internal int[] Blanks { get; }
     internal bool TaggedAshes { get; }
     internal bool Expansion { get; }
+    internal ushort SavedLegendaryBits { get; }
     internal IReadOnlyList<GearOption> Catalog { get; }
 
     internal EquipmentPool(Dictionary<uint, int> offsets, List<int> blanks, ReadOnlySpan<byte> entry,
         CharacterLayout layout)
     {
         Blanks = blanks.ToArray();
+        SavedLegendaryBits = ReadUInt16LittleEndian(entry[layout.LegendaryWeaponsOffset..]);
         var flags = entry[(layout.OwnerOffset + 0x28)..];
         Expansion = flags[1] == 1;
         Catalog = Infusions.Catalog(Expansion, flags[3] == 1);

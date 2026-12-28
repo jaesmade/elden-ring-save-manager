@@ -181,6 +181,12 @@ public sealed partial class EquipmentDraft
             entry[offset] = (byte)Peak;
             ranges.Add((start + offset, 1));
         }
+        if (LegendaryBits != SavedLegendaryBits)
+        {
+            int offset = layout.LegendaryWeaponsOffset;
+            WriteUInt16LittleEndian(entry[offset..], LegendaryBits);
+            ranges.Add((start + offset, sizeof(ushort)));
+        }
         foreach (var target in Enum.GetValues<EquipmentSlot>())
         {
             var old = Pieces.SingleOrDefault(p => p.OriginalSlot == target);
@@ -224,7 +230,7 @@ public sealed partial class EquipmentDraft
                 OriginalGem = piece.GemHandle, OriginalAshId = piece.AshId
             });
         }
-        if (result.Error != null || result.SavedPeak != Peak ||
+        if (result.Error != null || result.SavedPeak != Peak || result.SavedLegendaryBits != LegendaryBits ||
             !result.Pieces.OrderBy(p => p.Handle).SequenceEqual(expected.OrderBy(p => p.Handle)))
             throw new InvalidDataException("The saved equipment differs from the reviewed loadout.");
     }

@@ -10,6 +10,8 @@ public sealed class EquipmentAdditionTests : EditorFixture
     private static int Start => Entry(Slot);
     private const uint Katana = 9000000, Moonveil = 9060000, Helm = 0x10000000 | 60000;
     private const uint Unsheathe = 11400, BloodySlash = 20400;
+    private static readonly uint[] LegendaryIds =
+        [2140000, 3090000, 3150000, 3170000, 4080000, 4100000, 7100000, 12200000, 16090000];
 
     private CharacterEditPreview Prepare()
     {
@@ -36,6 +38,67 @@ public sealed class EquipmentAdditionTests : EditorFixture
 
     private uint Word(int pos) => ReadUInt32LittleEndian(Save.Bytes.AsSpan(Start + pos));
     private void Put(int pos, uint value) => WriteUInt32LittleEndian(Save.Bytes.AsSpan(Start + pos), value);
+
+    [Fact]
+    public void EachLegendaryWeaponSetsOnlyItsOwnAcquisitionBitEvenAtMaxUpgrade()
+    {
+        var layout = Prepare().Layout;
+        Save.Bytes.AsSpan(Start + layout.OwnerOffset + 0x28, 4).Clear();
+        var original = Reload();
+        Assert.Equal(LegendaryIds, original.Equipment.MissingLegendaryArmaments.Select(i => i.Id).Order());
+        Assert.Equal(0, original.Equipment.SavedLegendaryCount);
+        for (int bit = 0; bit < LegendaryIds.Length; bit++)
+        {
+            var draft = original.WithNewEquipment(LegendaryIds[bit]);
+            var weapon = draft.Equipment.Pieces.Last();
+            Assert.Equal(10, weapon.MaxUpgrade);
+            Assert.Empty(draft.Equipment.CompatibleSkills(weapon.Handle));
+            var gear = draft.WithWeaponUpgrade(weapon.Handle, 10).Equipment;
+            Assert.Equal(1, gear.LegendaryCount);
+            var entry = Save.Bytes.AsSpan(Start, CharacterSize).ToArray();
+            var profile = Save.Bytes.AsSpan(SaveLayout.Profile(Slot), ProfileSize).ToArray();
+            gear.Write(entry, profile, layout, Slot, []);
+            Assert.Equal(1u << bit, ReadUInt32LittleEndian(entry.AsSpan(layout.HistoryOffset - 0x30)));
+        }
+    }
+
+    [Fact]
+    public void AddMissingPreservesTrophyNeighborsAndHistoryAcrossGearAndRefillGrowth()
+    {
+        int trophies = Prepare().Layout.HistoryOffset - 0x34;
+        // One previously acquired but no longer owned weapon, and unrelated progress.
+        Save.Bytes.AsSpan(Start + trophies + 4, 48).Fill(0xA6);
+        Put(trophies + 4, 0xA6A6FE02);
+        var original = Reload();
+        Assert.Equal(1, original.Equipment.SavedLegendaryCount);
+        Assert.Equal(9, original.Equipment.MissingLegendaryArmaments.Count);
+        var draft = original.WithItemQuantity(2900, false, 2).WithNewEquipment(16090000);
+        var bolt = draft.Equipment.Pieces.Last();
+        draft = draft.WithWeaponUpgrade(bolt.Handle, 10).WithEquipped(bolt.Handle, EquipmentSlot.Right1);
+        Assert.Equal(8, draft.Equipment.MissingLegendaryArmaments.Count);
+        Assert.Equal(2, draft.Equipment.LegendaryCount);
+        draft = draft.WithMissingLegendaryArmaments();
+        Assert.Same(draft, draft.WithMissingLegendaryArmaments());
+        Assert.Equal(9, draft.Equipment.LegendaryCount);
+        Assert.Equal(1, draft.ResetEquipment().Equipment.LegendaryCount);
+        var result = Export(draft);
+        Assert.Equal(9, result.Equipment.SavedLegendaryCount);
+        Assert.Empty(result.Equipment.MissingLegendaryArmaments);
+        Assert.Equal(16090010u, result.Equipment.Pieces.Single(p => p.Slot == EquipmentSlot.Right1).Id);
+        Assert.Equal(original.Equipment.Pieces.Count + 9, result.Equipment.Pieces.Count);
+        Assert.Equal(9 * 13 + 8, result.Layout.HistoryOffset - original.Layout.HistoryOffset);
+        var bytes = File.ReadAllBytes(Destination);
+        var expected = Save.Bytes.AsSpan(Start + trophies, 0x34).ToArray();
+        expected[4] = expected[5] = 0xFF;
+        int history = Start + result.Layout.HistoryOffset;
+        Assert.Equal(expected, bytes.AsSpan(history - 0x34, 0x34).ToArray());
+        var ids = Enumerable.Range(1, ReadInt32LittleEndian(bytes.AsSpan(history)))
+            .Select(i => ReadUInt32LittleEndian(bytes.AsSpan(history + i * 8))).ToArray();
+        foreach (uint id in LegendaryIds) Assert.Single(ids, value => value == id);
+        var duplicate = result.WithNewEquipment(3090000);
+        Assert.Equal(9, duplicate.Equipment.LegendaryCount);
+        Assert.Equal(2, duplicate.Equipment.Pieces.Count(p => p.Id == 3090000));
+    }
 
     [Fact]
     public void GearAndRefillGrowthPreserveOriginalRecordsWorldAndOtherCharacters()
@@ -141,7 +204,7 @@ public sealed class EquipmentAdditionTests : EditorFixture
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, BloodySlash, "Cold"));
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, 0, "Heavy"));
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, 999999, "Standard"));
-        foreach (uint id in new uint[] { 110000, 9000001, 50000000, 2140000, 0x10000000 | 10000, 0x20000000 | 1000 })
+        foreach (uint id in new uint[] { 110000, 9000001, 50000000, 0x10000000 | 10000, 0x20000000 | 1000 })
             Assert.Throws<InvalidDataException>(() => draft.WithNewEquipment(id));
         Save.Bytes.AsSpan(Start + draft.Layout.OwnerOffset + 0x28, 4).Clear();
         var noDlc = Reload();
@@ -157,7 +220,7 @@ public sealed class EquipmentAdditionTests : EditorFixture
         var source = Prepare();
         var item = source.Equipment.Pieces.Single(p => p.Slot == EquipmentSlot.Right1);
         var draft = source.WithAshOfWar(item.Handle, BloodySlash, "Blood").WithNewEquipment(Katana)
-            .WithNewEquipment(Helm).WithItemQuantity(830, false, 1);
+            .WithNewEquipment(Helm).WithMissingLegendaryArmaments().WithItemQuantity(830, false, 1);
         var reset = draft.ResetEquipment();
         Assert.Equal(1, reset.InventoryChanges);
         Assert.Equal(source.Equipment.Pieces, reset.Equipment.Pieces);
@@ -173,7 +236,7 @@ public sealed class EquipmentAdditionTests : EditorFixture
         var draft = Prepare();
         var names = new HashSet<uint>();
         var catalog = draft.Equipment.Catalog;
-        Assert.Equal(478, catalog.Count(i => i.Kind == EquipmentKind.Hand));
+        Assert.Equal(487, catalog.Count(i => i.Kind == EquipmentKind.Hand));
         Assert.Equal(720, catalog.Count(i => i.Kind != EquipmentKind.Hand));
         foreach (var option in catalog)
         {
@@ -210,6 +273,8 @@ public sealed class EquipmentAdditionTests : EditorFixture
         }
         Put(bag, 0xA80 - 1);
         var full = Reload();
+        Assert.Throws<InvalidDataException>(() => full.WithMissingLegendaryArmaments());
+        Assert.False(full.HasChanges);
         var gear = full.WithNewEquipment(Katana);
         Assert.Throws<InvalidDataException>(() => gear.WithItemQuantity(2900, false, 3));
         Assert.Throws<InvalidDataException>(() => gear.WithNewEquipment(Helm));

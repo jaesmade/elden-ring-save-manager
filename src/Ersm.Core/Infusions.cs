@@ -2,7 +2,10 @@ using System.Globalization;
 
 namespace Ersm.Core;
 
-public sealed record GearOption(uint Id, string Name, EquipmentKind Kind, int MaxUpgrade, string Content);
+public sealed record GearOption(uint Id, string Name, EquipmentKind Kind, int MaxUpgrade, string Content)
+{
+    public bool IsLegendary => EquipmentCatalog.LegendaryBit(Id) != 0;
+}
 public sealed record WeaponSkill(uint Id, string Name, string DefaultAffinity, IReadOnlyList<string> Affinities);
 
 // Vanilla EquipParamWeapon and EquipParamGem compatibility fields only.
@@ -58,9 +61,6 @@ internal static class Infusions
 
     private static readonly HashSet<uint> TarnishedWeapons =
         [3560000, 8530000, 13510000, 31540000, 62520000, 64530000, 66530000, 67530000];
-    // Acquiring these affects TrophyEquipData. Do not grant trophy progress.
-    private static readonly HashSet<uint> Legendary =
-        [2140000, 3090000, 3150000, 3170000, 4080000, 4100000, 7100000, 12200000, 16090000];
 
     internal static IReadOnlyList<GearOption> Catalog(bool expansion, bool tarnished)
     {
@@ -70,7 +70,7 @@ internal static class Infusions
             uint id = item.Id & 0x0FFFFFFF;
             if (item.Kind is EquipmentKind.Arrow or EquipmentKind.Bolt or EquipmentKind.Talisman) continue;
             bool hand = item.Kind == EquipmentKind.Hand;
-            if (hand ? id == 110000 || Legendary.Contains(id) : id < 40000) continue;
+            if (hand ? id == 110000 : id < 40000) continue;
             bool edition = hand ? TarnishedWeapons.Contains(id) : id >= 5340000;
             bool dlc = hand ? Weapons.GetValueOrDefault(id)?.Expansion == true : id is >= 3000000 and < 5340000;
             if (edition && !tarnished || dlc && !expansion) continue;

@@ -118,7 +118,7 @@ internal static class EquipmentSmoke
         if (export.IsEnabled) throw new InvalidOperationException("A reset left changes behind.");
         Edit(dialog =>
         {
-            void Add(string query, int category, string expected)
+            void Add(string query, int category, string expected, int? missing = null)
             {
                 var select = dialog.Dispatcher.InvokeAsync(() =>
                 {
@@ -128,10 +128,23 @@ internal static class EquipmentSmoke
                         ((ComboBox)picker.FindName("Category")).SelectedIndex = category;
                         var search = (TextBox)picker.FindName("Search");
                         search.Text = "no such equipment";
-                        if (((Button)picker.FindName("Add")).IsEnabled)
+                        var bulk = (Button)picker.FindName("AddMissing");
+                        if (((Button)picker.FindName("Add")).IsEnabled || bulk.IsVisible)
                             throw new InvalidOperationException("An empty search can add equipment.");
                         search.Text = query;
                         if (picker.Choice?.Name != expected) throw new InvalidOperationException("Unexpected gear result.");
+                        if (((FrameworkElement)picker.FindName("LegendaryNotice")).IsVisible != picker.Choice.IsLegendary)
+                            throw new InvalidOperationException("Wrong legendary collection notice.");
+                        if (missing is int count)
+                        {
+                            if (((ListBox)picker.FindName("Choices")).Items.Count != 9 || !bulk.IsVisible ||
+                                bulk.IsEnabled != (count > 0) || (count > 0 && !Equals(bulk.Content, $"Add missing ({count})")))
+                                throw new InvalidOperationException("Incorrect missing legendary armament count.");
+                            if (count > 0) Click(picker, "AddMissing");
+                            else picker.DialogResult = false;
+                            return;
+                        }
+                        if (bulk.IsVisible) throw new InvalidOperationException("Bulk add offered for a filtered list.");
                         Click(picker, "Add");
                     }
                     finally { if (picker.IsVisible) picker.Close(); }
@@ -141,6 +154,16 @@ internal static class EquipmentSmoke
                 select.Task.GetAwaiter().GetResult();
             }
 
+            Add("Bolt of Gransax", 0, "Bolt of Gransax");
+            Add("", 6, "Bolt of Gransax", 8);
+            Add("", 6, "Bolt of Gransax", 0);
+            if (dialog.Draft.Equipment.LegendaryCount != 9 || dialog.Draft.Equipment.Changes != 9)
+                throw new InvalidOperationException("Bulk add missed or duplicated weapons.");
+            Click(dialog, "UndoGear");
+            if (dialog.Draft.Equipment.LegendaryCount != 1 || dialog.Draft.Equipment.Changes != 1)
+                throw new InvalidOperationException("Undo did not restore the single legendary addition.");
+            Click(dialog, "UndoGear");
+            if (dialog.Draft.Equipment.Changes != 0) throw new InvalidOperationException("Undo left legendary gear.");
             Add("Uchigatana", 1, "Uchigatana");
             var list = (ListBox)dialog.FindName("Pieces");
             var target = (ComboBox)dialog.FindName("Target");
@@ -168,9 +191,14 @@ internal static class EquipmentSmoke
             Click(dialog, "Review");
             if (dialog.Draft.Equipment.Changes != 4 || dialog.Draft.Equipment.Pieces.Count(p => p.Added) != 2)
                 throw new InvalidOperationException("The review lost new or displaced items.");
+            Add("", 6, "Bolt of Gransax", 9);
+            Click(dialog, "Review");
+            if (list.Items.Count != 13 || !((TextBlock)dialog.FindName("Feedback")).Text.Contains("0 → 9/9"))
+                throw new InvalidOperationException("The equipment review is missing the collection change.");
             Click(dialog, "Apply");
         });
-        if (!export.IsEnabled) throw new InvalidOperationException("New gear failed to reach the character draft.");
+        if (!export.IsEnabled || !((TextBlock)window.FindName("Status")).Text.Contains("Legendary armaments 0 → 9/9"))
+            throw new InvalidOperationException("New gear or collection progress failed to reach the character draft.");
         Edit(dialog =>
         {
             Click(dialog, "ResetGear");
@@ -178,6 +206,6 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Pending additions survived a reset.");
         window.Close();
-        Console.WriteLine("Equipment additions, Ashes, affinities, upgrades, swapping, alteration, review, undo and reset passed.");
+        Console.WriteLine("Equipment additions, legendary armaments, Ashes, affinities, upgrades, swapping, alteration, review, undo and reset passed.");
     }
 }

@@ -89,6 +89,8 @@ public partial class EquipmentWindow : Window
         Apply.IsEnabled = !Gear.Pieces.SequenceEqual(_original.Equipment.Pieces);
         Feedback.SetResourceReference(ForegroundProperty, Gear.Peak > Gear.SavedPeak ? "Warning" : "Muted");
         Feedback.Text = Gear.Changes switch { 0 => "No equipment changes", 1 => "1 item changed", _ => $"{Gear.Changes} items changed" };
+        if (Gear.LegendaryCount > Gear.SavedLegendaryCount)
+            Feedback.Text += $"   ·   Legendary armaments {Gear.SavedLegendaryCount} → {Gear.LegendaryCount}/9";
         Feedback.Text += Gear.Peak > Gear.SavedPeak
             ? $"   ·   Matchmaking weapon level {Gear.SavedPeak} → {Gear.Peak}. Lowering upgrades later won’t lower this peak."
             : $"   ·   Matchmaking weapon level {Gear.SavedPeak}";
@@ -176,7 +178,10 @@ public partial class EquipmentWindow : Window
     private void AddItem(object sender, RoutedEventArgs e)
     {
         var picker = new AddGearWindow(Gear) { Owner = this };
-        if (picker.ShowDialog() == true && picker.Choice is { } choice)
+        if (picker.ShowDialog() != true) return;
+        if (picker.IncludeMissing)
+            Edit(Draft.WithMissingLegendaryArmaments, adding: true);
+        else if (picker.Choice is { } choice)
             Edit(() => Draft.WithNewEquipment(choice.Id), adding: true);
     }
 

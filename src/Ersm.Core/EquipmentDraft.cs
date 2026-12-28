@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Ersm.Core;
 
 public sealed record EquipmentPiece
@@ -50,6 +52,22 @@ public sealed partial class EquipmentDraft
     public string? Error { get; }
     public int Changes => Pieces.Count(p => p.Changed);
     public int SavedPeak { get; }
+    private ushort SavedLegendaryBits => _pool?.SavedLegendaryBits ?? 0;
+    private ushort LegendaryBits { get; }
+    public int SavedLegendaryCount => BitOperations.PopCount(SavedLegendaryBits & 0x1FFu);
+    public int LegendaryCount => BitOperations.PopCount(LegendaryBits & 0x1FFu);
+
+    // A sold weapon still counts toward trophy progress. Only current
+    // ownership (including storage and pending additions) skips a copy.
+    public IReadOnlyList<GearOption> MissingLegendaryArmaments
+    {
+        get
+        {
+            var owned = Pieces.Where(p => p.Kind == EquipmentKind.Hand).Select(p => p.Id / 10000 * 10000).ToHashSet();
+            return Catalog.Where(o => o.IsLegendary && !owned.Contains(o.Id)).ToArray();
+        }
+    }
+
     public int Peak => Pieces.Where(p => p.MaxUpgrade > 0 && p.TaggedId != p.OriginalId)
         .Select(p => p.MaxUpgrade == 10 ? p.Upgrade * 5 / 2 : p.Upgrade).Append(SavedPeak).Max();
     internal IEnumerable<uint> Acquisitions => Pieces
@@ -66,10 +84,12 @@ public sealed partial class EquipmentDraft
     private EquipmentDraft(EquipmentPiece[] pieces, int peak, int talismanSlots, EquipmentPool? pool, string? error = null)
     {
         _pool = pool;
+        LegendaryBits = SavedLegendaryBits;
         int next = pieces.Count(p => p.Added);
         for (int i = 0; i < pieces.Length; i++)
         {
             var p = pieces[i];
+            if (p.Added) LegendaryBits |= EquipmentCatalog.LegendaryBit(p.TaggedId);
             uint link = p.NewAsh ? pool!.Next(next++, 0xC0000000) : p.AshId == 0 ? 0 : p.OriginalGem;
             if (p.GemHandle != link) pieces[i] = p with { GemHandle = link };
         }

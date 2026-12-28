@@ -4,11 +4,16 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Add legendary armaments
+
+- Added all nine legendary armaments to the gear picker, bringing the full weapon and shield catalogue to 487. Add one copy or complete the set in one undoable action. The batch skips owned and pending copies, including upgraded and stored weapons.
+- Added a preview of the character’s recorded legendary armament count. Only newly added armaments update acquisition progress. Generated characters cover individual records, batch additions and export checks. In-game behavior and Steam achievement unlocks are unverified.
+
 ### 2026-12-28 · Add gear and customize weapon skills
 
 - Added a searchable gear picker with up to 478 weapons and shields and 720 pieces of armor. New copies can be upgraded, customized and equipped in the same draft.
 - Added 116 Ashes of War, compatible affinity choices, restoration of the original skill and undo. Replaced Ashes return to carried inventory. Expansion options depend on the save’s content flags.
-- Checked gear allocation, duplicate copies, combined inventory edits, attachment changes and full inventories with generated characters. Legendary armament additions remain excluded. In-game verification is pending.
+- Checked gear allocation, duplicate copies, combined inventory edits, attachment changes and full inventories with generated characters. This initial picker excluded legendary armaments. In-game verification is pending.
 
 ### 2026-12-28 · Edit owned equipment
 

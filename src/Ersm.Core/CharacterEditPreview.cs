@@ -95,6 +95,14 @@ public sealed class CharacterEditPreview
     public CharacterEditPreview WithNewEquipment(uint catalogId) =>
         WithEquipment(Equipment.Add(catalogId, Goods.GearPosition(Equipment.Pieces.Count(p => p.Added))));
 
+    public CharacterEditPreview WithMissingLegendaryArmaments()
+    {
+        var draft = this;
+        foreach (var option in Equipment.MissingLegendaryArmaments)
+            draft = draft.WithNewEquipment(option.Id);
+        return draft;
+    }
+
     public CharacterEditPreview WithAshOfWar(uint handle, uint ashId, string affinity) =>
         WithEquipment(Equipment.Infuse(handle, ashId, affinity));
 

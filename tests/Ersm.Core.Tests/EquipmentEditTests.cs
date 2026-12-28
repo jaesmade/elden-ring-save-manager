@@ -203,6 +203,20 @@ public sealed class EquipmentEditTests : EditorFixture
     private void Put(int offset, uint value) => WriteUInt32LittleEndian(Save.Bytes.AsSpan(Start + offset), value);
 
     [Fact]
+    public void StoredLegendaryWeaponIsSkippedAndUpgradingAloneDoesNotGrantProgress()
+    {
+        uint handle = AddFixtureItem(Prepare().Layout, 2140003, true);
+        var draft = Reload().WithWeaponUpgrade(handle, 8);
+        Assert.Equal(0, draft.Equipment.LegendaryCount);
+        Assert.Equal(8, draft.Equipment.MissingLegendaryArmaments.Count);
+        var completed = draft.WithMissingLegendaryArmaments();
+        Assert.Equal(8, completed.Equipment.LegendaryCount);
+        var sword = Assert.Single(completed.Equipment.Pieces, p => p.Id / 10000 == 214);
+        Assert.True(sword.Stored);
+        Assert.Equal(2140008u, sword.Id);
+    }
+
+    [Fact]
     public void StoredSomberGearHonorsCapAndExistingPeakAndCannotEquip()
     {
         var layout = Prepare().Layout;

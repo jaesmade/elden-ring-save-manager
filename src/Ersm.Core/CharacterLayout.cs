@@ -6,6 +6,8 @@ namespace Ersm.Core;
 internal readonly record struct CharacterLayout(int PlayerOffset, int StorageOffset, int HistoryOffset,
     int OwnerOffset, uint BaseVersion)
 {
+    private const int TrophySize = 0x34;
+    internal int LegendaryWeaponsOffset => HistoryOffset - TrophySize + sizeof(uint);
     internal int RefillOffset => PlayerOffset + V260Inventory.ProjectileCount;
     internal int EquippedIdsOffset => StorageOffset - (0x9C + 0xC + 0x12F);
     internal int DataEnd => PlayerChecksumsOffset + 0x80;
@@ -65,7 +67,7 @@ internal readonly record struct CharacterLayout(int PlayerOffset, int StorageOff
         if (reader.UInt32() != 0) throw UnexpectedLayout();
         uint menuSize = reader.UInt32();
         if (menuSize is not (0 or 0x1000)) throw UnexpectedLayout();
-        reader.Take((int)menuSize + 0x34); // menu and trophies
+        reader.Take((int)menuSize + TrophySize); // menu and trophies
         int history = entry.Length - reader.Remaining;
         reader.Take(V260StartingHistory.HistorySize);
         if (reader.UInt32() != 0x100AE || reader.UInt32() != 0x400) throw UnexpectedLayout();
