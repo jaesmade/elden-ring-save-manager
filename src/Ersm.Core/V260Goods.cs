@@ -5,7 +5,14 @@ namespace Ersm.Core;
 public sealed record InventoryStack(InventoryItem Item, bool Stored, int OriginalQuantity, int Quantity, bool CanRemove)
 {
     public int Limit => Stored ? Item.MaxStored : Item.MaxHeld;
-    internal uint HistoryId => 0x40000000u | (uint)Item.Id;
+    internal int OriginalLevel { get; init; }
+    internal int Level { get; init; }
+    internal int Links { get; init; }
+    internal bool IsSpirit => Item.Category == SpiritAsh.Category;
+    internal bool Regular => !IsSpirit && !Spell.All.ContainsKey(Item.Id);
+    internal bool Changed => OriginalQuantity != Quantity || OriginalLevel != Level;
+    internal uint GoodsId => (uint)(Item.Id + Level);
+    internal uint HistoryId => 0x40000000u | GoodsId;
 }
 
 // https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory
@@ -23,7 +30,7 @@ internal sealed partial class V260Goods
     }
 
     private sealed record State(Bag Held, Bag Stored, uint Order, HashSet<uint> History,
-        Dictionary<uint, uint> Refills, int RemainingBytes);
+        Dictionary<uint, uint> Refills, int RemainingBytes, ushort Trophies);
     private sealed record Row(InventoryStack Stack, int Index);
     private readonly State? _state;
     private readonly Row[] _rows = [];
@@ -41,7 +48,7 @@ internal sealed partial class V260Goods
         var stacks = rows.Select(r => r.Stack).ToArray();
         Inventory = Array.AsReadOnly(stacks.Where(s => s.OriginalQuantity != 0 || s.Quantity != 0).ToArray());
         AvailableItems = Array.AsReadOnly(stacks.Where(s => s.OriginalQuantity == 0 && s.Quantity == 0).ToArray());
-        Changes = Inventory.Count(s => s.Quantity != s.OriginalQuantity);
+        Changes = Inventory.Count(s => s.Changed);
     }
 
     internal static V260Goods Read(ReadOnlySpan<byte> entry, CharacterLayout layout)
@@ -73,7 +80,8 @@ internal sealed partial class V260Goods
                 if (value > 1 || !refills.TryAdd(ReadUInt32LittleEndian(entry[pos..]), value))
                     throw new InvalidDataException("Unrecognized chest auto-refill settings.");
             }
-            return new(new(held, storage, order, history, refills, entry.Length - layout.DataEnd), rows.ToArray());
+            return new(new(held, storage, order, history, refills, entry.Length - layout.DataEnd,
+                ReadUInt16LittleEndian(entry[(layout.HistoryOffset - 0x20)..])), rows.ToArray());
         }
         catch (InvalidDataException ex)
         {
@@ -103,7 +111,7 @@ internal sealed partial class V260Goods
             }
             for (int i = 0; i < 16; i++)
             {
-                int offset = 0x9428 + i * 8 + (i >= 10 ? 4 : 0);
+                int offset = Shortcut(i);
                 handles.Add(ReadUInt32LittleEndian(player[offset..]));
                 references.Add(ReadUInt32LittleEndian(player[(offset + 4)..]));
                 uint id = ReadUInt32LittleEndian(equipped[(0x58 + 4 * i)..]);
@@ -156,10 +164,11 @@ internal sealed partial class V260Goods
             bool removable = unlinked && !references.Contains((uint)(keys + index));
             rows.Add(new(new(item, stored, quantity, quantity, removable), index));
         }
+        ReadSpirits(entry, layout, bag, stored, indices, handles, references, rows);
         return bag;
     }
 
-    internal V260Goods Set(int id, bool stored, int quantity)
+    internal V260Goods Set(int id, bool stored, int quantity, int level = 0)
     {
         if (_state == null) throw new InvalidDataException(Error);
         int index = Array.FindIndex(_rows, r => r.Stack.Item.Id == id && r.Stack.Stored == stored);
@@ -170,10 +179,12 @@ internal sealed partial class V260Goods
             throw new InvalidDataException("Unequip this item in game before removing it.");
         if (quantity < 0 || quantity > stack.Limit)
             throw new InvalidDataException($"{stack.Item.Name} has a stack limit of {stack.Limit}.");
-        if (quantity == stack.Quantity) return this;
+        if (level < 0 || level > (stack.IsSpirit && quantity > 0 ? 10 : 0))
+            throw new InvalidDataException("Invalid item upgrade level.");
+        if (quantity == stack.Quantity && level == stack.Level) return this;
 
         var rows = (Row[])_rows.Clone();
-        rows[index] = row with { Stack = stack with { Quantity = quantity } };
+        rows[index] = row with { Stack = stack with { Quantity = quantity, Level = level } };
         var draft = new V260Goods(_state, rows);
         var bag = stored ? _state.Stored : _state.Held;
         if (draft.Inventory.Count(s => s.Stored == stored && s.Quantity > 0)
@@ -190,11 +201,20 @@ internal sealed partial class V260Goods
         return _state.Held.Keys + _state.Held.Free[number];
     }
 
+    private IEnumerable<uint> Acquisitions()
+    {
+        foreach (var s in Inventory.Where(s => s.Changed && s.Quantity > 0))
+        {
+            if (s.OriginalQuantity == 0 && s.Level > 0) yield return 0x40000000u | (uint)s.Item.Id;
+            if (s.OriginalQuantity == 0 || s.IsSpirit) yield return s.HistoryId;
+        }
+    }
+
     internal void CheckCapacity(EquipmentDraft gear)
     {
         var handles = gear.HeldAdditions;
         var additions = Inventory.Where(s => s.OriginalQuantity == 0).ToArray();
-        var ids = additions.Select(s => s.HistoryId).Union(gear.Acquisitions).ToArray();
+        var ids = Acquisitions().Union(gear.Acquisitions).ToArray();
         if (ids.Length == 0 && handles.Length == 0) return;
         if (_state == null) throw new InvalidDataException(Error);
         int held = additions.Count(s => !s.Stored) - Inventory.Count(s => !s.Stored && s.Quantity == 0);
@@ -202,8 +222,8 @@ internal sealed partial class V260Goods
             throw new InvalidDataException("Not enough carried slots for gear, returned Ashes and goods.");
         if ((ulong)_state.Order + (uint)(handles.Length + additions.Length) > uint.MaxValue)
             throw new InvalidDataException("Item acquisition order is full.");
-        int refillGrowth = ids.Count(id => id >> 28 == 4 && !Spell.All.ContainsKey((int)(id & 0x0FFFFFFF))
-            && !_state.Refills.ContainsKey(id)) * 8;
+        int refillGrowth = additions.Where(s => s.Regular && !_state.Refills.ContainsKey(s.HistoryId))
+            .DistinctBy(s => s.Item.Id).Count() * 8;
         if (refillGrowth + gear.Growth > _state.RemainingBytes)
             throw new InvalidDataException("Not enough space in the character slot for equipment and chest settings.");
         if (ids.Count(id => !_state.History.Contains(id)) > HistoryCapacity - _state.History.Count)

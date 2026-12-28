@@ -27,6 +27,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Inventory | Choose **Edit… → Inventory…** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
 | Equipment | Choose **Edit… → Equipment…** to [edit weapons, armor, talismans, Ashes of War and affinities](#edit-equipment). |
 | Spells | Choose **Edit… → Spells…** to [add or remove spells and manage memorized magic](#edit-spells). |
+| Spirit Ashes | Choose **Edit… → Spirit Ashes…** to [add summons, set levels and collect legendary ashes](#edit-spirit-ashes). |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -82,6 +83,17 @@ Open **Edit… → Inventory…** on an occupied v260 slot. ERSM supports 201 st
 4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
 
 ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
+
+### Edit Spirit Ashes
+
+Choose **Edit… → Spirit Ashes…** on an occupied v260 slot. Search by name or base ID. The [catalogue](https://github.com/oisis/EldenRing-SaveForge/blob/main/backend/db/data/ashes.go) includes 64 base-game and 20 expansion summons. New expansion summons require the save’s expansion marker.
+
+- Choose **Carried inventory** or **Storage chest**. Select +0 through +10, then choose **Add copy** or **Set level**. **Max** selects +10. Changing the level leaves the other copy alone and spends no runes or Glovewort.
+- Level changes preserve verified quick-item and pouch links. To **Remove** a linked copy, unequip it in game first. The editor skips ambiguous records.
+- Under **Legendary Ashen Remains**, choose a separate level and select **Add missing**. The batch adds missing copies to carried inventory and skips summons already in either location. The six are Black Knife Tiche, Mimic Tear Ashes, Cleanrot Knight Finlay, Ancient Dragon Knight Kristoff, Redmane Knight Ogha and Lhutel the Headless.
+- **Undo** reverses one action, including a whole batch. **Reset Spirit Ashes** restores the original copies and levels. Filter by **Review changes** before choosing **Apply to draft**.
+
+The recorded count tracks [legendary acquisitions](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34). Removing an ash keeps its history. Edits leave the separate character summon level, Revered Spirit Ash Blessing and quest flags alone. Test an exported copy offline before replacing a live save. In-game behavior and Steam achievements await verification.
 
 ### Edit spells
 

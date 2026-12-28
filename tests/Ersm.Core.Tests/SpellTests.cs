@@ -45,7 +45,7 @@ public sealed class SpellTests : EditorFixture
         {
             var single = draft.WithSpell(ids[i]);
             var entry = Save.Bytes.AsSpan(Start, CharacterSize).ToArray();
-            single.WriteSpells(entry, []);
+            single.Goods.Write(entry, layout, Slot, [], single.Equipment);
             Assert.Equal(128 | 1 << i, entry[trophy]);
             Assert.False(single.WithSpell(ids[i], false).HasChanges);
         }

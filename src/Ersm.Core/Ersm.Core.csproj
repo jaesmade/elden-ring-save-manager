@@ -12,6 +12,7 @@
     <EmbeddedResource Include="Infusions.txt" />
     <EmbeddedResource Include="Ashes.txt" />
     <EmbeddedResource Include="Spells.txt" />
+    <EmbeddedResource Include="Spirits.txt" />
   </ItemGroup>
 
 </Project>

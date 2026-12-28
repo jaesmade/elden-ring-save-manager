@@ -99,6 +99,56 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Spell reset left changes.");
         Console.WriteLine("Spell ownership, both schools, legendary set, memory, review and reset passed.");
+        void Spirits(Action<SpiritWindow> check)
+        {
+            var operation = window.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = Application.Current.Windows.OfType<SpiritWindow>().Single();
+                try { check(dialog); }
+                finally { if (dialog.IsVisible) dialog.Close(); }
+            }, DispatcherPriority.ContextIdle);
+            Click(window, "EditSpirits");
+            operation.Task.GetAwaiter().GetResult();
+        }
+        Spirits(dialog =>
+        {
+            var search = (TextBox)dialog.FindName("Search");
+            var list = (ListBox)dialog.FindName("Catalog");
+            var filter = (ComboBox)dialog.FindName("Filter");
+            if (list.Items.Count != 84) throw new InvalidOperationException("Incomplete Spirit Ash catalog.");
+            filter.SelectedIndex = 1;
+            if (list.Items.Count != 6) throw new InvalidOperationException("Wrong legendary Spirit Ash set.");
+            search.Text = "Mimic Tear";
+            ((ComboBox)dialog.FindName("Bag")).SelectedIndex = 1;
+            Click(dialog, "Max");
+            Click(dialog, "Set");
+            if (dialog.Draft.Spirits.Single(s => s.Stored && s.Ash.Id == 207000).Level != 10)
+                throw new InvalidOperationException("Missing stored Mimic Tear +10.");
+            ((ComboBox)dialog.FindName("Level")).SelectedIndex = 4;
+            Click(dialog, "Set");
+            Click(dialog, "Remove");
+            Click(dialog, "Undo");
+            search.Clear();
+            ((ComboBox)dialog.FindName("BatchLevel")).SelectedIndex = 7;
+            Click(dialog, "Missing");
+            if (dialog.Draft.SpiritChanges != 6 ||
+                dialog.Draft.Spirits.Any(s => s.Changed && (s.Ash.Id == 207000
+                    ? !s.Stored || s.Level != 4 : s.Stored || s.Level != 7)))
+                throw new InvalidOperationException("Legendary batch changed the wrong copies.");
+            Click(dialog, "Undo");
+            if (dialog.Draft.SpiritChanges != 1) throw new InvalidOperationException("Batch undo failed.");
+            Click(dialog, "Missing");
+            Click(dialog, "Apply");
+        });
+        if (!export.IsEnabled || !((TextBlock)window.FindName("Status")).Text.Contains("Legendary 0 → 6/6"))
+            throw new InvalidOperationException("Spirit Ash changes missing in review.");
+        Spirits(dialog =>
+        {
+            Click(dialog, "Reset");
+            Click(dialog, "Apply");
+        });
+        if (export.IsEnabled) throw new InvalidOperationException("Spirit Ash reset left changes.");
+        Console.WriteLine("Spirit Ash search, storage, upgrades, legendary set, undo, review and reset passed.");
         void Edit(Action<EquipmentWindow> check)
         {
             var operation = window.Dispatcher.InvokeAsync(() =>

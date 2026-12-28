@@ -16,13 +16,13 @@ public sealed partial class CharacterEditPreview
     public bool StatsChanged => OriginalStats != ProposedStats;
     public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0 || Equipment.Changes > 0 || SpellsChanged;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || Goods.Changes > 0 || Equipment.Changes > 0 || SpellsChanged;
     public EquipmentDraft Equipment { get; }
     internal V260Goods Goods { get; }
-    public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory.Where(s => !Spell.All.ContainsKey(s.Item.Id)).ToArray();
-    public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems.Where(s => !Spell.All.ContainsKey(s.Item.Id)).ToArray();
+    public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory.Where(s => s.Regular).ToArray();
+    public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems.Where(s => s.Regular).ToArray();
     public string? InventoryError => Goods.Error;
-    public int InventoryChanges => Goods.Changes - SpellChanges;
+    public int InventoryChanges => Goods.Changes - SpellChanges - SpiritChanges;
     internal CharacterStats? RaisedTo => Proposed.Character!.Level > Original.Character!.Level ? ProposedStats : null;
     internal string Before { get; }
     internal ulong Owner { get; }
@@ -88,6 +88,7 @@ public sealed partial class CharacterEditPreview
 
     public CharacterEditPreview WithItemQuantity(int itemId, bool stored, int quantity) =>
         Spell.All.ContainsKey(itemId) ? throw new InvalidDataException("Use the spell editor for magic.") :
+        SpiritAsh.All.ContainsKey(itemId) ? throw new InvalidDataException("Use the Spirit Ashes editor for summons.") :
             new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
 
     private CharacterEditPreview WithEquipment(EquipmentDraft equipment)

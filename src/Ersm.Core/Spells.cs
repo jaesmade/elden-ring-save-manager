@@ -28,7 +28,7 @@ public sealed record Spell(int Id, int Cost, string Kind, string Name)
 
 // https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#equippedspells-0x74
 internal sealed record SpellState(IReadOnlyList<Spell> Original, int Active, int Capacity, bool Expansion,
-    byte Trophy, string? Error)
+    string? Error)
 {
     internal const int Offset = 0x93B4;
     internal static uint Checksum(ReadOnlySpan<byte> block)
@@ -44,7 +44,6 @@ internal sealed record SpellState(IReadOnlyList<Spell> Original, int Active, int
         var block = player[Offset..];
         int capacity = player[0xBD] + 2;
         bool dlc = entry[layout.OwnerOffset + 0x29] == 1;
-        byte trophy = entry[layout.HistoryOffset - 0x20];
         var list = new List<Spell>();
         int active = ReadInt32LittleEndian(block[112..]);
         string? error = goods.Error;
@@ -65,7 +64,7 @@ internal sealed record SpellState(IReadOnlyList<Spell> Original, int Active, int
         }
         if (list.Count == 0 ? active is not (-1 or 0) : active < 0 || active >= list.Count)
             error = "Unrecognized active spell index.";
-        return new(list.AsReadOnly(), active, capacity, dlc, trophy, error);
+        return new(list.AsReadOnly(), active, capacity, dlc, error);
     }
 }
 
@@ -87,10 +86,8 @@ public sealed partial class CharacterEditPreview
         .Where(s => !s.Expansion || _magic.Expansion || Owns(s.Id)).OrderBy(s => s.Name).ToArray();
     public bool Owns(int id) => SpellRows.Any(s => s.Item.Id == id && s.Quantity == 1);
     public int SpellChange(int id) => SpellRows.Where(s => s.Item.Id == id).Sum(s => s.Quantity - s.OriginalQuantity);
-    private byte Trophy => (byte)SpellRows.Where(s => s.OriginalQuantity == 0 && s.Quantity == 1)
-        .Aggregate((int)_magic.Trophy, (bits, s) => bits | Spell.All[s.Item.Id].Bit);
-    public int SavedLegendarySpellCount => BitOperations.PopCount(_magic.Trophy & 127u);
-    public int LegendarySpellCount => BitOperations.PopCount(Trophy & 127u);
+    public int SavedLegendarySpellCount => BitOperations.PopCount(Goods.SavedTrophies & 127u);
+    public int LegendarySpellCount => BitOperations.PopCount(Goods.Trophies & 127u);
 
     private Spell CheckSpell(int id)
     {
@@ -139,14 +136,8 @@ public sealed partial class CharacterEditPreview
 
     internal void WriteSpells(Span<byte> entry, List<(int Start, int Length)> ranges)
     {
-        if (!SpellsChanged) return;
-        int start = SaveLayout.Entry(Original.Number);
-        if (Trophy != _magic.Trophy)
-        {
-            entry[Layout.HistoryOffset - 0x20] = Trophy;
-            ranges.Add((start + Layout.HistoryOffset - 0x20, 1));
-        }
         if (!MemoryChanged) return;
+        int start = SaveLayout.Entry(Original.Number);
         int offset = Layout.PlayerOffset + SpellState.Offset;
         var block = entry.Slice(offset, 0x74);
         for (int i = 0; i < 14; i++)
@@ -164,7 +155,7 @@ public sealed partial class CharacterEditPreview
     {
         if (!SpellsChanged) return;
         var result = SpellState.Read(entry, layout, V260Goods.Read(entry, layout));
-        if (result.Error != null || result.Trophy != Trophy || result.Active != ActiveSpell
+        if (result.Error != null || result.Active != ActiveSpell
             || !result.Original.SequenceEqual(Memorized))
             throw new InvalidDataException("Saved spells differ from the reviewed selection.");
     }

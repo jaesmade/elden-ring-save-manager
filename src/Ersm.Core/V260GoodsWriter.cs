@@ -14,10 +14,17 @@ internal sealed partial class V260Goods
         uint order = _state!.Order;
         WriteBag(entry, start, _state.Held, false, ref order, ranges, handles);
         WriteBag(entry, start, _state.Stored, true, ref order, ranges, []);
+        WriteSpiritLinks(entry, layout, start, ranges);
+        if (Trophies != SavedTrophies)
+        {
+            int offset = layout.HistoryOffset - 0x20;
+            WriteUInt16LittleEndian(entry[offset..], Trophies);
+            ranges.Add((start + offset, 2));
+        }
 
         // An item added in both places still has just one history and refill record.
         var additions = Inventory.Where(s => s.OriginalQuantity == 0).DistinctBy(s => s.Item.Id).ToArray();
-        var newHistory = additions.Select(s => s.HistoryId).Union(gear.Acquisitions).Except(_state.History).ToArray();
+        var newHistory = Acquisitions().Union(gear.Acquisitions).Except(_state.History).ToArray();
         if (newHistory.Length != 0)
         {
             int offset = layout.HistoryOffset;
@@ -40,7 +47,7 @@ internal sealed partial class V260Goods
             ranges.Add((start + offset + 8 + first * 8, (count - first) * 8));
         }
 
-        var missing = additions.Where(s => !Spell.All.ContainsKey(s.Item.Id) && !_state.Refills.ContainsKey(s.HistoryId))
+        var missing = additions.Where(s => s.Regular && !_state.Refills.ContainsKey(s.HistoryId))
             .OrderBy(s => s.HistoryId).ToArray();
         if (missing.Length == 0) return 0;
 
@@ -64,14 +71,20 @@ internal sealed partial class V260Goods
     private void WriteBag(Span<byte> entry, int start, Bag bag, bool stored, ref uint order,
         List<(int Start, int Length)> ranges, uint[] handles)
     {
-        var changes = _rows.Where(r => r.Stack.Stored == stored && r.Stack.Quantity != r.Stack.OriginalQuantity);
+        var changes = _rows.Where(r => r.Stack.Stored == stored && r.Stack.Changed);
         var removed = new HashSet<int>();
         var additions = new List<(uint Handle, int Quantity)>();
         foreach (uint handle in handles) additions.Add((handle, 1));
         foreach (var row in changes)
         {
-            if (row.Index < 0) additions.Add((GoodsHandle | (uint)row.Stack.Item.Id, row.Stack.Quantity));
+            if (row.Index < 0) additions.Add((GoodsHandle | row.Stack.GoodsId, row.Stack.Quantity));
             else if (row.Stack.Quantity == 0) removed.Add(row.Index);
+            else if (row.Stack.IsSpirit)
+            {
+                int offset = bag.Record(row.Index);
+                WriteUInt32LittleEndian(entry[offset..], GoodsHandle | row.Stack.GoodsId);
+                ranges.Add((start + offset, 4));
+            }
             else
             {
                 int offset = bag.Record(row.Index) + 4;
@@ -121,11 +134,13 @@ internal sealed partial class V260Goods
         var handles = gear.HeldAdditions;
         if (Changes == 0 && handles.Length == 0 && !gear.Acquisitions.Any()) return;
         var after = Read(entry, layout);
-        var expected = Inventory.Where(s => s.Quantity > 0).Select(s => s with { OriginalQuantity = s.Quantity });
-        if (after._state == null || !expected.SequenceEqual(after.Inventory))
+        var expected = Inventory.Where(s => s.Quantity > 0)
+            .Select(s => s with { OriginalQuantity = s.Quantity, OriginalLevel = s.Level });
+        if (after._state == null || after.SavedTrophies != Trophies || !expected.SequenceEqual(after.Inventory))
             throw new InvalidDataException("The inventory differs from the reviewed stacks.");
         var history = new HashSet<uint>(_state!.History);
         history.UnionWith(gear.Acquisitions);
+        history.UnionWith(Acquisitions());
         for (int i = 0; i < handles.Length; i++)
         {
             int offset = after._state.Held.Record(_state.Held.Free[i]);
@@ -135,8 +150,7 @@ internal sealed partial class V260Goods
         var refills = new Dictionary<uint, uint>(_state.Refills);
         foreach (var stack in Inventory.Where(s => s.OriginalQuantity == 0))
         {
-            history.Add(stack.HistoryId);
-            if (!Spell.All.ContainsKey(stack.Item.Id))
+            if (stack.Regular)
                 refills.TryAdd(stack.HistoryId, stack.Item.AutoRefill ? 1u : 0u);
         }
         if (!history.SetEquals(after._state.History) || refills.Count != after._state.Refills.Count ||

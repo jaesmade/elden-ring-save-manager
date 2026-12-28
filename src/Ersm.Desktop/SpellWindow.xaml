@@ -5,42 +5,7 @@
         WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Theme.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <Style TargetType="ListBox">
-                <Setter Property="Background" Value="#171D1E"/>
-                <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
-                <Setter Property="Foreground" Value="{StaticResource Light}"/>
-                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            </Style>
-            <Style TargetType="ListBoxItem">
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ListBoxItem">
-                            <Border x:Name="Row" Padding="11,8" Background="Transparent"
-                                    BorderBrush="{StaticResource Line}" BorderThickness="2,0,0,1">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Row" Property="Background" Value="#242C2C"/>
-                                </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="Row" Property="Background" Value="#393229"/>
-                                    <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Gold}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-        </ResourceDictionary>
+        <ResourceDictionary Source="CatalogRows.xaml"/>
     </Window.Resources>
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top">

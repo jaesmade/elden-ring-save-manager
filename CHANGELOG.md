@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Add and upgrade Spirit Ashes
+
+- Added 84 searchable summons with independent +0 to +10 levels in carried inventory and storage. Upgrades preserve verified quick-item and pouch assignments.
+- Added an undoable batch for the six legendary ashes. The batch skips owned copies in either location. Spell and Spirit Ash acquisitions now update their shared collection record together.
+- Added generated-save and desktop tests. In-game validation and Steam achievement behavior remain pending.
+
 ### 2026-12-28 · Add and edit spells
 
 - Added 84 sorceries and 129 incantations, including all seven legendary spells. Add individual copies or collect the missing legendary spells in one undoable action.
