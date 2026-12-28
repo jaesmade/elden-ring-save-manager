@@ -19,7 +19,7 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <TextBlock Foreground="{StaticResource Muted}" Margin="0,6,0,16" TextWrapping="Wrap"
-                       Text="Add gear or select a piece to edit its slot, upgrade, Ash of War or armor variant. Stored gear stays in the chest."/>
+                       Text="Add gear, change equipment slots, customize weapons or replace talismans. Stored gear stays in the chest."/>
             <DockPanel Margin="0,0,0,14">
                 <ComboBox x:Name="View" Style="{StaticResource Picker}" SelectedIndex="0" Width="187"
                           Margin="0,0,12,0" AutomationProperties.Name="Equipment view">
@@ -30,6 +30,7 @@
                     <ComboBoxItem Content="Ammunition"/>
                     <ComboBoxItem Content="Storage"/>
                     <ComboBoxItem Content="Review changes"/>
+                    <ComboBoxItem Content="Talismans"/>
                 </ComboBox>
                 <Button x:Name="AddGear" DockPanel.Dock="Right" Content="Add gear…" Margin="10,0,0,0" Padding="14,6"
                         Click="AddItem" Background="{StaticResource Gold}" Foreground="#211D15"/>
@@ -151,6 +152,10 @@
                             </DockPanel>
                             <TextBlock x:Name="Destination" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
+                        <WrapPanel x:Name="TalismanPanel" Margin="0,8,0,0">
+                            <Button x:Name="Replace" Content="Replace talisman…" Click="ReplaceTalisman" Margin="0,6,10,0"/>
+                            <Button x:Name="Unequip" Content="Unequip" Click="UnequipTalisman" Margin="0,6,0,0"/>
+                        </WrapPanel>
                         <StackPanel x:Name="UpgradePanel" Margin="0,14,0,0">
                             <TextBlock x:Name="UpgradeLabel" Style="{StaticResource Label}" Margin="0,0,0,6"/>
                             <DockPanel>

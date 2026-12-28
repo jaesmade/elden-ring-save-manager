@@ -5,6 +5,11 @@ namespace Ersm.Core;
 public sealed record EquipmentPiece
 {
     public uint Handle { get; internal init; }
+    // Talismans use the same direct handle in both bags. Keep selection
+    // stable by physical position, even when replacing the item in place.
+    public uint EditKey => Kind == EquipmentKind.Talisman
+        ? 0xD0000000u | (Stored ? 0x10000u : 0) | (uint)Index : Handle;
+    public uint Quantity { get; internal init; } = 1;
     public int Index { get; internal init; }
     public bool Stored { get; internal init; }
     public EquipmentKind Kind { get; internal init; }
@@ -19,6 +24,7 @@ public sealed record EquipmentPiece
     public string Location => Slot?.Label() ?? (Stored ? "Storage" : "Carried");
     public string OriginalLocation => OriginalSlot?.Label() ?? (Stored ? "Storage" : "Carried");
     public bool Added { get; internal init; }
+    internal bool NewRecord => Added && Kind != EquipmentKind.Talisman;
     public uint AshId { get; internal init; }
     public string AshName => Infusions.Name(AshId);
     public string Affinity => Kind == EquipmentKind.Hand ? Infusions.Affinity(Id) : "Standard";
@@ -64,32 +70,38 @@ public sealed partial class EquipmentDraft
         get
         {
             var owned = Pieces.Where(p => p.Kind == EquipmentKind.Hand).Select(p => p.Id / 10000 * 10000).ToHashSet();
-            return Catalog.Where(o => o.IsLegendary && !owned.Contains(o.Id)).ToArray();
+            return Catalog.Where(o => o.Kind == EquipmentKind.Hand && o.IsLegendary && !owned.Contains(o.Id)).ToArray();
         }
     }
 
     public int Peak => Pieces.Where(p => p.MaxUpgrade > 0 && p.TaggedId != p.OriginalId)
         .Select(p => p.MaxUpgrade == 10 ? p.Upgrade * 5 / 2 : p.Upgrade).Append(SavedPeak).Max();
     internal IEnumerable<uint> Acquisitions => Pieces
-        .Where(p => p.Added || (p.TaggedId != p.OriginalId && p.TaggedId >> 28 == 1))
+        .Where(p => p.Added || (p.TaggedId != p.OriginalId && p.TaggedId >> 28 is 1 or 2))
         .Select(p => p.Kind == EquipmentKind.Hand ? p.Id / 10000 * 10000 : p.TaggedId)
         .Concat(Pieces.Where(p => p.NewAsh).Select(p => 0x80000000 | p.AshId));
     internal uint[] HeldAdditions => Pieces.Where(p => p.Added).Select(p => p.Handle)
         .Concat(Pieces.Where(p => p.ReleasesAsh).Select(p => p.OriginalGem)).ToArray();
-    internal int Growth => Pieces.Where(p => p.Added).Sum(p => p.Kind == EquipmentKind.Hand ? 13 : 8);
+    internal int Growth => Pieces.Where(p => p.NewRecord).Sum(p => p.Kind == EquipmentKind.Hand ? 13 : 8);
 
     internal EquipmentExpansion? Expansion(CharacterLayout layout, int refillGrowth) =>
-        _pieces.Any(p => p.Added || p.NewAsh) ? new(_pool!, _pieces, layout, refillGrowth) : null;
+        _pieces.Any(p => p.NewRecord || p.NewAsh) ? new(_pool!, _pieces, layout, refillGrowth) : null;
 
     private EquipmentDraft(EquipmentPiece[] pieces, int peak, int talismanSlots, EquipmentPool? pool, string? error = null)
     {
         _pool = pool;
         LegendaryBits = SavedLegendaryBits;
-        int next = pieces.Count(p => p.Added);
+        TalismanBits = SavedTalismanBits;
+        int next = pieces.Count(p => p.NewRecord);
         for (int i = 0; i < pieces.Length; i++)
         {
             var p = pieces[i];
-            if (p.Added) LegendaryBits |= EquipmentCatalog.LegendaryBit(p.TaggedId);
+            if (p.Kind == EquipmentKind.Talisman)
+            {
+                if (p.Added || p.OriginalId != p.TaggedId)
+                    TalismanBits |= (byte)EquipmentCatalog.LegendaryBit(p.TaggedId);
+            }
+            else if (p.Added) LegendaryBits |= EquipmentCatalog.LegendaryBit(p.TaggedId);
             uint link = p.NewAsh ? pool!.Next(next++, 0xC0000000) : p.AshId == 0 ? 0 : p.OriginalGem;
             if (p.GemHandle != link) pieces[i] = p with { GemHandle = link };
         }
@@ -103,18 +115,19 @@ public sealed partial class EquipmentDraft
     public IReadOnlyList<EquipmentSlot> CompatibleSlots(uint handle)
     {
         var piece = _pieces[Find(handle)];
-        // Reorder already equipped talismans without introducing or removing
-        // effects, or changing the number of unlocked slots.
-        if (piece.Stored || (piece.Kind == EquipmentKind.Talisman && piece.Slot == null)) return [];
+        if (piece.Stored) return [];
         return Enum.GetValues<EquipmentSlot>().Where(s => s.Kind() == piece.Kind
-            && (piece.Kind != EquipmentKind.Talisman || (int)s - 17 < _talismanSlots)).ToArray();
+            && (piece.Kind != EquipmentKind.Talisman || ((int)s - 17 < _talismanSlots
+                && (piece.Slot != null || CanWear(piece.Id, s))))).ToArray();
     }
 
     private int Find(uint handle)
     {
         if (Error != null) throw new InvalidDataException(Error);
-        int index = Array.FindIndex(_pieces, p => p.Handle == handle);
+        int index = Array.FindIndex(_pieces, p => p.EditKey == handle || p.Handle == handle);
         if (index < 0) throw new InvalidDataException("Choose a supported item owned by this character.");
+        if (handle >> 28 == 10 && Array.FindLastIndex(_pieces, p => p.Handle == handle) != index)
+            throw new InvalidDataException("Choose a specific talisman by inventory position.");
         return index;
     }
 
@@ -161,10 +174,14 @@ public sealed partial class EquipmentDraft
     {
         var option = Catalog.FirstOrDefault(p => p.Id == id)
             ?? throw new InvalidDataException("This equipment is not available for this character.");
+        bool talisman = option.Kind == EquipmentKind.Talisman;
+        if (talisman && Pieces.Any(p => !p.Stored && p.TaggedId == id))
+            throw new InvalidDataException("This talisman is already in carried inventory.");
         uint type = option.Kind == EquipmentKind.Hand ? 0x80000000u : 0x90000000u;
         var piece = new EquipmentPiece
         {
-            Handle = _pool!.Next(Pieces.Count(p => p.Added), type), Index = inventoryIndex, Kind = option.Kind,
+            Handle = talisman ? TalismanHandle(id) : _pool!.Next(Pieces.Count(p => p.NewRecord), type),
+            Index = inventoryIndex, Kind = option.Kind,
             OriginalId = id, TaggedId = id, MaxUpgrade = option.MaxUpgrade, Added = true
         };
         return new([.. _pieces, piece], SavedPeak, _talismanSlots, _pool);
@@ -192,6 +209,7 @@ public sealed partial class EquipmentDraft
     internal EquipmentDraft Reset() => Changes == 0 ? this :
         new(_pieces.Where(p => !p.Added).Select(p => p with
         {
+            Handle = p.Kind == EquipmentKind.Talisman ? TalismanHandle(p.OriginalId) : p.Handle,
             Slot = p.OriginalSlot, TaggedId = p.OriginalId, AshId = p.OriginalAshId
         }).ToArray(), SavedPeak, _talismanSlots, _pool);
 }

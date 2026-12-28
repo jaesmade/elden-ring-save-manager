@@ -58,13 +58,12 @@ public readonly record struct Vital(int Current, int Maximum, int Base)
 {
     internal bool Valid => Current >= 0 && Current <= Maximum && Maximum > 0 && Base > 0;
 
-    internal Vital Adjust(string attribute, int previousBase, int newBase, bool crimsonAmber = false)
+    internal Vital Adjust(string attribute, int previousBase, int newBase, decimal before = 1m, decimal after = 1m)
     {
-        if (previousBase == newBase) return this;
-        int percent = crimsonAmber ? 106 : 100;
-        if (Base != previousBase || Maximum != previousBase * percent / 100)
+        if (previousBase == newBase && before == after) return this;
+        if (Base != previousBase || Maximum != (int)(previousBase * before))
             throw new InvalidDataException($"Remove effects that modify {attribute} or its bar, save in game and try again.");
-        int max = newBase * percent / 100;
+        int max = (int)(newBase * after);
         // Keep a full bar full. Never refill a partially depleted bar.
         return new(Current == Maximum ? max : Math.Min(Current, max), max, newBase);
     }
@@ -75,15 +74,24 @@ public sealed record CharacterStats(StartingClass Origin, CharacterAttributes At
 {
     public int Level => Attributes.Level;
 
-    internal CharacterStats Allocate(CharacterAttributes next)
+    internal TalismanEffects Effects { get; init; } = CrimsonAmber ? TalismanEffects.None.With(1000) : TalismanEffects.None;
+
+    internal CharacterStats Allocate(CharacterAttributes next) => Allocate(next, Effects);
+
+    internal CharacterStats Allocate(CharacterAttributes next, TalismanEffects effects)
     {
         if (next.Error(Origin) is string error) throw new InvalidDataException(error);
         return this with
         {
             Attributes = next,
-            Hp = Hp.Adjust("Vigor", Health(Attributes.Vigor), Health(next.Vigor), CrimsonAmber),
-            Fp = Fp.Adjust("Mind", Focus(Attributes.Mind), Focus(next.Mind)),
-            Stamina = Stamina.Adjust("Endurance", Energy(Attributes.Endurance), Energy(next.Endurance))
+            CrimsonAmber = effects.CrimsonAmber,
+            Effects = effects,
+            Hp = Hp.Adjust("Vigor", Health(Math.Min(99, Attributes.Vigor + Effects.Vigor)),
+                Health(Math.Min(99, next.Vigor + effects.Vigor)), Effects.Hp, effects.Hp),
+            Fp = Fp.Adjust("Mind", Focus(Math.Min(99, Attributes.Mind + Effects.Mind)),
+                Focus(Math.Min(99, next.Mind + effects.Mind)), Effects.Fp, effects.Fp),
+            Stamina = Stamina.Adjust("Endurance", Energy(Math.Min(99, Attributes.Endurance + Effects.Endurance)),
+                Energy(Math.Min(99, next.Endurance + effects.Endurance)), Effects.Stamina, effects.Stamina)
         };
     }
 

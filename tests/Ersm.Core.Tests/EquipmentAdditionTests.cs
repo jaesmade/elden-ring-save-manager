@@ -204,7 +204,7 @@ public sealed class EquipmentAdditionTests : EditorFixture
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, BloodySlash, "Cold"));
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, 0, "Heavy"));
         Assert.Throws<InvalidDataException>(() => draft.WithAshOfWar(katana.Handle, 999999, "Standard"));
-        foreach (uint id in new uint[] { 110000, 9000001, 50000000, 0x10000000 | 10000, 0x20000000 | 1000 })
+        foreach (uint id in new uint[] { 110000, 9000001, 50000000, 0x10000000 | 10000, 0x20000000 | 6100 })
             Assert.Throws<InvalidDataException>(() => draft.WithNewEquipment(id));
         Save.Bytes.AsSpan(Start + draft.Layout.OwnerOffset + 0x28, 4).Clear();
         var noDlc = Reload();
@@ -237,7 +237,8 @@ public sealed class EquipmentAdditionTests : EditorFixture
         var names = new HashSet<uint>();
         var catalog = draft.Equipment.Catalog;
         Assert.Equal(487, catalog.Count(i => i.Kind == EquipmentKind.Hand));
-        Assert.Equal(720, catalog.Count(i => i.Kind != EquipmentKind.Hand));
+        Assert.Equal(720, catalog.Count(i => i.Kind is not (EquipmentKind.Hand or EquipmentKind.Talisman)));
+        Assert.Equal(154, catalog.Count(i => i.Kind == EquipmentKind.Talisman));
         foreach (var option in catalog)
         {
             draft = draft.WithNewEquipment(option.Id);
@@ -256,7 +257,8 @@ public sealed class EquipmentAdditionTests : EditorFixture
         var pieces = loaded.Equipment.Pieces;
         Assert.Equal(catalog.Count + 116 + 10, pieces.Count);
         Assert.Equal(116, pieces.Count(p => p.AshId != 0));
-        Assert.Equal(pieces.Count, pieces.Select(p => p.Handle & 0xFFFF).Distinct().Count());
+        var records = pieces.Where(p => p.Kind != EquipmentKind.Talisman).ToArray();
+        Assert.Equal(records.Length, records.Select(p => p.Handle & 0xFFFF).Distinct().Count());
     }
 
     [Fact]

@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Add and edit talismans
+
+- Added 115 base-game talismans and 39 expansion talismans. Add a carried copy, replace a single carried or stored copy, equip, swap or unequip in unlocked slots.
+- Added all eight legendary talismans with a separate progress count and an undoable **Add missing** action. Existing copies in storage count toward ownership.
+- Added checks for conflicting variants, occupied extra spell slots, duplicates and resource bars. Tested combined exports and the desktop controls using generated characters. In-game results and Steam achievement behavior remain unverified.
+
 ### 2026-12-28 · Add legendary armaments
 
 - Added all nine legendary armaments to the gear picker, bringing the full weapon and shield catalogue to 487. Add one copy or complete the set in one undoable action. The batch skips owned and pending copies, including upgraded and stored weapons.

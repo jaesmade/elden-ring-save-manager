@@ -211,7 +211,7 @@ public partial class TransferWindow : Window
             var gear = preview.Equipment;
             EquipmentSummary.Text = gear.Error ?? (gear.Changes switch
             {
-                0 => "Add gear, change Ashes of War or upgrade weapons",
+                0 => "Edit weapons, armor, Ashes of War or talismans",
                 1 => "1 item changed",
                 int n => $"{n} items changed"
             });
@@ -255,7 +255,7 @@ public partial class TransferWindow : Window
             }
             if (name != slot.Name) draft = draft.WithName(name);
             string summary = draft.NameChanged ? $"Rename {slot.Name} to {name} in slot {slot.Number}." : $"Slot {slot.Number} · {name}";
-            if (draft.StatsChanged)
+            if (draft.OriginalStats?.Attributes != draft.ProposedStats?.Attributes)
             {
                 summary += draft.Original.Character!.Level == draft.Proposed.Character!.Level
                     ? $"   Reallocate attributes at level {slot.Level}."
@@ -269,6 +269,8 @@ public partial class TransferWindow : Window
             if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
             if (gear.LegendaryCount > gear.SavedLegendaryCount)
                 summary += $"   Legendary armaments {gear.SavedLegendaryCount} → {gear.LegendaryCount}/9";
+            if (gear.LegendaryTalismanCount > gear.SavedLegendaryTalismanCount)
+                summary += $"   Legendary talismans {gear.SavedLegendaryTalismanCount} → {gear.LegendaryTalismanCount}/8";
             if (gear.Peak > gear.SavedPeak) summary += $"   Matchmaking weapon level {gear.SavedPeak} → {gear.Peak}";
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),

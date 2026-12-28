@@ -42,11 +42,10 @@ internal static class V260Stats
         var fp = ReadBar(player[0x14..]);
         var stamina = ReadBar(player[0x24..]);
         if (!hp.Valid || !fp.Valid || !stamina.Valid) return null;
-        bool amber = false;
+        var effects = TalismanEffects.None;
         for (int i = 17; i <= 20; i++)
-            if (ReadUInt32LittleEndian(player[(0x2F4 + i * 4)..]) == V260Keepsake.FromCode(1).ItemId)
-                amber = true;
-        return new(origin, attributes, hp, fp, stamina, amber);
+            effects = effects.With(ReadUInt32LittleEndian(player[(0x2F4 + i * 4)..]));
+        return new(origin, attributes, hp, fp, stamina, effects.CrimsonAmber) { Effects = effects };
 
         static Vital ReadBar(ReadOnlySpan<byte> field) => new(ReadInt32LittleEndian(field),
             ReadInt32LittleEndian(field[4..]), ReadInt32LittleEndian(field[8..]));
@@ -58,7 +57,7 @@ internal static class V260Stats
         var layout = preview.Layout;
         var original = preview.OriginalStats!;
         var next = preview.ProposedStats!;
-        if (Read(entry, profile, layout) != original || original.Allocate(next.Attributes) != next)
+        if (Read(entry, profile, layout) != original || original.Allocate(next.Attributes, next.Effects) != next)
             throw new InvalidDataException("The character attributes differ from the reviewed edit.");
 
         int slot = preview.Original.Number;

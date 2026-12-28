@@ -13,8 +13,8 @@
     </Window.Resources>
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Add gear" FontFamily="Georgia" FontSize="24" Foreground="{StaticResource Gold}"/>
-            <TextBlock Foreground="{StaticResource Muted}" Margin="0,6,0,14" TextWrapping="Wrap"
+            <TextBlock x:Name="Heading" Text="Add gear" FontFamily="Georgia" FontSize="24" Foreground="{StaticResource Gold}"/>
+            <TextBlock x:Name="Instructions" Foreground="{StaticResource Muted}" Margin="0,6,0,14" TextWrapping="Wrap"
                        Text="Add a new copy to carried inventory. Choose a slot or upgrade it in Equipment."/>
             <DockPanel Margin="0,0,0,14">
                 <ComboBox x:Name="Category" Style="{StaticResource Picker}" Width="195" SelectedIndex="0"
@@ -26,12 +26,14 @@
                     <ComboBoxItem Content="Arms"/>
                     <ComboBoxItem Content="Legs"/>
                     <ComboBoxItem x:Name="Legendary" Content="Legendary armaments"/>
+                    <ComboBoxItem Content="Talismans"/>
+                    <ComboBoxItem x:Name="LegendaryTalismans" Content="Legendary talismans"/>
                 </ComboBox>
                 <Grid>
                     <TextBox x:Name="Search" Background="#242B2B" BorderBrush="#515A58" Padding="9,4"
                              Foreground="{StaticResource Light}" CaretBrush="{StaticResource Light}" VerticalContentAlignment="Center"
                              AutomationProperties.Name="Search gear by name or ID"/>
-                    <TextBlock Text="Search by name, ID or expansion" Foreground="{StaticResource Muted}" Margin="10,0"
+                    <TextBlock x:Name="SearchHint" Text="Search by name, ID or expansion" Foreground="{StaticResource Muted}" Margin="10,0"
                                VerticalAlignment="Center" IsHitTestVisible="False">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -55,11 +57,11 @@
         </DockPanel>
         <DockPanel x:Name="LegendaryNotice" DockPanel.Dock="Bottom" Margin="0,12,0,0" Visibility="Collapsed">
             <Button DockPanel.Dock="Right" x:Name="AddMissing" Click="AcceptMissing" VerticalAlignment="Center"
-                    Margin="12,0,0,0" ToolTip="Add one of each missing armament. Skips carried, stored and pending copies."/>
+                    Margin="12,0,0,0" ToolTip="Add the missing items in this set. Skips carried, stored and pending copies."/>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="Progress" Foreground="{StaticResource Gold}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock Foreground="{StaticResource Muted}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"
-                           Text="Adding these weapons records them for this character. Steam achievement unlocks are unverified."/>
+                           Text="Acquisitions are recorded for this character. Steam achievement unlocks are unverified."/>
             </StackPanel>
         </DockPanel>
         <Grid>
@@ -96,7 +98,7 @@
                                        Foreground="{StaticResource Gold}" Margin="10,0,8,0"/>
                             <StackPanel>
                                 <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" Margin="0,3,0,0" FontSize="12"/>
+                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
                     </DataTemplate>

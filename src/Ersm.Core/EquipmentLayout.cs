@@ -104,14 +104,14 @@ public sealed partial class EquipmentDraft
                         if ((tag >> 28) != (handle >> 28) - 8)
                             throw new InvalidDataException("Equipment handle and item types disagree.");
                     }
-                    else if (handle >> 28 == 10 && equipped != null)
+                    else if (handle >> 28 == 10)
                         tag = 0x20000000 | (handle & 0x0FFFFFFF);
                     else continue;
 
                     var item = EquipmentCatalog.Find(tag);
                     if (item == null) continue;
                     uint quantity = ReadUInt32LittleEndian(row[4..]);
-                    if (quantity == 0 || (quantity != 1 && item.Kind is not (EquipmentKind.Arrow or EquipmentKind.Bolt)))
+                    if (quantity == 0 || (quantity != 1 && item.Kind is not (EquipmentKind.Arrow or EquipmentKind.Bolt or EquipmentKind.Talisman)))
                         throw new InvalidDataException("Unexpected equipment quantity.");
                     uint gem = 0, ash = 0;
                     if (item.Kind == EquipmentKind.Hand)
@@ -133,7 +133,8 @@ public sealed partial class EquipmentDraft
                     else if (item.Id != tag) continue;
                     var piece = new EquipmentPiece
                     {
-                        Index = index, Stored = stored, Kind = item.Kind, Handle = handle, OriginalId = tag, TaggedId = tag,
+                        Index = index, Stored = stored, Kind = item.Kind, Handle = handle, Quantity = quantity,
+                        OriginalId = tag, TaggedId = tag,
                         RecordOffset = record, OriginalSlot = equipped, Slot = equipped, MaxUpgrade = item.Limit,
                         OriginalGem = gem, GemHandle = gem, AshId = ash, OriginalAshId = ash
                     };
@@ -170,6 +171,18 @@ public sealed partial class EquipmentDraft
         int start = Entry(slot);
         foreach (var item in Pieces.Where(p => !p.Added))
         {
+            if (item.Kind == EquipmentKind.Talisman)
+            {
+                if (item.OriginalId != item.TaggedId)
+                {
+                    int bag = item.Stored ? layout.StorageOffset : layout.PlayerOffset + V260Inventory.InventoryCount;
+                    int offset = bag + 4 + 12 * (item.Index - (item.Stored ? 0x80 : 0x180));
+                    if (ReadUInt32LittleEndian(entry[offset..]) != TalismanHandle(item.OriginalId))
+                        throw new InvalidDataException("The talisman inventory entry changed.");
+                    Put(entry, start, offset, item.Handle);
+                }
+                continue;
+            }
             if (item.OriginalId != item.TaggedId)
                 Put(entry, start, item.RecordOffset + 4, item.TaggedId);
             if (item.OriginalGem != item.GemHandle)
@@ -187,11 +200,16 @@ public sealed partial class EquipmentDraft
             WriteUInt16LittleEndian(entry[offset..], LegendaryBits);
             ranges.Add((start + offset, sizeof(ushort)));
         }
+        if (TalismanBits != SavedTalismanBits)
+        {
+            entry[layout.LegendaryTalismansOffset] = TalismanBits;
+            ranges.Add((start + layout.LegendaryTalismansOffset, 1));
+        }
         foreach (var target in Enum.GetValues<EquipmentSlot>())
         {
             var old = Pieces.SingleOrDefault(p => p.OriginalSlot == target);
             var next = Pieces.SingleOrDefault(p => p.Slot == target);
-            if (old?.Handle == next?.Handle && old?.OriginalId == next?.TaggedId) continue;
+            if (old?.Index == next?.Index && old?.OriginalId == next?.TaggedId) continue;
             int word = (int)target * 4;
             Put(entry, start, layout.PlayerOffset + Indices + word, next == null ? Empty : (uint)next.Index);
             Put(entry, start, layout.PlayerOffset + Handles + word, next?.Handle ?? 0);
@@ -222,8 +240,8 @@ public sealed partial class EquipmentDraft
         var expected = new List<EquipmentPiece>();
         foreach (var piece in Pieces)
         {
-            int offset = piece.Added ? position : expansion?.Translate(piece.RecordOffset) ?? piece.RecordOffset;
-            if (piece.Added) position += piece.Kind == EquipmentKind.Hand ? 21 : 16;
+            int offset = piece.NewRecord ? position : expansion?.Translate(piece.RecordOffset) ?? piece.RecordOffset;
+            if (piece.NewRecord) position += piece.Kind == EquipmentKind.Hand ? 21 : 16;
             expected.Add(piece with
             {
                 OriginalId = piece.TaggedId, OriginalSlot = piece.Slot, RecordOffset = offset, Added = false,
@@ -231,7 +249,8 @@ public sealed partial class EquipmentDraft
             });
         }
         if (result.Error != null || result.SavedPeak != Peak || result.SavedLegendaryBits != LegendaryBits ||
-            !result.Pieces.OrderBy(p => p.Handle).SequenceEqual(expected.OrderBy(p => p.Handle)))
+            result.SavedTalismanBits != TalismanBits ||
+            !result.Pieces.OrderBy(p => p.EditKey).SequenceEqual(expected.OrderBy(p => p.EditKey)))
             throw new InvalidDataException("The saved equipment differs from the reviewed loadout.");
     }
 }

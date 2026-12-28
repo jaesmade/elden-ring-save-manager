@@ -118,14 +118,16 @@ internal static class EquipmentSmoke
         if (export.IsEnabled) throw new InvalidOperationException("A reset left changes behind.");
         Edit(dialog =>
         {
-            void Add(string query, int category, string expected, int? missing = null)
+            void Add(string query, int category, string expected, int? missing = null, bool replace = false)
             {
                 var select = dialog.Dispatcher.InvokeAsync(() =>
                 {
                     var picker = Application.Current.Windows.OfType<AddGearWindow>().Single();
                     try
                     {
-                        ((ComboBox)picker.FindName("Category")).SelectedIndex = category;
+                        var type = (ComboBox)picker.FindName("Category");
+                        if (replace && type.IsVisible) throw new InvalidOperationException("Replacement allowed non-talismans.");
+                        if (!replace) type.SelectedIndex = category;
                         var search = (TextBox)picker.FindName("Search");
                         search.Text = "no such equipment";
                         var bulk = (Button)picker.FindName("AddMissing");
@@ -137,7 +139,8 @@ internal static class EquipmentSmoke
                             throw new InvalidOperationException("Wrong legendary collection notice.");
                         if (missing is int count)
                         {
-                            if (((ListBox)picker.FindName("Choices")).Items.Count != 9 || !bulk.IsVisible ||
+                            int total = category == 8 ? 8 : 9;
+                            if (((ListBox)picker.FindName("Choices")).Items.Count != total || !bulk.IsVisible ||
                                 bulk.IsEnabled != (count > 0) || (count > 0 && !Equals(bulk.Content, $"Add missing ({count})")))
                                 throw new InvalidOperationException("Incorrect missing legendary armament count.");
                             if (count > 0) Click(picker, "AddMissing");
@@ -149,7 +152,7 @@ internal static class EquipmentSmoke
                     }
                     finally { if (picker.IsVisible) picker.Close(); }
                 }, DispatcherPriority.ContextIdle);
-                Click(dialog, "AddGear");
+                Click(dialog, replace ? "Replace" : "AddGear");
                 if (!select.Task.IsCompleted) throw new InvalidOperationException("No gear picker.");
                 select.Task.GetAwaiter().GetResult();
             }
@@ -164,8 +167,27 @@ internal static class EquipmentSmoke
                 throw new InvalidOperationException("Undo did not restore the single legendary addition.");
             Click(dialog, "UndoGear");
             if (dialog.Draft.Equipment.Changes != 0) throw new InvalidOperationException("Undo left legendary gear.");
-            Add("Uchigatana", 1, "Uchigatana");
             var list = (ListBox)dialog.FindName("Pieces");
+            Add("Erdtree's Favor +2", 7, "Erdtree's Favor +2");
+            Click(dialog, "Equip");
+            if (dialog.Draft.ProposedStats?.Hp.Maximum != 542)
+                throw new InvalidOperationException("Talisman bonus missing.");
+            Add("Radagon Icon", 7, "Radagon Icon", replace: true);
+            if (list.SelectedItem is not EquipmentPiece { Id: 3070, Slot: EquipmentSlot.Talisman1 }
+                || dialog.Draft.ProposedStats?.Hp.Maximum != 522 || dialog.Draft.Equipment.LegendaryTalismanCount != 1)
+                throw new InvalidOperationException("Replacement lost selection or kept the previous bonus.");
+            Click(dialog, "Unequip");
+            if (list.SelectedItem is not EquipmentPiece { Id: 3070, Slot: null })
+                throw new InvalidOperationException("Unequip lost the talisman.");
+            Add("", 8, "Dragoncrest Greatshield Talisman", 7);
+            Add("", 8, "Dragoncrest Greatshield Talisman", 0);
+            ((ComboBox)dialog.FindName("View")).SelectedIndex = 7;
+            if (list.Items.Count != 8 || dialog.Draft.Equipment.LegendaryTalismanCount != 8)
+                throw new InvalidOperationException("Missing talismans in the owned view.");
+            Click(dialog, "UndoGear");
+            if (list.Items.Count != 1) throw new InvalidOperationException("Undo did not reverse the batch.");
+            Click(dialog, "ResetGear");
+            Add("Uchigatana", 1, "Uchigatana");
             var target = (ComboBox)dialog.FindName("Target");
             var skill = (ComboBox)dialog.FindName("Skill");
             var affinity = (ComboBox)dialog.FindName("Affinity");
@@ -192,12 +214,15 @@ internal static class EquipmentSmoke
             if (dialog.Draft.Equipment.Changes != 4 || dialog.Draft.Equipment.Pieces.Count(p => p.Added) != 2)
                 throw new InvalidOperationException("The review lost new or displaced items.");
             Add("", 6, "Bolt of Gransax", 9);
+            Add("", 8, "Dragoncrest Greatshield Talisman", 8);
             Click(dialog, "Review");
-            if (list.Items.Count != 13 || !((TextBlock)dialog.FindName("Feedback")).Text.Contains("0 → 9/9"))
+            var feedback = ((TextBlock)dialog.FindName("Feedback")).Text;
+            if (list.Items.Count != 21 || !feedback.Contains("0 → 9/9") || !feedback.Contains("0 → 8/8"))
                 throw new InvalidOperationException("The equipment review is missing the collection change.");
             Click(dialog, "Apply");
         });
-        if (!export.IsEnabled || !((TextBlock)window.FindName("Status")).Text.Contains("Legendary armaments 0 → 9/9"))
+        var status = ((TextBlock)window.FindName("Status")).Text;
+        if (!export.IsEnabled || !status.Contains("Legendary armaments 0 → 9/9") || !status.Contains("Legendary talismans 0 → 8/8"))
             throw new InvalidOperationException("New gear or collection progress failed to reach the character draft.");
         Edit(dialog =>
         {
@@ -206,6 +231,6 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Pending additions survived a reset.");
         window.Close();
-        Console.WriteLine("Equipment additions, legendary armaments, Ashes, affinities, upgrades, swapping, alteration, review, undo and reset passed.");
+        Console.WriteLine("Equipment additions, talismans, both legendary sets, Ashes, affinities, upgrades, swapping, alteration, review, undo and reset passed.");
     }
 }

@@ -68,7 +68,13 @@ internal static class Infusions
         foreach (var item in EquipmentCatalog.All)
         {
             uint id = item.Id & 0x0FFFFFFF;
-            if (item.Kind is EquipmentKind.Arrow or EquipmentKind.Bolt or EquipmentKind.Talisman) continue;
+            if (item.Kind is EquipmentKind.Arrow or EquipmentKind.Bolt) continue;
+            if (item.Kind == EquipmentKind.Talisman)
+            {
+                if (id < 7000 || expansion)
+                    options.Add(new(item.Id, item.Name, item.Kind, 0, id < 7000 ? "Base game" : "Shadow of the Erdtree"));
+                continue;
+            }
             bool hand = item.Kind == EquipmentKind.Hand;
             if (hand ? id == 110000 : id < 40000) continue;
             bool edition = hand ? TarnishedWeapons.Contains(id) : id >= 5340000;

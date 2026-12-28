@@ -27,7 +27,7 @@ public partial class EquipmentWindow : Window
         MaxWidth = SystemParameters.WorkArea.Width;
         Draft = _original = preview;
         AddGear.IsEnabled = preview.InventoryError == null && Gear.Catalog.Count > 0;
-        AddGear.ToolTip = preview.InventoryError ?? "Add a weapon or armor piece to carried inventory";
+        AddGear.ToolTip = preview.InventoryError ?? "Add a weapon, armor piece or talisman to carried inventory";
         ToolTipService.SetShowOnDisabled(AddGear, true);
         Character.Text = $"Slot {preview.Original.Number:00}  ·  {preview.Original.Character!.Name}";
         View.SelectionChanged += (_, _) =>
@@ -58,7 +58,7 @@ public partial class EquipmentWindow : Window
 
     private void Filter(uint? focus = null)
     {
-        var selected = focus ?? Selected?.Handle;
+        var selected = focus ?? Selected?.EditKey;
         string query = Search.Text.Trim();
         var items = Gear.Pieces.Where(p => View.SelectedIndex switch
             {
@@ -68,6 +68,7 @@ public partial class EquipmentWindow : Window
                 4 => p.Kind is EquipmentKind.Arrow or EquipmentKind.Bolt,
                 5 => p.Stored,
                 6 => p.Changed,
+                7 => p.Kind == EquipmentKind.Talisman,
                 _ => true
             })
             .Where(p => query.Length == 0 || $"{p.Name} {p.OriginalName} {p.Location} {p.OriginalLocation} {p.Id} {p.AshName}"
@@ -76,7 +77,7 @@ public partial class EquipmentWindow : Window
             .ThenBy(p => p.Name).ToArray();
         _updating = true;
         Pieces.ItemsSource = items;
-        Pieces.SelectedItem = items.FirstOrDefault(p => p.Handle == selected) ?? items.FirstOrDefault();
+        Pieces.SelectedItem = items.FirstOrDefault(p => p.EditKey == selected) ?? items.FirstOrDefault();
         if (Selected != null) Pieces.ScrollIntoView(Selected);
         _updating = false;
         Count.Text = items.Length == 1 ? "1 ITEM" : $"{items.Length} ITEMS";
@@ -91,6 +92,8 @@ public partial class EquipmentWindow : Window
         Feedback.Text = Gear.Changes switch { 0 => "No equipment changes", 1 => "1 item changed", _ => $"{Gear.Changes} items changed" };
         if (Gear.LegendaryCount > Gear.SavedLegendaryCount)
             Feedback.Text += $"   ·   Legendary armaments {Gear.SavedLegendaryCount} → {Gear.LegendaryCount}/9";
+        if (Gear.LegendaryTalismanCount > Gear.SavedLegendaryTalismanCount)
+            Feedback.Text += $"   ·   Legendary talismans {Gear.SavedLegendaryTalismanCount} → {Gear.LegendaryTalismanCount}/8";
         Feedback.Text += Gear.Peak > Gear.SavedPeak
             ? $"   ·   Matchmaking weapon level {Gear.SavedPeak} → {Gear.Peak}. Lowering upgrades later won’t lower this peak."
             : $"   ·   Matchmaking weapon level {Gear.SavedPeak}";
@@ -103,7 +106,10 @@ public partial class EquipmentWindow : Window
         _updating = true;
         ItemName.Text = item.Name;
         Location.Text = $"{item.Location}   ·   Position {item.Index}";
-        var choices = Gear.CompatibleSlots(item.Handle).Select(s => new Choice(s)).ToArray();
+        var choices = Gear.CompatibleSlots(item.EditKey).Select(s => new Choice(s)).ToArray();
+        TalismanPanel.Visibility = item.Kind == EquipmentKind.Talisman ? Visibility.Visible : Visibility.Collapsed;
+        Replace.IsEnabled = item.Quantity == 1 && Draft.InventoryError == null;
+        Unequip.Visibility = item.Slot != null ? Visibility.Visible : Visibility.Collapsed;
         EquipPanel.Visibility = choices.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         Target.ItemsSource = choices;
         Target.SelectedItem = choices.FirstOrDefault(c => c.Slot == item.Slot) ?? choices.FirstOrDefault();
@@ -112,7 +118,7 @@ public partial class EquipmentWindow : Window
         Upgrade.ItemsSource = Enumerable.Range(0, item.MaxUpgrade + 1).Select(n => $"+{n}").ToArray();
         Upgrade.SelectedIndex = item.Upgrade;
         Max.IsEnabled = item.Upgrade != item.MaxUpgrade;
-        var skills = Gear.CompatibleSkills(item.Handle);
+        var skills = Gear.CompatibleSkills(item.EditKey);
         var current = skills.FirstOrDefault(s => s.Id == item.AshId);
         SkillPanel.Visibility = current == null ? Visibility.Collapsed : Visibility.Visible;
         Skill.ItemsSource = skills;
@@ -129,7 +135,10 @@ public partial class EquipmentWindow : Window
         Variant.Text = $"Switch to {item.Alternate}";
         Hint.Text = item.Kind switch
         {
-            EquipmentKind.Talisman => "Reorder equipped talismans within unlocked slots. Effects stay unchanged.",
+            EquipmentKind.Talisman when item.Quantity > 1 => $"Stack of {item.Quantity}. Only single talismans can be replaced.",
+            EquipmentKind.Talisman when item.Stored => "Replace this copy in storage or retrieve it in game to equip it.",
+            EquipmentKind.Talisman when choices.Length == 0 => "Unequip conflicting talismans before equipping this one.",
+            EquipmentKind.Talisman => "Only compatible, unlocked slots are shown. Check HP, FP and stamina in the character review.",
             EquipmentKind.Arrow or EquipmentKind.Bolt => "Slot changes keep the original ammunition count.",
             EquipmentKind.Hand when item.MaxUpgrade == 0 => "This item cannot be upgraded.",
             EquipmentKind.Hand when current == null => "This weapon has a fixed or unsupported skill.",
@@ -165,7 +174,7 @@ public partial class EquipmentWindow : Window
                 Search.Clear();
                 View.SelectedIndex = 1;
             }
-            Filter(adding ? Gear.Pieces.Last().Handle : null);
+            Filter(adding ? Gear.Pieces.Last().EditKey : null);
         }
         catch (InvalidDataException ex)
         {
@@ -179,7 +188,9 @@ public partial class EquipmentWindow : Window
     {
         var picker = new AddGearWindow(Gear) { Owner = this };
         if (picker.ShowDialog() != true) return;
-        if (picker.IncludeMissing)
+        if (picker.IncludeMissing && picker.Choice?.Kind == EquipmentKind.Talisman)
+            Edit(Draft.WithMissingLegendaryTalismans, adding: true);
+        else if (picker.IncludeMissing)
             Edit(Draft.WithMissingLegendaryArmaments, adding: true);
         else if (picker.Choice is { } choice)
             Edit(() => Draft.WithNewEquipment(choice.Id), adding: true);
@@ -195,7 +206,20 @@ public partial class EquipmentWindow : Window
     private void EquipItem(object sender, RoutedEventArgs e)
     {
         if (Selected is { } item && Target.SelectedItem is Choice target)
-            Edit(() => Draft.WithEquipped(item.Handle, target.Slot));
+            Edit(() => Draft.WithEquipped(item.EditKey, target.Slot));
+    }
+
+    private void UnequipTalisman(object sender, RoutedEventArgs e)
+    {
+        if (Selected is { } item) Edit(() => Draft.WithoutEquippedTalisman(item.EditKey));
+    }
+
+    private void ReplaceTalisman(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } item) return;
+        var picker = new AddGearWindow(Gear, item) { Owner = this };
+        if (picker.ShowDialog() == true && picker.Choice is { } choice)
+            Edit(() => Draft.WithTalisman(item.EditKey, choice.Id));
     }
 
     private void Maximize(object sender, RoutedEventArgs e)

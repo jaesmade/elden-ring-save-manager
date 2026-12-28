@@ -8,6 +8,7 @@ internal readonly record struct CharacterLayout(int PlayerOffset, int StorageOff
 {
     private const int TrophySize = 0x34;
     internal int LegendaryWeaponsOffset => HistoryOffset - TrophySize + sizeof(uint);
+    internal int LegendaryTalismansOffset => LegendaryWeaponsOffset + 0x20;
     internal int RefillOffset => PlayerOffset + V260Inventory.ProjectileCount;
     internal int EquippedIdsOffset => StorageOffset - (0x9C + 0xC + 0x12F);
     internal int DataEnd => PlayerChecksumsOffset + 0x80;

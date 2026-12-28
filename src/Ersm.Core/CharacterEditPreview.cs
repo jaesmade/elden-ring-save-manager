@@ -81,8 +81,19 @@ public sealed class CharacterEditPreview
     public CharacterEditPreview WithItemQuantity(int itemId, bool stored, int quantity) =>
         new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
 
-    private CharacterEditPreview WithEquipment(EquipmentDraft equipment) =>
-        new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, equipment: equipment);
+    private CharacterEditPreview WithEquipment(EquipmentDraft equipment)
+    {
+        equipment.CheckMemory();
+        var stats = ProposedStats;
+        var effects = equipment.EquippedEffects();
+        if (effects != Equipment.EquippedEffects())
+        {
+            if (OriginalStats == null || stats == null)
+                throw new InvalidDataException("Cannot verify resource bars for this talisman change.");
+            stats = OriginalStats.Allocate(stats.Attributes, effects);
+        }
+        return new(this, Proposed.Character!.Name, ProposedRunes?.Held, stats, equipment: equipment);
+    }
 
     public CharacterEditPreview WithEquipped(uint handle, EquipmentSlot target) =>
         WithEquipment(Equipment.Equip(handle, target));
@@ -103,6 +114,20 @@ public sealed class CharacterEditPreview
         return draft;
     }
 
+    public CharacterEditPreview WithMissingLegendaryTalismans()
+    {
+        var draft = this;
+        foreach (var option in Equipment.MissingLegendaryTalismans)
+            draft = draft.WithNewEquipment(option.Id);
+        return draft;
+    }
+
+    public CharacterEditPreview WithTalisman(uint key, uint catalogId) =>
+        WithEquipment(Equipment.ReplaceTalisman(key, catalogId));
+
+    public CharacterEditPreview WithoutEquippedTalisman(uint key) =>
+        WithEquipment(Equipment.UnequipTalisman(key));
+
     public CharacterEditPreview WithAshOfWar(uint handle, uint ashId, string affinity) =>
         WithEquipment(Equipment.Infuse(handle, ashId, affinity));
 
@@ -112,7 +137,8 @@ public sealed class CharacterEditPreview
     {
         if (OriginalStats == null || OriginalRunes == null)
             throw new InvalidDataException("Cannot verify this character's attributes, level or rune data.");
-        return new(this, Proposed.Character!.Name, ProposedRunes!.Value.Held, OriginalStats.Allocate(attributes));
+        return new(this, Proposed.Character!.Name, ProposedRunes!.Value.Held,
+            OriginalStats.Allocate(attributes, ProposedStats!.Effects));
     }
 
     public CharacterEditPreview WithLevel(int target)

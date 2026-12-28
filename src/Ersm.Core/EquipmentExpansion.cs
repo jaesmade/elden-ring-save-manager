@@ -11,6 +11,8 @@ internal sealed class EquipmentPool
     internal bool TaggedAshes { get; }
     internal bool Expansion { get; }
     internal ushort SavedLegendaryBits { get; }
+    internal byte SavedTalismanBits { get; }
+    internal bool UsesExtraMemory { get; }
     internal IReadOnlyList<GearOption> Catalog { get; }
 
     internal EquipmentPool(Dictionary<uint, int> offsets, List<int> blanks, ReadOnlySpan<byte> entry,
@@ -18,6 +20,13 @@ internal sealed class EquipmentPool
     {
         Blanks = blanks.ToArray();
         SavedLegendaryBits = ReadUInt16LittleEndian(entry[layout.LegendaryWeaponsOffset..]);
+        SavedTalismanBits = entry[layout.LegendaryTalismansOffset];
+        var player = entry[layout.PlayerOffset..];
+        int slots = 2 + player[0xBD];
+        UsesExtraMemory = slots > 10;
+        for (int i = slots; i < 12; i++)
+            if (ReadUInt32LittleEndian(player[(0x93B4 + 8 * i)..]) is not (0 or uint.MaxValue))
+                UsesExtraMemory = true;
         var flags = entry[(layout.OwnerOffset + 0x28)..];
         Expansion = flags[1] == 1;
         Catalog = Infusions.Catalog(Expansion, flags[3] == 1);
@@ -82,7 +91,7 @@ internal sealed class EquipmentExpansion
         _player = layout.PlayerOffset;
         _end = layout.DataEnd + refillGrowth;
         var links = pieces.Where(p => p.NewAsh).ToArray();
-        var gear = pieces.Where(p => p.Added).ToArray();
+        var gear = pieces.Where(p => p.NewRecord).ToArray();
         _removed = pool.Blanks[^(links.Length + gear.Length)..];
         _ashes = new byte[links.Length * 8];
         _gear = new byte[gear.Sum(p => p.Kind == EquipmentKind.Hand ? 21 : 16)];

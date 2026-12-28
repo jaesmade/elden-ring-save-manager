@@ -50,14 +50,20 @@ internal static class EquipmentCatalog
     private static readonly Dictionary<uint, Item> Items = Load();
     internal static IEnumerable<Item> All => Items.Values;
 
-    // TrophyEquipData assigns bits in ascending base weapon ID order.
+    // TrophyEquipData assigns bits in ascending ID order within each category.
     // https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34
-    private static readonly uint[] Legendary =
+    private static readonly uint[] LegendaryWeapons =
         [2140000, 3090000, 3150000, 3170000, 4080000, 4100000, 7100000, 12200000, 16090000];
+    private static readonly uint[] LegendaryTalismans = [1042, 1051, 1140, 1221, 3060, 3070, 3090, 4003];
 
     internal static ushort LegendaryBit(uint taggedId)
     {
-        int index = Array.IndexOf(Legendary, taggedId / 10000 * 10000);
+        int index = (taggedId >> 28) switch
+        {
+            0 => Array.IndexOf(LegendaryWeapons, taggedId / 10000 * 10000),
+            2 => Array.IndexOf(LegendaryTalismans, taggedId & 0x0FFFFFFF),
+            _ => -1
+        };
         return index < 0 ? (ushort)0 : (ushort)(1 << index);
     }
 
