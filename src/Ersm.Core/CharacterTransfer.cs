@@ -155,6 +155,7 @@ internal static class CharacterCopy
             if (lifetimeChanged) ranges.Add((Profile(slot) + V260Runes.ProfileLifetime, 4));
         }
         preview.Equipment.Write(entry, profile, preview.Layout, slot, ranges);
+        preview.WriteSpells(entry, ranges);
         if (preview.NameChanged || lifetimeChanged || preview.Equipment.Changes > 0
             || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
             ranges.Add((GlobalOffset, 16));
@@ -179,6 +180,7 @@ internal static class CharacterCopy
         if (V260Stats.Read(entry, profile, layout) != preview.ProposedStats)
             throw new InvalidDataException("The edited attributes, level or resources differ from the preview.");
         preview.Goods.Verify(entry, layout, preview.Equipment);
+        preview.VerifySpells(entry, layout);
         preview.Equipment.Verify(entry, profile, layout, expansion);
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges,
             refill == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, refill),

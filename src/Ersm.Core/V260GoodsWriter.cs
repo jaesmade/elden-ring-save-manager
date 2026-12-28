@@ -40,7 +40,8 @@ internal sealed partial class V260Goods
             ranges.Add((start + offset + 8 + first * 8, (count - first) * 8));
         }
 
-        var missing = additions.Where(s => !_state.Refills.ContainsKey(s.HistoryId)).OrderBy(s => s.HistoryId).ToArray();
+        var missing = additions.Where(s => !Spell.All.ContainsKey(s.Item.Id) && !_state.Refills.ContainsKey(s.HistoryId))
+            .OrderBy(s => s.HistoryId).ToArray();
         if (missing.Length == 0) return 0;
 
         // The refill table has no spare records. Grow it into the unused
@@ -135,7 +136,8 @@ internal sealed partial class V260Goods
         foreach (var stack in Inventory.Where(s => s.OriginalQuantity == 0))
         {
             history.Add(stack.HistoryId);
-            refills.TryAdd(stack.HistoryId, stack.Item.AutoRefill ? 1u : 0u);
+            if (!Spell.All.ContainsKey(stack.Item.Id))
+                refills.TryAdd(stack.HistoryId, stack.Item.AutoRefill ? 1u : 0u);
         }
         if (!history.SetEquals(after._state.History) || refills.Count != after._state.Refills.Count ||
             refills.Any(p => !after._state.Refills.TryGetValue(p.Key, out uint value) || value != p.Value))

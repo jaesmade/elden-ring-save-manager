@@ -1,0 +1,213 @@
+4000|1|Sorcery|Glintstone Pebble
+4001|1|Sorcery|Great Glintstone Shard
+4010|1|Sorcery|Swift Glintstone Shard
+4020|1|Sorcery|Glintstone Cometshard
+4021|1|Sorcery|Comet
+4030|1|Sorcery|Shard Spiral
+4040|1|Sorcery|Glintstone Stars
+4050|1|Sorcery|Star Shower
+4060|1|Sorcery|Crystal Barrage
+4070|1|Sorcery|Glintstone Arc
+4080|1|Sorcery|Cannon of Haima
+4090|1|Sorcery|Crystal Burst
+4100|1|Sorcery|Shatter Earth
+4110|1|Sorcery|Rock Blaster
+4120|1|Sorcery|Gavel of Haima
+4130|1|Sorcery|Terra Magica
+4140|1|Sorcery|Starlight
+4200|3|Sorcery|Comet Azur
+4210|2|Sorcery|Founding Rain of Stars
+4220|1|Sorcery|Stars of Ruin
+4300|1|Sorcery|Glintblade Phalanx
+4301|1|Sorcery|Carian Phalanx
+4302|1|Sorcery|Greatblade Phalanx
+4360|2|Sorcery|Rennala's Full Moon
+4361|2|Sorcery|Ranni's Dark Moon
+4370|1|Sorcery|Magic Downpour
+4380|1|Sorcery|Loretta's Greatbow
+4381|1|Sorcery|Loretta's Mastery
+4390|1|Sorcery|Magic Glintblade
+4400|1|Sorcery|Glintstone Icecrag
+4410|1|Sorcery|Zamor Ice Storm
+4420|1|Sorcery|Freezing Mist
+4430|1|Sorcery|Carian Greatsword
+4431|1|Sorcery|Adula's Moonblade
+4440|1|Sorcery|Carian Slicer
+4450|1|Sorcery|Carian Piercer
+4460|1|Sorcery|Scholar's Armament
+4470|1|Sorcery|Scholar's Shield
+4480|1|Sorcery|Lucidity
+4490|1|Sorcery|Frozen Armament
+4500|1|Sorcery|Shattering Crystal
+4510|1|Sorcery|Crystal Release
+4520|1|Sorcery|Crystal Torrent
+4600|1|Sorcery|Ambush Shard
+4610|1|Sorcery|Night Shard
+4620|1|Sorcery|Night Comet
+4630|1|Sorcery|Thops's Barrier
+4640|1|Sorcery|Carian Retaliation
+4650|1|Sorcery|Eternal Darkness
+4660|1|Sorcery|Unseen Blade
+4670|1|Sorcery|Unseen Form
+4700|1|Sorcery|Meteorite
+4701|2|Sorcery|Meteorite of Astel
+4710|1|Sorcery|Rock Sling
+4720|1|Sorcery|Gravity Well
+4721|1|Sorcery|Collapsing Stars
+4800|1|Sorcery|Magma Shot
+4810|1|Sorcery|Gelmir's Fury
+4820|1|Sorcery|Roiling Magma
+4830|2|Sorcery|Rykard's Rancor
+4900|1|Sorcery|Briars of Sin
+4910|1|Sorcery|Briars of Punishment
+5000|1|Sorcery|Rancorcall
+5001|1|Sorcery|Ancient Death Rancor
+5010|1|Sorcery|Explosive Ghostflame
+5020|1|Sorcery|Fia's Mist
+5030|1|Sorcery|Tibia's Summons
+5040|2|Incantation|Death Lightning
+5100|1|Sorcery|Oracle Bubbles
+5110|1|Sorcery|Great Oracular Bubble
+6000|1|Incantation|Catch Flame
+6001|1|Incantation|O, Flame!
+6010|1|Incantation|Flame Sling
+6020|1|Incantation|Flame, Fall Upon Them
+6030|1|Incantation|Whirl, O Flame!
+6040|1|Incantation|Flame, Cleanse Me
+6050|1|Incantation|Flame, Grant Me Strength
+6060|1|Incantation|Flame, Protect Me
+6100|2|Incantation|Giantsflame Take Thee
+6110|2|Incantation|Flame of the Fell God
+6120|1|Incantation|Burn, O Flame!
+6210|1|Incantation|Black Flame
+6220|1|Incantation|Surge, O Flame!
+6230|1|Incantation|Scouring Black Flame
+6240|1|Incantation|Black Flame Ritual
+6250|1|Incantation|Black Flame Blade
+6260|1|Incantation|Black Flame's Protection
+6270|1|Incantation|Noble Presence
+6300|1|Incantation|Bloodflame Talons
+6310|1|Incantation|Bloodboon
+6320|1|Incantation|Bloodflame Blade
+6330|1|Incantation|Barrier of Gold
+6340|1|Incantation|Protection of the Erdtree
+6400|1|Incantation|Rejection
+6410|1|Incantation|Wrath of Gold
+6420|1|Incantation|Urgent Heal
+6421|1|Incantation|Heal
+6422|1|Incantation|Great Heal
+6423|1|Incantation|Lord's Heal
+6424|1|Incantation|Erdtree Heal
+6430|1|Incantation|Blessing's Boon
+6431|1|Incantation|Blessing of the Erdtree
+6440|1|Incantation|Cure Poison
+6441|1|Incantation|Lord's Aid
+6450|1|Incantation|Flame Fortification
+6460|1|Incantation|Magic Fortification
+6470|1|Incantation|Lightning Fortification
+6480|1|Incantation|Divine Fortification
+6490|1|Incantation|Lord's Divine Fortification
+6500|1|Sorcery|Night Maiden's Mist
+6510|1|Incantation|Assassin's Approach
+6520|1|Incantation|Shadow Bait
+6530|1|Incantation|Darkness
+6600|1|Incantation|Golden Vow
+6700|1|Incantation|Discus of Light
+6701|1|Incantation|Triple Rings of Light
+6710|1|Incantation|Radagon's Rings of Light
+6720|2|Incantation|Elden Stars
+6730|1|Incantation|Law of Regression
+6740|1|Incantation|Immutable Shield
+6750|1|Incantation|Litany of Proper Death
+6760|1|Incantation|Law of Causality
+6770|1|Incantation|Order's Blade
+6780|1|Incantation|Order Healing
+6800|1|Incantation|Bestial Sling
+6810|1|Incantation|Stone of Gurranq
+6820|1|Incantation|Beast Claw
+6830|1|Incantation|Gurranq's Beast Claw
+6840|1|Incantation|Bestial Vitality
+6850|1|Incantation|Bestial Constitution
+6900|1|Incantation|Lightning Spear
+6910|1|Incantation|Ancient Dragons' Lightning Strike
+6920|1|Incantation|Lightning Strike
+6921|1|Incantation|Frozen Lightning Spear
+6930|1|Incantation|Honed Bolt
+6940|1|Incantation|Ancient Dragons' Lightning Spear
+6941|1|Incantation|Fortissax's Lightning Spear
+6950|1|Incantation|Lansseax's Glaive
+6960|1|Incantation|Electrify Armament
+6970|1|Incantation|Vyke's Dragonbolt
+6971|1|Incantation|Dragonbolt Blessing
+7000|1|Incantation|Dragonfire
+7001|1|Incantation|Agheel's Flame
+7010|1|Incantation|Magma Breath
+7011|1|Incantation|Theodorix's Magma
+7020|1|Incantation|Dragonice
+7021|1|Incantation|Borealis's Mist
+7030|1|Incantation|Rotten Breath
+7031|1|Incantation|Ekzykes's Decay
+7040|1|Incantation|Glintstone Breath
+7041|1|Incantation|Smarag's Glintstone Breath
+7050|3|Incantation|Placidusax's Ruin
+7060|1|Incantation|Dragonclaw
+7080|1|Incantation|Dragonmaw
+7090|2|Incantation|Greyoll's Roar
+7200|1|Incantation|Pest Threads
+7210|1|Incantation|Swarm of Flies
+7220|1|Incantation|Poison Mist
+7230|1|Incantation|Poison Armament
+7240|3|Incantation|Scarlet Aeonia
+7300|1|Incantation|Inescapable Frenzy
+7310|1|Incantation|The Flame of Frenzy
+7311|1|Incantation|Unendurable Frenzy
+7320|1|Incantation|Frenzied Burst
+7330|1|Incantation|Howl of Shabriri
+7500|1|Incantation|Aspects of the Crucible: Tail
+7510|1|Incantation|Aspects of the Crucible: Horns
+7520|1|Incantation|Aspects of the Crucible: Breath
+7530|2|Incantation|Black Blade
+7900|1|Incantation|Fire's Deadly Sin
+7903|1|Incantation|Golden Lightning Fortification
+2004300|1|Sorcery|Miriam's Vanishing
+2004310|1|Sorcery|Glintblade Trio
+2004320|2|Sorcery|Rellana's Twin Moons
+2004500|1|Sorcery|Glintstone Nail
+2004510|1|Sorcery|Glintstone Nails
+2004700|2|Sorcery|Blades of Stone
+2004710|1|Sorcery|Gravitational Missile
+2004900|1|Sorcery|Mantle of Thorns
+2004910|1|Sorcery|Impenetrable Thorns
+2005000|1|Sorcery|Rings of Spectral Light
+2006200|2|Sorcery|Vortex of Putrescence
+2006210|1|Sorcery|Mass of Putrescence
+2006300|1|Incantation|Furious Blade of Ansbach
+2006400|1|Incantation|Heal from Afar
+2006650|1|Incantation|Aspects of the Crucible: Thorns
+2006660|1|Incantation|Aspects of the Crucible: Bloom
+2006670|2|Incantation|Minor Erdtree
+2006680|1|Incantation|Land of Shadow
+2006690|1|Incantation|Wrath from Afar
+2006700|2|Incantation|Light of Miquella
+2006710|1|Incantation|Multilayered Ring of Light
+2006800|1|Incantation|Roar of Rugalea
+2006900|1|Incantation|Knight's Lightning Spear
+2006910|1|Incantation|Dragonbolt of Florissax
+2006920|1|Incantation|Electrocharge
+2007000|2|Incantation|Bayle's Tyranny
+2007010|2|Incantation|Bayle's Flame Lightning
+2007020|1|Incantation|Ghostflame Breath
+2007200|1|Incantation|Rotten Butterflies
+2007210|1|Incantation|Pest-Thread Spears
+2007300|2|Incantation|Midra's Flame of Frenzy
+2007410|1|Sorcery|Fleeting Microcosm
+2007420|1|Sorcery|Cherishing Fingers
+2007600|1|Incantation|Watchful Spirit
+2007700|1|Incantation|Golden Arcs
+2007710|1|Incantation|Giant Golden Arc
+2007720|2|Incantation|Spira
+2007730|1|Incantation|Divine Beast Tornado
+2007740|1|Incantation|Divine Bird Feathers
+2007800|1|Incantation|Fire Serpent
+2007810|1|Incantation|Rain of Fire
+2007820|2|Incantation|Messmer's Orb

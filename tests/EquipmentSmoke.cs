@@ -54,6 +54,51 @@ internal static class EquipmentSmoke
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
         var export = (Button)window.FindName("Export");
+        void Spells(Action<SpellWindow> check)
+        {
+            var operation = window.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = Application.Current.Windows.OfType<SpellWindow>().Single();
+                try { check(dialog); }
+                finally { if (dialog.IsVisible) dialog.Close(); }
+            }, DispatcherPriority.ContextIdle);
+            Click(window, "EditSpells");
+            operation.Task.GetAwaiter().GetResult();
+        }
+        Spells(dialog =>
+        {
+            var search = (TextBox)dialog.FindName("Search");
+            var list = (ListBox)dialog.FindName("Catalog");
+            var filter = (ComboBox)dialog.FindName("Filter");
+            filter.SelectedIndex = 3;
+            if (list.Items.Count != 7) throw new InvalidOperationException("Wrong legendary spell set.");
+            Click(dialog, "Missing");
+            search.Text = "Comet Azur";
+            if (((Button)dialog.FindName("Learn")).IsEnabled)
+                throw new InvalidOperationException("Three-slot spell fits in two slots.");
+            search.Text = "Stars of Ruin";
+            Click(dialog, "Learn");
+            filter.SelectedIndex = 2;
+            search.Text = "Catch Flame";
+            Click(dialog, "Learn");
+            Click(dialog, "Active");
+            Click(dialog, "Up");
+            if (dialog.Draft.Memorized[0].Id != 6000 || dialog.Draft.ActiveSpell != 0)
+                throw new InvalidOperationException("Lost the active incantation.");
+            Click(dialog, "Forget");
+            Click(dialog, "Toggle");
+            Click(dialog, "Undo");
+            Click(dialog, "Apply");
+        });
+        if (!export.IsEnabled || !((TextBlock)window.FindName("Status")).Text.Contains("Legendary 7/7"))
+            throw new InvalidOperationException("Spell changes missing in review.");
+        Spells(dialog =>
+        {
+            Click(dialog, "Reset");
+            Click(dialog, "Apply");
+        });
+        if (export.IsEnabled) throw new InvalidOperationException("Spell reset left changes.");
+        Console.WriteLine("Spell ownership, both schools, legendary set, memory, review and reset passed.");
         void Edit(Action<EquipmentWindow> check)
         {
             var operation = window.Dispatcher.InvokeAsync(() =>

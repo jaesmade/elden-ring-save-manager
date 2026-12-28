@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-28 · Add and edit spells
+
+- Added 84 sorceries and 129 incantations, including all seven legendary spells. Add individual copies or collect the missing legendary spells in one undoable action.
+- Added spell removal, memorization, reordering and active spell selection. Memory checks include multi-slot costs, Memory Stones and Moon of Nokstella.
+- Tested generated saves and the desktop workflow. In-game reloads and Steam achievement behavior remain unverified.
+
 ### 2026-12-28 · Add and edit talismans
 
 - Added 115 base-game talismans and 39 expansion talismans. Add a carried copy, replace a single carried or stored copy, equip, swap or unequip in unlocked slots.

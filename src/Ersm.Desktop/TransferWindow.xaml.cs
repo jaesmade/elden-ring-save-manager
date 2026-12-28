@@ -159,6 +159,14 @@ public partial class TransferWindow : Window
             UpdateDraft();
         };
         EditEquipment.IsEnabled = preview.Equipment.Error == null;
+        EditSpells.IsEnabled = preview.SpellError == null;
+        EditSpells.Click += (_, _) =>
+        {
+            var spells = new SpellWindow(preview) { Owner = this };
+            if (spells.ShowDialog() != true) return;
+            preview = spells.Draft;
+            UpdateDraft();
+        };
         EditEquipment.Click += (_, _) =>
         {
             var equipment = new EquipmentWindow(preview) { Owner = this };
@@ -217,7 +225,12 @@ public partial class TransferWindow : Window
             });
             EquipmentSummary.SetResourceReference(ForegroundProperty, gear.Error != null
                 ? "Warning" : gear.Changes > 0 ? "Gold" : "Muted");
-            Notice.Text = preview.InventoryChanges > 0 || gear.Changes > 0
+            SpellSummary.Text = preview.SpellError ?? (preview.SpellsChanged
+                ? $"{preview.SpellChanges} inventory edits   ·   Memory {preview.MemoryUsed}/{preview.MemoryCapacity}   ·   Legendary {preview.LegendarySpellCount}/7"
+                : "Edit sorceries, incantations and memory slots");
+            SpellSummary.SetResourceReference(ForegroundProperty, preview.SpellError != null
+                ? "Warning" : preview.SpellsChanged ? "Gold" : "Muted");
+            Notice.Text = preview.SpellsChanged || preview.InventoryChanges > 0 || gear.Changes > 0
                 ? $"These edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
                 : originalNotice;
             var draft = preview;
@@ -266,6 +279,7 @@ public partial class TransferWindow : Window
             if (draft.OriginalRunes?.Held != draft.ProposedRunes?.Held)
                 summary += $"   Held runes {draft.OriginalRunes!.Value.Held:N0} → {draft.ProposedRunes!.Value.Held:N0}";
             if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
+            if (draft.SpellsChanged) summary += $"   Spells · {SpellSummary.Text}";
             if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
             if (gear.LegendaryCount > gear.SavedLegendaryCount)
                 summary += $"   Legendary armaments {gear.SavedLegendaryCount} → {gear.LegendaryCount}/9";
@@ -275,7 +289,7 @@ public partial class TransferWindow : Window
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
+                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0 || draft.SpellsChanged
                     ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
     }

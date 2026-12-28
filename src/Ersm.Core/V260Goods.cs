@@ -140,7 +140,8 @@ internal sealed partial class V260Goods
         if (ReadUInt32LittleEndian(entry[bag.Counters..]) >= capacity + keys)
             throw new InvalidDataException("Invalid inventory slot counter.");
         order = Math.Max(order, ReadUInt32LittleEndian(entry[(bag.Counters + 4)..]));
-        foreach (var item in InventoryCatalog.Items)
+        var catalog = stored ? InventoryCatalog.Items : InventoryCatalog.Items.Concat(Spell.Goods);
+        foreach (var item in catalog)
         {
             uint handle = GoodsHandle | (uint)item.Id;
             bool unlinked = !handles.Contains(handle);
@@ -201,7 +202,8 @@ internal sealed partial class V260Goods
             throw new InvalidDataException("Not enough carried slots for gear, returned Ashes and goods.");
         if ((ulong)_state.Order + (uint)(handles.Length + additions.Length) > uint.MaxValue)
             throw new InvalidDataException("Item acquisition order is full.");
-        int refillGrowth = ids.Count(id => id >> 28 == 4 && !_state.Refills.ContainsKey(id)) * 8;
+        int refillGrowth = ids.Count(id => id >> 28 == 4 && !Spell.All.ContainsKey((int)(id & 0x0FFFFFFF))
+            && !_state.Refills.ContainsKey(id)) * 8;
         if (refillGrowth + gear.Growth > _state.RemainingBytes)
             throw new InvalidDataException("Not enough space in the character slot for equipment and chest settings.");
         if (ids.Count(id => !_state.History.Contains(id)) > HistoryCapacity - _state.History.Count)

@@ -4,7 +4,7 @@ using static Ersm.Core.SaveLayout;
 namespace Ersm.Core;
 
 // Keep the selected slot and source hash fixed while the draft changes.
-public sealed class CharacterEditPreview
+public sealed partial class CharacterEditPreview
 {
     public string Destination { get; }
     public SaveSlot Original { get; }
@@ -16,13 +16,13 @@ public sealed class CharacterEditPreview
     public bool StatsChanged => OriginalStats != ProposedStats;
     public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0 || Equipment.Changes > 0;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || InventoryChanges > 0 || Equipment.Changes > 0 || SpellsChanged;
     public EquipmentDraft Equipment { get; }
     internal V260Goods Goods { get; }
-    public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory;
-    public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems;
+    public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory.Where(s => !Spell.All.ContainsKey(s.Item.Id)).ToArray();
+    public IReadOnlyList<InventoryStack> AvailableItems => Goods.AvailableItems.Where(s => !Spell.All.ContainsKey(s.Item.Id)).ToArray();
     public string? InventoryError => Goods.Error;
-    public int InventoryChanges => Goods.Changes;
+    public int InventoryChanges => Goods.Changes - SpellChanges;
     internal CharacterStats? RaisedTo => Proposed.Character!.Level > Original.Character!.Level ? ProposedStats : null;
     internal string Before { get; }
     internal ulong Owner { get; }
@@ -50,13 +50,21 @@ public sealed class CharacterEditPreview
         OriginalStats = ProposedStats = V260Stats.Read(entry, summary, Layout);
         Goods = V260Goods.Read(entry, Layout);
         Equipment = EquipmentDraft.Read(entry, summary, Layout);
+        _magic = SpellState.Read(entry, Layout, Goods);
+        Memorized = _magic.Original;
+        ActiveSpell = _magic.Active;
     }
 
     private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats,
-        V260Goods? goods = null, EquipmentDraft? equipment = null)
+        V260Goods? goods = null, EquipmentDraft? equipment = null, IReadOnlyList<Spell>? spells = null, int? active = null)
     {
         Goods = goods ?? source.Goods;
         Equipment = equipment ?? source.Equipment;
+        _magic = source._magic;
+        Memorized = spells ?? source.Memorized;
+        ActiveSpell = active ?? source.ActiveSpell;
+        if (SpellError == null && (spells != null || equipment != null) && MemoryUsed > MemoryCapacity)
+            throw new InvalidDataException("Not enough memory. Forget a spell first.");
         if (goods != null || equipment != null) Goods.CheckCapacity(Equipment);
         Destination = source.Destination;
         Owner = source.Owner;
@@ -79,11 +87,12 @@ public sealed class CharacterEditPreview
     }
 
     public CharacterEditPreview WithItemQuantity(int itemId, bool stored, int quantity) =>
-        new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
+        Spell.All.ContainsKey(itemId) ? throw new InvalidDataException("Use the spell editor for magic.") :
+            new(this, Proposed.Character!.Name, ProposedRunes?.Held, ProposedStats, Goods.Set(itemId, stored, quantity));
 
     private CharacterEditPreview WithEquipment(EquipmentDraft equipment)
     {
-        equipment.CheckMemory();
+        if (SpellError != null) equipment.CheckMemory();
         var stats = ProposedStats;
         var effects = equipment.EquippedEffects();
         if (effects != Equipment.EquippedEffects())

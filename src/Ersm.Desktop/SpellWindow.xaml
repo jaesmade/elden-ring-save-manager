@@ -1,0 +1,101 @@
+<Window x:Class="Ersm.Desktop.SpellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ERSM  •  Spells" Width="910" Height="655" MinWidth="745" MinHeight="500"
+        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="ListBox">
+                <Setter Property="Background" Value="#171D1E"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                <Setter Property="Foreground" Value="{StaticResource Light}"/>
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            </Style>
+            <Style TargetType="ListBoxItem">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Row" Padding="11,8" Background="Transparent"
+                                    BorderBrush="{StaticResource Line}" BorderThickness="2,0,0,1">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="#242C2C"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="#393229"/>
+                                    <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Gold}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Sorceries and incantations" FontFamily="Georgia" FontSize="24" Foreground="{StaticResource Gold}"/>
+            <TextBlock Text="Add spells to carried inventory, then memorize them. Forgetting a spell keeps your copy."
+                       Margin="0,6,0,12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" x:Name="Missing" Click="AddMissing" Margin="10,0,0,0"
+                        ToolTip="Add all missing legendary sorceries and incantations to inventory."/>
+                <ComboBox x:Name="Filter" Style="{StaticResource Picker}" Width="160" SelectedIndex="0"
+                          AutomationProperties.Name="Spell category" Margin="0,0,10,0">
+                    <ComboBoxItem Content="All spells"/>
+                    <ComboBoxItem Content="Sorceries"/>
+                    <ComboBoxItem Content="Incantations"/>
+                    <ComboBoxItem Content="Legendary"/>
+                    <ComboBoxItem Content="Owned"/>
+                    <ComboBoxItem Content="Inventory edits"/>
+                </ComboBox>
+                <TextBox x:Name="Search" AutomationProperties.Name="Search spells" Background="#242B2B"
+                         Foreground="{StaticResource Light}" CaretBrush="White" Padding="9,4" VerticalContentAlignment="Center"
+                         ToolTip="Search by name or ID"/>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock x:Name="Feedback" TextWrapping="Wrap" Foreground="{StaticResource Gold}" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock Text="Legendary acquisitions update this character’s collection. Steam achievement unlocks are unverified."
+                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,12"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="Reset" Content="Reset spells" Click="ResetAll"/>
+                <Button x:Name="Undo" Content="Undo" Click="UndoLast" Margin="10,0,0,0"/>
+                <Button x:Name="Apply" Content="Apply to draft" DockPanel.Dock="Right" Background="{StaticResource Gold}"
+                        Foreground="#211D15" Click="Accept"/>
+                <Button Content="Cancel" IsCancel="True" DockPanel.Dock="Right" Margin="0,0,10,0"/>
+            </DockPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.18*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,14,0">
+                <TextBlock x:Name="Count" Style="{StaticResource Label}" DockPanel.Dock="Top" Margin="0,0,0,6"/>
+                <UniformGrid Columns="2" DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button x:Name="Toggle" Click="ToggleOwned" Margin="0,0,6,0"/>
+                    <Button x:Name="Learn" Content="Memorize" Click="Memorize" Foreground="{StaticResource Gold}"/>
+                </UniformGrid>
+                <ListBox x:Name="Catalog" AutomationProperties.Name="Spell catalogue"/>
+            </DockPanel>
+            <DockPanel Grid.Column="1">
+                <TextBlock x:Name="Capacity" Style="{StaticResource Label}" DockPanel.Dock="Top" Margin="0,0,0,6"/>
+                <UniformGrid Columns="4" DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button x:Name="Up" Content="Up" Padding="4" Click="Move"/>
+                    <Button x:Name="Down" Content="Down" Padding="4" Click="Move"/>
+                    <Button x:Name="Active" Content="Activate" Padding="4" Click="Activate"/>
+                    <Button x:Name="Forget" Content="Forget" Padding="4" Click="Unlearn"/>
+                </UniformGrid>
+                <ListBox x:Name="Memory" AutomationProperties.Name="Memorized spells"/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>
