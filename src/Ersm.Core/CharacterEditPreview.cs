@@ -16,7 +16,7 @@ public sealed partial class CharacterEditPreview
     public bool StatsChanged => OriginalStats != ProposedStats;
     public bool NameChanged => Original.Character!.Name != Proposed.Character!.Name;
     public bool RunesChanged => OriginalRunes != ProposedRunes;
-    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || Goods.Changes > 0 || Equipment.Changes > 0 || SpellsChanged;
+    public bool HasChanges => NameChanged || RunesChanged || StatsChanged || Goods.Changes > 0 || Equipment.Changes > 0 || SpellsChanged || PendingGraces.Count > 0;
     public EquipmentDraft Equipment { get; }
     internal V260Goods Goods { get; }
     public IReadOnlyList<InventoryStack> Inventory => Goods.Inventory.Where(s => s.Regular).ToArray();
@@ -51,16 +51,21 @@ public sealed partial class CharacterEditPreview
         Goods = V260Goods.Read(entry, Layout);
         Equipment = EquipmentDraft.Read(entry, summary, Layout);
         _magic = SpellState.Read(entry, Layout, Goods);
+        Graces = Grace.Read(entry, Layout, _magic.Expansion);
+        PendingGraces = [];
         Memorized = _magic.Original;
         ActiveSpell = _magic.Active;
     }
 
     private CharacterEditPreview(CharacterEditPreview source, string name, ulong? held, CharacterStats? stats,
-        V260Goods? goods = null, EquipmentDraft? equipment = null, IReadOnlyList<Spell>? spells = null, int? active = null)
+        V260Goods? goods = null, EquipmentDraft? equipment = null, IReadOnlyList<Spell>? spells = null, int? active = null,
+        IReadOnlyList<Grace>? graces = null)
     {
         Goods = goods ?? source.Goods;
         Equipment = equipment ?? source.Equipment;
         _magic = source._magic;
+        Graces = source.Graces;
+        PendingGraces = graces ?? source.PendingGraces;
         Memorized = spells ?? source.Memorized;
         ActiveSpell = active ?? source.ActiveSpell;
         if (SpellError == null && (spells != null || equipment != null) && MemoryUsed > MemoryCapacity)
@@ -198,6 +203,8 @@ public sealed partial class SaveEditor
     internal void WriteCharacterEdit(CharacterEditPreview preview, string? output, bool confirmed,
         Func<GameState> game, Action? staged = null)
     {
+        if (output == null && preview.PendingGraces.Count > 0)
+            throw new InvalidDataException("Grace unlocks require a separate export for offline testing.");
         if (!confirmed || preview.Destination != _profile.FilePath || preview.Owner != SteamId)
             throw new InvalidDataException("Confirm the character edit for the selected save and slot.");
         WriteVerified(preview.Before, output, game, (current, temp) =>

@@ -54,6 +54,49 @@ internal static class EquipmentSmoke
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
         var export = (Button)window.FindName("Export");
+        void Graces(Action<GraceWindow> check)
+        {
+            var operation = window.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = Application.Current.Windows.OfType<GraceWindow>().Single();
+                try { check(dialog); }
+                finally { if (dialog.IsVisible) dialog.Close(); }
+            }, DispatcherPriority.ContextIdle);
+            Click(window, "EditGraces");
+            operation.Task.GetAwaiter().GetResult();
+        }
+        Graces(dialog =>
+        {
+            var search = (TextBox)dialog.FindName("Search");
+            var list = (ListBox)dialog.FindName("Catalog");
+            var queue = (ListBox)dialog.FindName("Queue");
+            var area = (ComboBox)dialog.FindName("Area");
+            if (list.Items.Count != 419) throw new InvalidOperationException("Wrong Grace count.");
+            search.Text = "71000";
+            if (((Button)dialog.FindName("Add")).IsEnabled) throw new InvalidOperationException("Boss gate missing.");
+            search.Text = "The First Step";
+            Click(dialog, "Add");
+            search.Clear();
+            area.SelectedItem = "Shadow of the Erdtree";
+            if (list.Items.Count != 105) throw new InvalidOperationException("Wrong DLC Grace count.");
+            area.SelectedItem = "Limgrave";
+            Click(dialog, "Bulk");
+            if (queue.Items.Count < 2) throw new InvalidOperationException("Missing regional unlocks.");
+            Click(dialog, "Remove");
+            Click(dialog, "Apply");
+            if (dialog.Draft.PendingGraces.Any(g => g.Area != "Limgrave" || g.Blocked != null))
+                throw new InvalidOperationException("Selected unrelated destinations.");
+        });
+        if (!export.IsEnabled || ((Button)window.FindName("Apply")).IsEnabled ||
+            !((TextBlock)window.FindName("Status")).Text.Contains("Sites of Grace"))
+            throw new InvalidOperationException("Grace export controls failed.");
+        Graces(dialog =>
+        {
+            Click(dialog, "Reset");
+            Click(dialog, "Apply");
+        });
+        if (export.IsEnabled) throw new InvalidOperationException("Grace reset left changes.");
+        Console.WriteLine("Grace search, gates, region selection, review and reset passed.");
         void Spells(Action<SpellWindow> check)
         {
             var operation = window.Dispatcher.InvokeAsync(() =>

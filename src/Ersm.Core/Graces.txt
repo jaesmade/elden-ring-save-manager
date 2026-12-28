@@ -1,0 +1,419 @@
+71000|Godrick the Grafted|Stormveil Castle|0|11067800
+71001|Margit, the Fell Omen|Stormhill|0|11067850
+71002|Castleward Tunnel|Stormhill|0|0
+71003|Gateside Chamber|Stormveil Castle|0|0|1000006
+71004|Stormveil Cliffside|Stormveil Castle|0|0|1000001
+71005|Rampart Tower|Stormveil Castle|0|0|1000003
+71006|Liftside Chamber|Stormveil Castle|0|0
+71007|Secluded Cell|Stormveil Castle|0|0|1000005
+71008|Stormveil Main Gate|Stormveil Castle|0|0
+71100|Elden Throne|Leyndell, Royal Capital|0|11103500
+71101|Erdtree Sanctuary|Leyndell, Royal Capital|0|11103850
+71102|East Capital Rampart|Leyndell, Royal Capital|0|0|1100012
+71103|Lower Capital Church|Leyndell, Royal Capital|0|0
+71104|Avenue Balcony|Leyndell, Royal Capital|0|0|1100015
+71105|West Capital Rampart|Leyndell, Royal Capital|0|0
+71107|Queen's Bedchamber|Leyndell, Royal Capital|0|0|1100001
+71108|Fortified Manor, First Floor|Leyndell, Royal Capital|0|0|1100016
+71109|Divine Bridge|Leyndell, Royal Capital|0|0|1100017
+71120|Elden Throne|Leyndell, Ashen Capital|0|11112800
+71121|Erdtree Sanctuary|Leyndell, Ashen Capital|0|11112850
+71122|East Capital Rampart|Leyndell, Ashen Capital|0|0
+71123|Leyndell, Capital of Ash|Leyndell, Ashen Capital|0|0|1105011
+71124|Queen's Bedchamber|Leyndell, Ashen Capital|0|0|1105001
+71125|Divine Bridge|Leyndell, Ashen Capital|0|0
+71190|Table of Lost Grace|Roundtable Hold|0|0
+71210|Dragonkin Soldier of Nokstella|Ainsel River|0|11166800
+71211|Ainsel River Well Depths|Ainsel River|0|0|1201001
+71212|Ainsel River Sluice Gate|Ainsel River|0|0|1201002
+71213|Ainsel River Downstream|Ainsel River|0|0|1201003
+71214|Ainsel River Main|Ainsel River Main|0|0|1201011
+71215|Nokstella, Eternal City|Ainsel River Main|0|0|1201013
+71216|Lake of Rot Shoreside|Lake of Rot|0|0|1201015
+71218|Grand Cloister|Lake of Rot|0|0|1201017
+71219|Nokstella Waterfall Basin|Ainsel River Main|0|0|1201014
+71220|Great Waterfall Basin|Nokron, Eternal City|0|11175800
+71221|Mimic Tear|Nokron, Eternal City|0|11175850
+71222|Siofra River Bank|Siofra River|0|0|1202033
+71223|Worshippers' Woods|Siofra River|0|0|1202034
+71224|Ancestral Woods|Nokron, Eternal City|0|0|1202002
+71225|Aqueduct-Facing Cliffs|Nokron, Eternal City|0|0|1202004
+71226|Night's Sacred Ground|Nokron, Eternal City|0|0|1202007
+71227|Below the Well|Siofra River|0|0
+71230|Prince of Death's Throne|Deeproot Depths|0|11184800
+71231|Root-Facing Cliffs|Deeproot Depths|0|0|1203001
+71232|Great Waterfall Crest|Deeproot Depths|0|0|1203002
+71233|Deeproot Depths|Deeproot Depths|0|0|1203003
+71234|The Nameless Eternal City|Deeproot Depths|0|0|1203004
+71235|Across the Roots|Deeproot Depths|0|0|1203005
+71240|Astel, Naturalborn of the Void|Ainsel River|0|11193800
+71250|Cocoon of the Empyrean|Mohgwyn Palace|0|11202800
+71251|Palace Approach Ledge-Road|Mohgwyn Palace|0|0|1205001
+71252|Dynasty Mausoleum Entrance|Mohgwyn Palace|0|0|1205004
+71253|Dynasty Mausoleum Midpoint|Mohgwyn Palace|0|0|1205006
+71270|Siofra River Well Depths|Siofra River|0|0|1207031
+71271|Nokron, Eternal City|Nokron, Eternal City|0|0|1207026
+71300|Maliketh, the Black Blade|Crumbling Farum Azula|0|11247800
+71301|Dragonlord Placidusax|Crumbling Farum Azula|0|11247830
+71302|Dragon Temple Altar|Crumbling Farum Azula|0|11247850|1300010
+71303|Crumbling Beast Grave|Crumbling Farum Azula|0|0|1300012
+71304|Crumbling Beast Grave Depths|Crumbling Farum Azula|0|0
+71305|Tempest-Facing Balcony|Crumbling Farum Azula|0|0|1300013
+71306|Dragon Temple|Crumbling Farum Azula|0|0|1300017
+71307|Dragon Temple Transept|Crumbling Farum Azula|0|0|1300018
+71308|Dragon Temple Lift|Crumbling Farum Azula|0|0|1300019
+71309|Dragon Temple Rooftop|Crumbling Farum Azula|0|0|1300003
+71310|Beside the Great Bridge|Crumbling Farum Azula|0|0|1300006
+71400|Raya Lucaria Grand Library|Academy of Raya Lucaria|0|11274800
+71401|Debate Parlor|Academy of Raya Lucaria|0|11274850|1400010
+71402|Church of the Cuckoo|Academy of Raya Lucaria|0|0|1400013
+71403|Schoolhouse Classroom|Academy of Raya Lucaria|0|0|1400015
+71500|Malenia, Goddess of Rot|Elphael, Brace of the Haligtree|0|11301800
+71501|Prayer Room|Elphael, Brace of the Haligtree|0|0|1500001
+71502|Elphael Inner Wall|Elphael, Brace of the Haligtree|0|0|1500002
+71503|Drainage Channel|Elphael, Brace of the Haligtree|0|0
+71504|Haligtree Roots|Elphael, Brace of the Haligtree|0|0|1500003
+71505|Haligtree Promenade|Miquella's Haligtree|0|11301850
+71506|Haligtree Canopy|Miquella's Haligtree|0|0|1500011
+71507|Haligtree Town|Miquella's Haligtree|0|0|1500012
+71508|Haligtree Town Plaza|Miquella's Haligtree|0|0
+71600|Rykard, Lord of Blasphemy|Volcano Manor|0|11328800
+71601|Temple of Eiglay|Volcano Manor|0|11328850|1600010
+71602|Volcano Manor|Volcano Manor|0|0
+71603|Prison Town Church|Volcano Manor|0|0|1600014
+71604|Guest Hall|Volcano Manor|0|0|1600016
+71605|Audience Pathway|Volcano Manor|0|0|1600006
+71606|Abductor Virgin|Volcano Manor|0|11328860
+71607|Subterranean Inquisition Chamber|Volcano Manor|0|0|1600022
+71800|Cave of Knowledge|Stranded Graveyard|0|0
+71801|Stranded Graveyard|Stranded Graveyard|0|0|1800001
+71900|Fractured Marika|Stone Platform|0|11409800|1900001
+72000|Theatre of the Divine Beast|Belurat, Tower Settlement|1|12417800
+72001|Belurat, Tower Settlement|Belurat, Tower Settlement|1|0|2000001
+72002|Small Private Altar|Belurat, Tower Settlement|1|0|2000002
+72003|Stagefront|Belurat, Tower Settlement|1|0
+72010|Gate of Divinity|Enir-Ilim|1|12426800
+72012|Enir-Ilim: Outer Wall|Enir-Ilim|1|0|2001001
+72013|First Rise|Enir-Ilim|1|0|2001002
+72014|Spiral Rise|Enir-Ilim|1|0|2001004
+72015|Cleansing Chamber Anteroom|Enir-Ilim|1|0|2001005
+72016|Divine Gate Front Staircase|Enir-Ilim|1|0|2001007
+72101|Main Gate Plaza|Shadow Keep|1|12453850
+72102|Shadow Keep Main Gate|Shadow Keep|1|0
+72106|Church District Entrance|Shadow Keep, Church District|1|0|2100011
+72107|Sunken Chapel|Shadow Keep, Church District|1|0|2100014
+72108|Tree-Worship Passage|Shadow Keep, Church District|1|0|2100015
+72109|Tree-Worship Sanctum|Shadow Keep, Church District|1|0
+72110|Messmer's Dark Chamber|Specimen Storehouse|1|12462800
+72111|Storehouse, First Floor|Specimen Storehouse|1|0|2101001
+72112|Storehouse, Fourth Floor|Specimen Storehouse|1|0|2101003
+72113|Storehouse, Seventh Floor|Specimen Storehouse|1|0|2101004
+72114|Dark Chamber Entrance|Specimen Storehouse|1|0|2101006
+72116|Storehouse, Back Section|Specimen Storehouse|1|0|2101011
+72117|Storehouse, Loft|Specimen Storehouse|1|0|2101012
+72120|West Rampart|Specimen Storehouse|1|0|2102001
+72200|Garden of Deep Purple|Stone Coffin Fissure|1|12489800
+72201|Stone Coffin Fissure|Stone Coffin Fissure|1|0|2200001
+72202|Fissure Cross|Stone Coffin Fissure|1|0|2200002
+72203|Fissure Waypoint|Stone Coffin Fissure|1|0|2200003
+72204|Fissure Depths|Stone Coffin Fissure|1|0|2200004
+72500|Finger Birthing Grounds|Scadu Altus|1|12507800|2500001
+72800|Discussion Chamber|Midra's Manse|1|12561800
+72801|Manse Hall|Midra's Manse|1|0|6860001
+72802|Midra's Library|Midra's Manse|1|0|6860002
+72803|Second Floor Chamber|Midra's Manse|1|0|6860004
+73000|Tombsward Catacombs|Weeping Peninsula|0|0|3000001
+73001|Impaler's Catacombs|Weeping Peninsula|0|0|3001001
+73002|Stormfoot Catacombs|Limgrave|0|0|3002001
+73003|Road's End Catacombs|Liurnia of the Lakes|0|0|3003001
+73004|Murkwater Catacombs|Limgrave|0|0|3004001
+73005|Black Knife Catacombs|Liurnia of the Lakes|0|0|3005001
+73006|Cliffbottom Catacombs|Liurnia of the Lakes|0|0|3006001
+73007|Wyndham Catacombs|Mt. Gelmir|0|0|3007001
+73008|Sainted Hero's Grave|Altus Plateau|0|0|3008001
+73009|Gelmir Hero's Grave|Mt. Gelmir|0|0|3009001
+73010|Auriza Hero's Grave|Capital Outskirts|0|0|3010001
+73011|Deathtouched Catacombs|Stormhill|0|0|3011001
+73012|Unsightly Catacombs|Altus Plateau|0|0|3012001
+73013|Auriza Side Tomb|Capital Outskirts|0|0
+73014|Minor Erdtree Catacombs|Caelid|0|0|3014001
+73015|Caelid Catacombs|Caelid|0|0|3015001
+73016|War-Dead Catacombs|Caelid|0|0|3016001
+73017|Giant-Conquering Hero's Grave|Flame Peak|0|0|3017001
+73018|Giant's Mountaintop Catacombs|Flame Peak|0|0|3018001
+73019|Consecrated Snowfield Catacombs|Consecrated Snowfield|0|0|3019001
+73020|Hidden Path to the Haligtree|Forbidden Lands|0|0|3020001
+73100|Murkwater Cave|Limgrave|0|0|3100001
+73101|Earthbore Cave|Weeping Peninsula|0|0|3101001
+73102|Tombsward Cave|Weeping Peninsula|0|0|3102001
+73103|Groveside Cave|Limgrave|0|0|3103001
+73104|Stillwater Cave|Liurnia of the Lakes|0|0|3104001
+73105|Lakeside Crystal Cave|Liurnia of the Lakes|0|0|3105001
+73106|Academy Crystal Cave|Liurnia of the Lakes|0|0|3106001
+73107|Seethewater Cave|Mt. Gelmir|0|0|3107001
+73109|Volcano Cave|Mt. Gelmir|0|0|3109001
+73110|Dragonbarrow Cave|Greyoll's Dragonbarrow|0|0|3110001
+73111|Sellia Hideaway|Greyoll's Dragonbarrow|0|0|3111001
+73112|Cave of the Forlorn|Consecrated Snowfield|0|0|3112001
+73115|Coastal Cave|Limgrave|0|0|3115001
+73117|Highroad Cave|Limgrave|0|0|3117001
+73118|Perfumer's Grotto|Altus Plateau|0|0|3118001
+73119|Sage's Cave|Altus Plateau|0|0|3119001
+73120|Abandoned Cave|Caelid|0|0|3120001
+73121|Gaol Cave|Caelid|0|0|3121001
+73122|Spiritcaller Cave|Mountaintops of the Giants|0|0|3122001
+73200|Morne Tunnel|Weeping Peninsula|0|0|3200001
+73201|Limgrave Tunnels|Limgrave|0|0|3201001
+73202|Raya Lucaria Crystal Tunnel|Liurnia of the Lakes|0|0|3202001
+73204|Old Altus Tunnel|Altus Plateau|0|0|3204001
+73205|Altus Tunnel|Altus Plateau|0|0|3205001
+73207|Gael Tunnel|Caelid|0|0|3207001
+73208|Sellia Crystal Tunnel|Caelid|0|0|3208001
+73211|Yelough Anix Tunnel|Consecrated Snowfield|0|0|3211001
+73257|Rear Gael Tunnel Entrance|Caelid|0|0
+73410|Limgrave Tower Bridge|Stormhill|0|0
+73412|Divine Tower of Limgrave|Stormhill|0|0
+73420|Study Hall Entrance|Liurnia of the Lakes|0|0
+73421|Liurnia Tower Bridge|Liurnia of the Lakes|0|0
+73422|Divine Tower of Liurnia|Liurnia of the Lakes|0|0
+73430|Divine Tower of West Altus|Capital Outskirts|0|0
+73431|Sealed Tunnel|Capital Outskirts|0|0|3412011
+73432|Divine Tower of West Altus: Gate|Capital Outskirts|0|0
+73440|Divine Tower of Caelid: Basement|Greyoll's Dragonbarrow|0|0
+73441|Divine Tower of Caelid: Center|Greyoll's Dragonbarrow|0|0|3413003
+73450|Divine Tower of East Altus: Gate|Forbidden Lands|0|0
+73451|Divine Tower of East Altus|Forbidden Lands|0|0
+73460|Isolated Divine Tower|Greyoll's Dragonbarrow|0|0
+73500|Cathedral of the Forsaken|Subterranean Shunning-Grounds|0|11436800
+73501|Underground Roadside|Subterranean Shunning-Grounds|0|0|3500002
+73502|Forsaken Depths|Subterranean Shunning-Grounds|0|0|3500008
+73503|Leyndell Catacombs|Subterranean Shunning-Grounds|0|0|3500010
+73504|Frenzied Flame Proscription|Subterranean Shunning-Grounds|0|0
+73900|Magma Wyrm Makar|Ruin-Strewn Precipice|0|11463800
+73901|Ruin-Strewn Precipice|Ruin-Strewn Precipice|0|0|3920002
+73902|Ruin-Strewn Precipice Overlook|Ruin-Strewn Precipice|0|0|3920003
+74000|Fog Rift Catacombs|Gravesite Plain|1|0|4000001
+74001|Scorpion River Catacombs|Rauh Base|1|0|4001001
+74002|Darklight Catacombs|Scadu Altus|1|0|4002001
+74100|Belurat Gaol|Gravesite Plain|1|0|4100001
+74101|Bonny Gaol|Scadu Altus|1|0|4101001
+74102|Lamenter's Gaol|Charo's Hidden Grave|1|0|4102001
+74200|Ruined Forge Lava Intake|Gravesite Plain|1|0
+74202|Ruined Forge of Starfall Past|Scadu Altus|1|0
+74203|Taylew's Ruined Forge|Rauh Base|1|0
+74300|Rivermouth Cave|Gravesite Plain|1|0|4300001
+74301|Dragon's Pit|Gravesite Plain|1|0|4301001
+74351|Dragon's Pit Terminus|Gravesite Plain|1|0
+76100|Church of Elleh|Limgrave|0|0
+76101|The First Step|Limgrave|0|0|6100000
+76102|Stormhill Shack|Stormhill|0|0|6101000
+76103|Artist's Shack|Limgrave|0|0
+76104|Third Church of Marika|Limgrave|0|0|6100003
+76105|Fort Haight West|Limgrave|0|0
+76106|Agheel Lake South|Limgrave|0|0
+76108|Agheel Lake North|Limgrave|0|0|6100002
+76110|Church of Dragon Communion|Limgrave|0|0
+76111|Gatefront|Limgrave|0|0
+76113|Seaside Ruins|Limgrave|0|0|6100001
+76114|Mistwood Outskirts|Limgrave|0|0
+76116|Murkwater Coast|Limgrave|0|0
+76117|Saintsbridge|Stormhill|0|0
+76118|Warmaster's Shack|Stormhill|0|0
+76119|Summonwater Village Outskirts|Limgrave|0|0|6100004
+76120|Waypoint Ruins Cellar|Limgrave|0|5817800
+76150|Church of Pilgrimage|Weeping Peninsula|0|0|6102002
+76151|Castle Morne Rampart|Weeping Peninsula|0|0
+76152|Tombsward|Weeping Peninsula|0|0
+76153|South of the Lookout Tower|Weeping Peninsula|0|0
+76154|Ailing Village Outskirts|Weeping Peninsula|0|0
+76155|Beside the Crater-Pocked Glade|Weeping Peninsula|0|0
+76156|Isolated Merchant's Shack|Weeping Peninsula|0|0
+76157|Bridge of Sacrifice|Weeping Peninsula|0|0|6102000
+76158|Castle Morne Lift|Weeping Peninsula|0|0|6102001
+76159|Behind The Castle|Weeping Peninsula|0|0
+76160|Beside the Rampart Gaol|Weeping Peninsula|0|0
+76161|Morne Moangrave|Weeping Peninsula|0|5495800
+76162|Fourth Church of Marika|Weeping Peninsula|0|0
+76200|Lake-Facing Cliffs|Liurnia of the Lakes|0|0|6200001
+76201|Liurnia Lake Shore|Liurnia of the Lakes|0|0
+76202|Laskyar Ruins|Liurnia of the Lakes|0|0
+76203|Scenic Isle|Liurnia of the Lakes|0|0
+76204|Academy Gate Town|Liurnia of the Lakes|0|0
+76205|South Raya Lucaria Gate|Liurnia of the Lakes|0|0|6200000
+76206|Main Academy Gate|Liurnia of the Lakes|0|0|1400011
+76207|East Raya Lucaria Gate|Bellum Highway|0|0|6201000
+76208|Bellum Church|Bellum Highway|0|0
+76209|Grand Lift of Dectus|Bellum Highway|0|0
+76210|Foot of the Four Belfries|Liurnia of the Lakes|0|0|6200003
+76211|Sorcerer's Isle|Liurnia of the Lakes|0|0
+76212|Northern Liurnia Lake Shore|Liurnia of the Lakes|0|0|6200005
+76213|Road to the Manor|Liurnia of the Lakes|0|0
+76214|Main Caria Manor Gate|Liurnia of the Lakes|0|0|6200007
+76215|Slumbering Wolf's Shack|Liurnia of the Lakes|0|0
+76216|Boilprawn Shack|Liurnia of the Lakes|0|0
+76217|Artist's Shack|Liurnia of the Lakes|0|0
+76218|Revenger's Shack|Liurnia of the Lakes|0|0
+76219|Folly on the Lake|Liurnia of the Lakes|0|0|6200002
+76220|Village of the Albinaurics|Liurnia of the Lakes|0|0
+76221|Liurnia Highway North|Liurnia of the Lakes|0|0
+76222|Gate Town Bridge|Liurnia of the Lakes|0|0
+76223|Eastern Liurnia Lake Shore|Liurnia of the Lakes|0|0
+76224|Church of Vows|Liurnia of the Lakes|0|0
+76225|Ruined Labyrinth|Liurnia of the Lakes|0|0|6200004
+76226|Mausoleum Compound|Liurnia of the Lakes|0|0
+76227|The Four Belfries|Liurnia of the Lakes|0|0
+76228|Ranni's Rise|Liurnia of the Lakes|0|0
+76229|Ravine-Veiled Village|Liurnia of the Lakes|0|0
+76230|Manor Upper Level|Liurnia of the Lakes|0|0
+76231|Manor Lower Level|Liurnia of the Lakes|0|0
+76232|Royal Moongazing Grounds|Liurnia of the Lakes|0|3395800
+76233|Gate Town North|Liurnia of the Lakes|0|0
+76234|Eastern Tableland|Liurnia of the Lakes|0|0
+76235|The Ravine|Liurnia of the Lakes|0|0
+76236|Fallen Ruins of the Lake|Liurnia of the Lakes|0|0
+76237|Converted Tower|Liurnia of the Lakes|0|0
+76238|Behind Caria Manor|Liurnia of the Lakes|0|0|6200008
+76239|Frenzied Flame Village Outskirts|Bellum Highway|0|0
+76240|Church of Inhibition|Bellum Highway|0|0
+76241|Temple Quarter|Liurnia of the Lakes|0|0
+76242|East Gate Bridge Trestle|Liurnia of the Lakes|0|0|6200006
+76243|Crystalline Woods|Liurnia of the Lakes|0|0
+76244|Liurnia Highway South|Liurnia of the Lakes|0|0
+76245|Jarburg|Liurnia of the Lakes|0|0
+76247|Ranni's Chamber|Liurnia of the Lakes|0|3115703
+76250|Moonlight Altar|Moonlight Altar|0|0|6202000
+76251|Cathedral of Manus Celes|Moonlight Altar|0|0
+76252|Altar South|Moonlight Altar|0|0
+76300|Abandoned Coffin|Altus Plateau|0|0|6300000
+76301|Altus Plateau|Altus Plateau|0|0
+76302|Erdtree-Gazing Hill|Altus Plateau|0|0|6300002
+76303|Altus Highway Junction|Altus Plateau|0|0
+76304|Forest-Spanning Greatbridge|Altus Plateau|0|0|6300003
+76305|Rampartside Path|Altus Plateau|0|0|6300005
+76306|Bower of Bounty|Altus Plateau|0|0
+76307|Road of Iniquity Side Path|Altus Plateau|0|0
+76308|Windmill Village|Altus Plateau|0|0|6300004
+76309|Outer Wall Phantom Tree|Capital Outskirts|0|0|6301000
+76310|Minor Erdtree Church|Capital Outskirts|0|0
+76311|Hermit Merchant's Shack|Capital Outskirts|0|0
+76312|Outer Wall Battleground|Capital Outskirts|0|0
+76313|Windmill Heights|Altus Plateau|0|5390800
+76314|Capital Rampart|Capital Outskirts|0|0|1100011
+76320|Shaded Castle Ramparts|Altus Plateau|0|0
+76321|Shaded Castle Inner Gate|Altus Plateau|0|0
+76322|Castellan's Hall|Altus Plateau|0|4543800
+76350|Bridge of Iniquity|Mt. Gelmir|0|0|6302000
+76351|First Mt. Gelmir Campsite|Mt. Gelmir|0|0
+76352|Ninth Mt. Gelmir Campsite|Mt. Gelmir|0|0
+76353|Road of Iniquity|Mt. Gelmir|0|0|6302001
+76354|Seethewater River|Mt. Gelmir|0|0|6302002
+76355|Seethewater Terminus|Mt. Gelmir|0|0
+76356|Craftsman's Shack|Mt. Gelmir|0|0
+76357|Primeval Sorcerer Azur|Mt. Gelmir|0|0
+76400|Smoldering Church|Caelid|0|0
+76401|Rotview Balcony|Caelid|0|0|6400000
+76402|Fort Gael North|Caelid|0|0
+76403|Caelem Ruins|Caelid|0|0
+76404|Cathedral of Dragon Communion|Caelid|0|0
+76405|Caelid Highway South|Caelid|0|0
+76406|Aeonia Swamp Shore|Swamp of Aeonia|0|0|6401000
+76407|Astray from Caelid Highway North|Swamp of Aeonia|0|0|6400001
+76409|Smoldering Wall|Caelid|0|0
+76410|Deep Siofra Well|Caelid|0|0
+76411|Southern Aeonia Swamp Bank|Caelid|0|0
+76412|Heart of Aeonia|Swamp of Aeonia|0|7231800
+76413|Inner Aeonia|Swamp of Aeonia|0|0
+76414|Sellia Backstreets|Caelid|0|0
+76415|Chair-Crypt of Sellia|Caelid|0|7238800
+76416|Sellia Under-Stair|Caelid|0|0
+76417|Impassable Greatbridge|Caelid|0|0|6400002
+76418|Church of the Plague|Caelid|0|0
+76419|Redmane Castle Plaza|Caelid|0|7777800
+76420|Chamber Outside the Plaza|Caelid|0|0|6400003
+76422|Starscourge Radahn|Caelid|0|310
+76450|Dragonbarrow West|Greyoll's Dragonbarrow|0|0|6402000
+76451|Isolated Merchant's Shack|Greyoll's Dragonbarrow|0|0
+76452|Dragonbarrow Fork|Greyoll's Dragonbarrow|0|0
+76453|Fort Faroth|Greyoll's Dragonbarrow|0|0
+76454|Bestial Sanctum|Greyoll's Dragonbarrow|0|0|6402001
+76455|Lenne's Rise|Greyoll's Dragonbarrow|0|0
+76456|Farum Greatbridge|Greyoll's Dragonbarrow|0|0
+76500|Forbidden Lands|Forbidden Lands|0|0|6500000
+76501|Zamor Ruins|Mountaintops of the Giants|0|0|6501000
+76502|Grand Lift of Rold|Forbidden Lands|0|0
+76503|Ancient Snow Valley Ruins|Mountaintops of the Giants|0|0
+76504|Freezing Lake|Mountaintops of the Giants|0|0|6501001
+76505|First Church of Marika|Mountaintops of the Giants|0|0
+76506|Giant's Gravepost|Flame Peak|0|0|6502000
+76507|Church of Repose|Flame Peak|0|0
+76508|Foot of the Forge|Flame Peak|0|0
+76509|Fire Giant|Flame Peak|0|13983800
+76510|Forge of the Giants|Flame Peak|0|0
+76520|Whiteridge Road|Mountaintops of the Giants|0|0
+76521|Snow Valley Ruins Overlook|Mountaintops of the Giants|0|0|6501002
+76522|Castle Sol Main Gate|Mountaintops of the Giants|0|0|6501003
+76523|Church of the Eclipse|Mountaintops of the Giants|0|0
+76524|Castle Sol Rooftop|Mountaintops of the Giants|0|7924800
+76550|Consecrated Snowfield|Consecrated Snowfield|0|0|6503000
+76551|Inner Consecrated Snowfield|Consecrated Snowfield|0|0
+76652|Ordina, Liturgical Town|Consecrated Snowfield|0|0
+76653|Apostate Derelict|Consecrated Snowfield|0|0
+76800|Gravesite Plain|Gravesite Plain|1|0
+76801|Scorched Ruins|Gravesite Plain|1|0
+76802|Three-Path Cross|Gravesite Plain|1|0|6800000
+76803|Main Gate Cross|Gravesite Plain|1|0
+76804|Cliffroad Terminus|Gravesite Plain|1|0
+76805|Greatbridge, North|Gravesite Plain|1|0
+76810|Pillar Path Cross|Gravesite Plain|1|0
+76811|Pillar Path Waypoint|Gravesite Plain|1|0
+76812|Ellac River Cave|Gravesite Plain|1|0|6810001
+76813|Castle Front|Gravesite Plain|1|0|6810000
+76821|Castle Ensis Checkpoint|Castle Ensis|1|0|6820000
+76822|Castle-Lord's Chamber|Castle Ensis|1|0
+76823|Ensis Moongazing Grounds|Castle Ensis|1|1071800|6820010
+76830|Ellac River Downstream|Gravesite Plain|1|0
+76831|Cerulean Coast|Cerulean Coast|1|0|6830000|6830002
+76832|Cerulean Coast West|Cerulean Coast|1|0
+76833|The Fissure|Cerulean Coast|1|0
+76834|Finger Ruins of Rhia|Cerulean Coast|1|0
+76835|Cerulean Coast Cross|Cerulean Coast|1|0
+76840|Grand Altar of Dragon Communion|Foot of the Jagged Peak|1|0|6841000
+76841|Charo's Hidden Grave|Charo's Hidden Grave|1|0|6840000
+76850|Foot of the Jagged Peak|Foot of the Jagged Peak|1|0
+76851|Jagged Peak Mountainside|Jagged Peak|1|0
+76852|Jagged Peak Summit|Jagged Peak|1|0|6850001
+76853|Rest of the Dread Dragon|Jagged Peak|1|6300800
+76860|Abyssal Woods|Abyssal Woods|1|0|6860000
+76861|Divided Falls|Abyssal Woods|1|0
+76862|Forsaken Graveyard|Abyssal Woods|1|1680800
+76863|Woodland Trail|Abyssal Woods|1|0
+76864|Church Ruins|Abyssal Woods|1|0
+76900|Highroad Cross|Scadu Altus|1|0|6900000
+76902|Moorth Ruins|Scadu Altus|1|0
+76903|Bonny Village|Scadu Altus|1|0|6902000
+76904|Bridge Leading to the Village|Scadu Altus|1|0
+76905|Church District Highroad|Scadu Altus|1|0
+76906|Cathedral of Manus Metyr|Scadu Altus|1|0
+76907|Scadu Altus, West|Scadu Altus|1|0
+76908|Moorth Highway, South|Scadu Altus|1|0
+76909|Fort of Reprimand|Scadu Altus|1|0
+76910|Behind the Fort of Reprimand|Scadu Altus|1|0
+76911|Scaduview Cross|Scadu Altus|1|0
+76912|Ancient Ruins Base|Rauh Base|1|0|6901000|6901001
+76913|Temple Town Ruins|Rauh Base|1|0
+76914|Ravine North|Rauh Base|1|0
+76916|Castle Watering Hole|Scadu Altus|1|0
+76917|Recluses' River Upstream|Scadu Altus|1|0
+76918|Recluses' River Downstream|Scadu Altus|1|0
+76930|Scaduview|Scaduview|1|1253800
+76931|Shadow Keep, Back Gate|Scaduview|1|0|2101013
+76935|Hinterland|Scaduview|1|0|6930000
+76936|Fingerstone Hill|Scaduview|1|0
+76937|Hinterland Bridge|Scaduview|1|0
+76940|Viaduct Minor Tower|Ancient Ruins of Rauh|1|0|6940000
+76941|Rauh Ancient Ruins, East|Ancient Ruins of Rauh|1|0
+76942|Rauh Ancient Ruins, West|Ancient Ruins of Rauh|1|0|6941000
+76943|Church of the Bud, Main Entrance|Ancient Ruins of Rauh|1|0
+76944|Ancient Ruins, Grand Stairway|Ancient Ruins of Rauh|1|0
+76945|Church of the Bud|Ancient Ruins of Rauh|1|434800
+76960|Scadutree Base|Scaduview|1|1407800

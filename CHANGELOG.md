@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-29 · Export Sites of Grace unlocks
+
+- Added searchable destinations with region and status filters, bulk selection and a separate list of pending unlocks.
+- Added missing play regions and preserved existing unlocks. Known boss prerequisites and the expansion marker limit selection. Both Leyndell phases remain read-only.
+- Added generated-save and desktop checks. Grace edits require an export while in-game verification is pending.
+
 ### 2026-12-28 · Add and upgrade Spirit Ashes
 
 - Added 84 searchable summons with independent +0 to +10 levels in carried inventory and storage. Upgrades preserve verified quick-item and pouch assignments.

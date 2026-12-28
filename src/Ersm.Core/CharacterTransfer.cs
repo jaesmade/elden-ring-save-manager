@@ -156,6 +156,7 @@ internal static class CharacterCopy
         }
         preview.Equipment.Write(entry, profile, preview.Layout, slot, ranges);
         preview.WriteSpells(entry, ranges);
+        preview.WriteGraces(entry, ranges);
         if (preview.NameChanged || lifetimeChanged || preview.Equipment.Changes > 0
             || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
             ranges.Add((GlobalOffset, 16));
@@ -170,6 +171,12 @@ internal static class CharacterCopy
             HistoryOffset = preview.Layout.HistoryOffset + growth,
             OwnerOffset = preview.Layout.OwnerOffset + growth
         };
+        var regions = preview.AddRegions(entry, expected);
+        if (regions is { } added)
+        {
+            ranges.Add((Entry(slot) + Grace.RegionCount(preview.Layout), 4));
+            expected = expected with { HistoryOffset = expected.HistoryOffset + added.Size, OwnerOffset = expected.OwnerOffset + added.Size };
+        }
         MD5.HashData(entry[16..], entry[..16]);
         var layout = CharacterLayout.Read(entry, current.SteamId, preview.Proposed.Character, 260);
         if (layout != expected ||
@@ -181,10 +188,11 @@ internal static class CharacterCopy
             throw new InvalidDataException("The edited attributes, level or resources differ from the preview.");
         preview.Goods.Verify(entry, layout, preview.Equipment);
         preview.VerifySpells(entry, layout);
+        preview.VerifyGraces(entry, layout);
         preview.Equipment.Verify(entry, profile, layout, expansion);
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges,
             refill == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, refill),
-            expansion);
+            expansion, regions);
     }
 
     private static string Finish(byte[] bytes, string baseline, string temp, ulong steamId, bool creating,
@@ -205,7 +213,7 @@ internal static class CharacterCopy
 
     private static string FinishWithRanges(byte[] bytes, string baseline, string temp, ulong steamId,
         SaveSlot[] changed, List<(int Start, int Length)> ranges, (int Start, int End, int Size)? insertion = null,
-        EquipmentExpansion? equipment = null)
+        EquipmentExpansion? equipment = null, (int Start, int End, int Size)? regions = null)
     {
         MD5.HashData(bytes.AsSpan(GlobalOffset + 16, GlobalSize - 16), bytes.AsSpan(GlobalOffset, 16));
         using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -220,9 +228,10 @@ internal static class CharacterCopy
 
         // Compare every gap between the explicitly allowed byte ranges.
         byte[] before = File.ReadAllBytes(baseline);
-        if (insertion is { } shift)
+        if (insertion is { } refill) Align(refill);
+        void Align((int Start, int End, int Size) shift)
         {
-            // Align the original bytes after the new refill records. Moved
+            // Align the original bytes after the new records. Moved
             // world data, equipment, ownership and checksums still compare.
             before.AsSpan(shift.Start, shift.End - shift.Start).CopyTo(before.AsSpan(shift.Start + shift.Size));
             for (int i = 0; i < ranges.Count; i++)
@@ -244,6 +253,7 @@ internal static class CharacterCopy
                 ranges[i] = (start + equipment.Translate(position - start), length);
             }
         }
+        if (regions is { } added) Align(added);
         int offset = 0;
         foreach (var range in ranges.OrderBy(r => r.Start))
         {

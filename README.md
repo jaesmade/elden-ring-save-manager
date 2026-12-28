@@ -28,6 +28,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Equipment | Choose **Edit… → Equipment…** to [edit weapons, armor, talismans, Ashes of War and affinities](#edit-equipment). |
 | Spells | Choose **Edit… → Spells…** to [add or remove spells and manage memorized magic](#edit-spells). |
 | Spirit Ashes | Choose **Edit… → Spirit Ashes…** to [add summons, set levels and collect legendary ashes](#edit-spirit-ashes). |
+| Sites of Grace | Choose **Edit… → Sites of Grace…** to [unlock travel destinations in an export](#unlock-sites-of-grace). |
 | Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
@@ -83,6 +84,16 @@ Open **Edit… → Inventory…** on an occupied v260 slot. ERSM supports 201 st
 4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
 
 ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
+
+### Unlock Sites of Grace
+
+Choose **Edit… → Sites of Grace…** on an occupied v260 character. Search by name, area or flag ID. The catalogue includes 314 base-game destinations and another 105 when the save has the expansion marker.
+
+1. Choose **Select site** for one destination. **Select available** adds all eligible results in the current search and region. Clear the search and choose **All regions** for the full set.
+2. Review **To unlock**. Selections persist across filters. Remove individual entries or clear the selection. Previously unlocked Graces stay unlocked.
+3. Choose **Apply to draft** and export to a new file. A draft containing Grace changes is export-only. Test travel offline on a disposable copy, quit, reload and check the map again. Early travel can bypass story events.
+
+The editor uses [Grace IDs and region mappings](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data) and the [event flag block table](https://github.com/Hapfel1/er-save-manager/blob/main/src/resources/eventflag_bst.txt). It adds missing play regions for selected sites. It leaves boss, quest, map fragment and fog flags alone. Known boss prerequisites must already be met. Both versions of Leyndell remain read-only pending verification of the capital transition. Travel availability in game is unverified.
 
 ### Edit Spirit Ashes
 

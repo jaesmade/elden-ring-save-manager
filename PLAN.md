@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 3, editing existing characters.** Verify character, inventory and equipment edits in game, then expand item coverage. In-game slider mapping, additional appearance presets and more class combinations are low priority.
+**Current priority — Phase 4, world progress.** Verify Sites of Grace before enabling Steam writes. Phase 3 in-game checks and expanded item coverage remain open. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -78,7 +78,7 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 - Validate a custom export offline. Check the load-screen portrait, the slider in game and an untouched slot, then save and reload. Enable direct Steam creation for confirmed custom combinations after this check. Existing preset-only Steam creation stays available throughout.
 - Add more facial features, body proportions and skin, hair and eye colors in small verified groups. Use the existing color swatches for live feedback. Check linked eyes, brows and facial hair before offering independent adjustments. Treat hairstyles and other discrete choices as selectors. A rendered 3D face preview is a separate milestone.
 
-## 3. Edit an existing character · active
+## 3. Edit an existing character · verification pending
 
 **Implemented — name and held rune editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the original and proposed name, held balance and lifetime earnings. Reset either field independently and export or apply the reviewed changes together. The reader walks variable-length sections to verify the character and owner. The writer checks the exact allowed ranges for each edit. An unchanged draft produces byte-identical output.
 
@@ -103,11 +103,11 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 
 **Equipment follow-up.** Check new gear and attachments after resting and reloading a disposable export. Verify both legendary collections, fixed skills and acquisition progress after an in-game save. Steam achievement behavior remains unverified. Exercise a replacement Ash, a cleared skill, stored upgrades and a second untouched character. Check talisman variants, combined resource bonuses and spell slots with Moon of Nokstella. Confirm both expansion and base-game behavior. Future work includes loose Ash selection, storage transfers and additional equipment effects.
 
-## 4. Edit world progress
+## 4. Edit world progress · active
 
 Provide a region selector, search and a preview of exactly what will unlock. Allow individual selections and bulk actions scoped to supported regions.
 
-- **Sites of Grace** — Unlock selected graces and verify travel availability. Keep unrelated quest, boss and story flags intact.
+- **[Sites of Grace](README.md#unlock-sites-of-grace)** — Implemented for export. Search and select individual sites, filtered regions or all eligible sites. Compare controlled captures before and after discovering The First Step. Verify fast travel and reload on a disposable copy, then check DLC regions, boss prerequisites and the Leyndell transition. Keep both capital phases read-only until verified.
 - **Map fragments** — Reveal selected map regions. Verify surface, underground and supported DLC regions separately.
 - **Fog of war** — Clear fog for selected areas independently of map fragments where supported. Document shared state where the game links them.
 

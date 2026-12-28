@@ -15,6 +15,7 @@ public partial class TransferWindow : Window
             : this(summary, (path, _) => export(path), _ => apply()) { }
     }
     private RosterEdit? _edit;
+    private bool _graceExport;
     private readonly string _saveFileName;
     public bool RefreshRequired { get; private set; }
     public string? ResultMessage { get; private set; }
@@ -61,7 +62,7 @@ public partial class TransferWindow : Window
     private void UpdateActions()
     {
         Export.IsEnabled = Ready;
-        Apply.IsEnabled = Ready && DestinationPath != null;
+        Apply.IsEnabled = Ready && DestinationPath != null && !_graceExport;
     }
 
     private void ShowRosters(SaveRoster current, SaveRoster proposed, int changedSlot)
@@ -161,6 +162,13 @@ public partial class TransferWindow : Window
         EditEquipment.IsEnabled = preview.Equipment.Error == null;
         EditSpells.IsEnabled = preview.SpellError == null;
         EditSpirits.IsEnabled = preview.InventoryError == null;
+        EditGraces.Click += (_, _) =>
+        {
+            var graces = new GraceWindow(preview) { Owner = this };
+            if (graces.ShowDialog() != true) return;
+            preview = graces.Draft;
+            UpdateDraft();
+        };
         EditSpirits.Click += (_, _) =>
         {
             var spirits = new SpiritWindow(preview) { Owner = this };
@@ -243,7 +251,12 @@ public partial class TransferWindow : Window
                 : "Add summons or change levels up to +10");
             SpiritSummary.SetResourceReference(ForegroundProperty, preview.InventoryError != null
                 ? "Warning" : preview.SpiritChanges > 0 ? "Gold" : "Muted");
-            Notice.Text = preview.SpiritChanges > 0 || preview.SpellsChanged || preview.InventoryChanges > 0 || gear.Changes > 0
+            _graceExport = preview.PendingGraces.Count != 0;
+            GraceSummary.Text = _graceExport ? $"{preview.PendingGraces.Count} selected · Export only"
+                : $"{preview.Graces.Count(g => g.Unlocked)} of {preview.Graces.Count} unlocked";
+            GraceSummary.SetResourceReference(ForegroundProperty, _graceExport ? "Gold" : "Muted");
+            Notice.Text = _graceExport ? "Grace unlocks require an export. Check travel and progression offline before using the copy."
+                : preview.SpiritChanges > 0 || preview.SpellsChanged || preview.InventoryChanges > 0 || gear.Changes > 0
                 ? $"These edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
                 : originalNotice;
             var draft = preview;
@@ -294,6 +307,7 @@ public partial class TransferWindow : Window
             if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
             if (draft.SpellsChanged) summary += $"   Spells · {SpellSummary.Text}";
             if (draft.SpiritChanges > 0) summary += $"   Spirit Ashes · {SpiritSummary.Text}";
+            if (_graceExport) summary += $"   Sites of Grace · {GraceSummary.Text}";
             if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
             if (gear.LegendaryCount > gear.SavedLegendaryCount)
                 summary += $"   Legendary armaments {gear.SavedLegendaryCount} → {gear.LegendaryCount}/9";
@@ -303,7 +317,7 @@ public partial class TransferWindow : Window
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
+                _graceExport ? "Export only" : draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
                     || draft.SpellsChanged || draft.SpiritChanges > 0
                     ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }

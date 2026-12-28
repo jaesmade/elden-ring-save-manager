@@ -1,0 +1,63 @@
+<Window x:Class="Ersm.Desktop.GraceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ERSM  •  Sites of Grace" Width="940" Height="680" MinWidth="750" MinHeight="500"
+        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="CatalogRows.xaml"/>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Sites of Grace" FontFamily="Georgia" FontSize="24" Foreground="{StaticResource Gold}"/>
+            <TextBlock Text="Select destinations to unlock. Existing Graces stay unlocked. Boss and story flags stay unchanged."
+                       Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,16"/>
+            <DockPanel Margin="0,0,0,16">
+                <ComboBox x:Name="Area" Width="250" Style="{StaticResource Picker}" AutomationProperties.Name="Region"/>
+                <ComboBox x:Name="Filter" Width="148" Margin="10,0" SelectedIndex="0"
+                          Style="{StaticResource Picker}" AutomationProperties.Name="Grace status">
+                    <ComboBoxItem Content="All sites"/>
+                    <ComboBoxItem Content="Available"/>
+                    <ComboBoxItem Content="Unlocked"/>
+                    <ComboBoxItem Content="Restricted"/>
+                </ComboBox>
+                <Grid>
+                    <TextBox x:Name="Search" AutomationProperties.Name="Search Sites of Grace" Background="#242B2B"
+                             Foreground="{StaticResource Light}" CaretBrush="White" Padding="9,4" VerticalContentAlignment="Center"/>
+                    <TextBlock x:Name="Hint" Text="Search by name, region or ID" Margin="10,0" VerticalAlignment="Center"
+                               Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
+                </Grid>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock Text="Export only. Early travel can bypass story events. Test a copy offline before using it."
+                       TextWrapping="Wrap" Margin="0,18,0,14" Foreground="{StaticResource Warning}"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="Reset" Content="Clear selection"/>
+                <Button x:Name="Apply" Content="Apply to draft" DockPanel.Dock="Right" Background="{StaticResource Gold}"
+                        Foreground="#211D15"/>
+                <Button Content="Cancel" IsCancel="True" DockPanel.Dock="Right" Margin="0,0,10,0"/>
+            </DockPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,15,0">
+                <TextBlock DockPanel.Dock="Top" x:Name="Count" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button x:Name="Bulk" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                    <Button x:Name="Add" Content="Select site" Foreground="{StaticResource Gold}"/>
+                </DockPanel>
+                <Grid>
+                    <ListBox x:Name="Catalog" AutomationProperties.Name="Sites of Grace"/>
+                    <TextBlock x:Name="Empty" Text="No matching sites" Foreground="{StaticResource Muted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+            </DockPanel>
+            <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" x:Name="Total" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                <Button DockPanel.Dock="Bottom" x:Name="Remove" Content="Remove from selection" Margin="0,10,0,0"/>
+                <ListBox x:Name="Queue" AutomationProperties.Name="Selected destinations"/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

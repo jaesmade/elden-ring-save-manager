@@ -184,6 +184,11 @@
                                 Margin="0,0,12,0" AutomationProperties.Name="Edit Spirit Ashes"/>
                         <TextBlock x:Name="SpiritSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </DockPanel>
+                    <DockPanel Margin="0,8,0,0">
+                        <Button x:Name="EditGraces" Content="Sites of Grace…" Foreground="{StaticResource Gold}"
+                                Margin="0,0,12,0" AutomationProperties.Name="Edit Sites of Grace"/>
+                        <TextBlock x:Name="GraceSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </DockPanel>
                 </StackPanel>
                 <UniformGrid x:Name="SlotPickers" Rows="1">
                     <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
