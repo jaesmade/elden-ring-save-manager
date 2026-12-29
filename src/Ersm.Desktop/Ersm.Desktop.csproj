@@ -10,6 +10,25 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <!-- Bundle only when publishing. Development builds and the WPF smoke
+       tests reference the desktop project as an ordinary assembly. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true' and '$(Configuration)' == 'Release'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <!-- Keep symbols in bin for debugging, including those from Ersm.Core. -->
+  <Target Name="ExcludeStandaloneSymbols" AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="../Ersm.Core/Ersm.Core.csproj" />
   </ItemGroup>

@@ -6,7 +6,7 @@ ERSM edits character rosters in Windows Steam saves. Create, rename, copy, move,
 
 ## Open a save
 
-Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the files in its publish folder together.
+On Windows x64, copy and run **ERSM.exe**. The compressed executable includes the .NET 10 runtime and WPF. No installer or separate .NET download is required. The runtime extracts native libraries under `%TEMP%\.net\ERSM` by default. Display preferences stay in your Windows profile.
 
 - Select a Steam account under **Save sources**. ERSM scans `%APPDATA%\EldenRing` for numbered account folders containing `ER0000.sl2`.
 - Choose **File → Open save** (Ctrl+O) to work on a local `.sl2` or `.bak` file, including a previous export.
@@ -218,11 +218,13 @@ dotnet run --file tests/WorkspaceSmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
-To create the local framework-dependent build, run the following command.
+To publish the self-contained Windows x64 executable, use a fresh output folder. Publishing into a folder from a previous multi-file build can leave old DLLs and debug files behind.
 
 ~~~powershell
 dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 ~~~
+
+Distribute only `artifacts/ERSM/ERSM.exe`. To check a release, run the executable alone in an empty folder and verify the roster opens. Normal development builds still use the installed runtime.
 
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 

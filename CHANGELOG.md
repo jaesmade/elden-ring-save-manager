@@ -4,6 +4,10 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-29 · Publish ERSM as one Windows executable
+
+- Release publishing now bundles the .NET runtime, WPF and editor in a compressed x64 executable. Debug symbols stay in the build directories.
+
 ### 2026-12-29 · Remember display settings
 
 - Light theme, compact tables and playtime seconds now persist per Windows account. Missing or unreadable settings fall back to the defaults.
