@@ -157,6 +157,7 @@ internal static class CharacterCopy
         preview.Equipment.Write(entry, profile, preview.Layout, slot, ranges);
         preview.WriteSpells(entry, ranges);
         preview.WriteGraces(entry, ranges);
+        preview.WriteMaps(entry, ranges);
         if (preview.NameChanged || lifetimeChanged || preview.Equipment.Changes > 0
             || preview.Original.Character!.Level != preview.Proposed.Character!.Level)
             ranges.Add((GlobalOffset, 16));
@@ -189,6 +190,7 @@ internal static class CharacterCopy
         preview.Goods.Verify(entry, layout, preview.Equipment);
         preview.VerifySpells(entry, layout);
         preview.VerifyGraces(entry, layout);
+        preview.VerifyMaps(entry, layout);
         preview.Equipment.Verify(entry, profile, layout, expansion);
         return FinishWithRanges(bytes, baseline, temp, current.SteamId, [preview.Proposed], ranges,
             refill == 0 ? null : (Entry(slot) + preview.Layout.EquippedIdsOffset, Entry(slot) + preview.Layout.DataEnd, refill),

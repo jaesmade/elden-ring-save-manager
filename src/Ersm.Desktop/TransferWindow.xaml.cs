@@ -14,7 +14,7 @@ public partial class TransferWindow : Window
             : this(summary, (path, _) => export(path), _ => apply()) { }
     }
     private RosterEdit? _edit;
-    private bool _graceExport;
+    private bool _worldExport;
     private readonly string _saveFileName;
     public bool RefreshRequired { get; private set; }
     public string? ResultMessage { get; private set; }
@@ -61,7 +61,7 @@ public partial class TransferWindow : Window
     private void UpdateActions()
     {
         Export.IsEnabled = Ready;
-        Apply.IsEnabled = Ready && DestinationPath != null && !_graceExport;
+        Apply.IsEnabled = Ready && DestinationPath != null && !_worldExport;
     }
 
     private void ShowRosters(SaveRoster current, SaveRoster proposed, int changedSlot)

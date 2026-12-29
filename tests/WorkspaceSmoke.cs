@@ -56,6 +56,16 @@ internal static class WorkspaceSmoke
                 item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Wait();
             }
+            Click("EditMaps");
+            var maps = (MapPage)host.Content;
+            ((TextBox)maps.FindName("Search")).Text = "West Limgrave";
+            ((ComboBox)maps.FindName("Filter")).SelectedIndex = 1;
+            Click("Bulk", maps);
+            if (!review.Content.ToString()!.Contains("(1)")) throw new InvalidOperationException("Fog count");
+            ((ComboBox)maps.FindName("Filter")).SelectedIndex = 0;
+            Click("Add", maps);
+            if (!review.Content.ToString()!.Contains("(1)")) throw new InvalidOperationException("Map count");
+            Click("Reset", maps);
             Click("EditGraces");
             var grace = (GracePage)host.Content;
             ((TextBox)grace.FindName("Search")).Text = "Gatefront";

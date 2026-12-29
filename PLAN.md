@@ -4,7 +4,7 @@ ERSM is an offline editor for Windows Steam saves. The player opens a save, choo
 
 See the [usage guide](README.md) for available controls. Track completed work in [CHANGELOG.md](CHANGELOG.md) and commit each tested milestone following [AGENTS.md](AGENTS.md).
 
-**Current priority — Phase 4, world progress.** Verify Sites of Grace before enabling Steam writes. Phase 3 in-game checks and expanded item coverage remain open. In-game slider mapping, additional appearance presets and more class combinations are low priority.
+**Current priority — Phase 4, world progress.** Verify Graces, fragments and fog before enabling Steam writes. Phase 3 in-game checks and expanded item coverage remain open. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
 **Character workspace implemented** — The [gilded sidebar](README.md#navigate-the-editor) combines the tools in one draft with optional compact tables and a light theme. The [design study](docs/navigation-study.html) and [original plan](docs/ui-overhaul.md) record the alternatives. Follow up with high-DPI checks and direct links from review rows to the affected tool.
 
@@ -110,8 +110,8 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 Provide a region selector, search and a preview of exactly what will unlock. Allow individual selections and bulk actions scoped to supported regions.
 
 - **[Sites of Grace](README.md#unlock-sites-of-grace)** — Implemented for export. Search and select individual sites, filtered regions or all eligible sites. Compare controlled captures before and after discovering The First Step. Verify fast travel and reload on a disposable copy, then check DLC regions, boss prerequisites and the Leyndell transition. Keep both capital phases read-only until verified.
-- **Map fragments** — Reveal selected map regions. Verify surface, underground and supported DLC regions separately.
-- **Fog of war** — Clear fog for selected areas independently of map fragments where supported. Document shared state where the game links them.
+- **Map fragments** — Implemented for export across 24 regions. Check map tab access and expanded bounds after reload. Verify surface, underground and supported DLC regions separately.
+- **Fog of war** — Implemented for export by region. Verify shared surface and underground cells and separate DLC coverage in game.
 
 Establish each mapping with controlled before-and-after comparisons. Test already unlocked entries, mixed selections and unsupported regions. Check the map, travel menu and unaffected progression after reloading.
 

@@ -62,7 +62,8 @@ public partial class TransferWindow
             [EditEquipment] = draft => new EquipmentPage(draft),
             [EditSpells] = draft => new SpellPage(draft),
             [EditSpirits] = draft => new SpiritPage(draft),
-            [EditGraces] = draft => new GracePage(draft)
+            [EditGraces] = draft => new GracePage(draft),
+            [EditMaps] = draft => new MapPage(draft)
         };
         var filters = new Dictionary<Button, EditorPage.Filters>();
         var destinations = pages.Keys.Append(EditOverview).Append(EditAttributes).Append(ReviewDraft).ToArray();
@@ -92,6 +93,8 @@ public partial class TransferWindow
         SetAvailable(EditEquipment, preview.Equipment.Error);
         SetAvailable(EditSpells, preview.SpellError);
         SetAvailable(EditSpirits, preview.InventoryError);
+        EditMaps.IsEnabled = preview.Maps.Count > 0;
+        EditMaps.ToolTip = EditMaps.IsEnabled ? "Reveal map fragments or clear fog in a copy." : "Unsupported map menu.";
         EditGraces.ToolTip = "Unlock available destinations in an exported copy.";
         foreach (var button in destinations) button.Click += (_, _) => Navigate(button);
         Tools.Click += (_, _) => Rail.Visibility = Rail.IsVisible ? Visibility.Collapsed : Visibility.Visible;
@@ -197,7 +200,8 @@ public partial class TransferWindow
                     ? old.Attributes.Values().Zip(proposed.Attributes.Values()).Count(pair => pair.First != pair.Second) : 0) +
                 (active is InventoryPage inventory ? inventory.ChangeCount : d.InventoryChanges) +
                 d.Equipment.Changes + d.SpellChanges + (d.MemoryChanged ? 1 : 0) + d.SpiritChanges +
-                (active is GracePage graces ? graces.ChangeCount : d.PendingGraces.Count);
+                (active is GracePage graces ? graces.ChangeCount : d.PendingGraces.Count) +
+                (active is MapPage maps ? maps.ChangeCount : d.PendingMaps.Count);
             ReviewDraft.Content = invalid || active?.HasInvalidInput == true ? "Check changes" : $"Review changes ({total})";
         }
         ResetName.Click += (_, _) =>
@@ -261,11 +265,11 @@ public partial class TransferWindow
                 : "Add summons or change levels up to +10");
             SpiritSummary.SetResourceReference(ForegroundProperty, preview.InventoryError != null
                 ? "Warning" : preview.SpiritChanges > 0 ? "Gold" : "Muted");
-            _graceExport = preview.PendingGraces.Count != 0;
-            GraceSummary.Text = _graceExport ? $"{preview.PendingGraces.Count} selected · Export only"
+            _worldExport = preview.RequiresWorldExport;
+            GraceSummary.Text = _worldExport ? $"{preview.PendingGraces.Count} Graces · {preview.PendingMaps.Count} map edits · Export only"
                 : $"{preview.Graces.Count(g => g.Unlocked)} of {preview.Graces.Count} unlocked";
-            GraceSummary.SetResourceReference(ForegroundProperty, _graceExport ? "Gold" : "Muted");
-            Notice.Text = _graceExport ? "Grace unlocks require an export. Check travel and progression offline before using the copy."
+            GraceSummary.SetResourceReference(ForegroundProperty, _worldExport ? "Gold" : "Muted");
+            Notice.Text = _worldExport ? "World changes require an export. Check travel and progression offline before using the copy."
                 : preview.SpiritChanges > 0 || preview.SpellsChanged || preview.InventoryChanges > 0 || gear.Changes > 0
                 ? $"These edits are awaiting in-game verification. Test an export offline first. {originalNotice}"
                 : originalNotice;
@@ -322,7 +326,7 @@ public partial class TransferWindow
             if (draft.InventoryChanges > 0) summary += $"   Inventory · {InventorySummary.Text}";
             if (draft.SpellsChanged) summary += $"   Spells · {SpellSummary.Text}";
             if (draft.SpiritChanges > 0) summary += $"   Spirit Ashes · {SpiritSummary.Text}";
-            if (_graceExport) summary += $"   Sites of Grace · {GraceSummary.Text}";
+            if (_worldExport) summary += $"   World progress · {GraceSummary.Text}";
             if (gear.Changes > 0) summary += $"   Equipment · {EquipmentSummary.Text}";
             if (gear.LegendaryCount > gear.SavedLegendaryCount)
                 summary += $"   Legendary armaments {gear.SavedLegendaryCount} → {gear.LegendaryCount}/9";
@@ -332,7 +336,7 @@ public partial class TransferWindow
             SetEdit(new(summary,
                 path => editor.ExportCharacterEdit(draft, path, confirmed: true),
                 () => editor.ApplyCharacterEdit(draft, confirmed: true)),
-                _graceExport ? "Export only" : draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
+                _worldExport ? "Export only" : draft.RunesChanged || draft.StatsChanged || draft.InventoryChanges > 0 || gear.Changes > 0
                     || draft.SpellsChanged || draft.SpiritChanges > 0
                     ? $"Update Steam slot {slot.Number}" : $"Rename in Steam slot {slot.Number}");
         }
@@ -367,6 +371,8 @@ public partial class TransferWindow
                 string.Join(", ", draft.Memorized.Select((s, i) => s.Name + (i == draft.ActiveSpell ? " (active)" : ""))));
         foreach (var ash in draft.Spirits.Where(a => a.Changed))
             yield return new("Spirit Ashes", $"{ash.Ash.Name} · {(ash.Stored ? "Stored" : "Carried")}   {Level(ash.OriginalLevel)} → {Level(ash.Level)}");
+        foreach (var map in draft.PendingMaps)
+            yield return new(map.FogOnly ? "Clear fog" : "Map fragment + fog", $"{map.Name} · {map.Area}");
         foreach (var site in draft.PendingGraces)
             yield return new("Sites of Grace", $"Unlock {site.Name} · {site.Area}");
 

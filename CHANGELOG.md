@@ -4,6 +4,10 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### Map fragments and fog of war
+
+- Added export-only fragment reveals and independent fog clearing with region search, bulk selection and draft review. Surface and underground share fog. In-game verification remains open.
+
 ### 2026-12-29 · Publish ERSM as one Windows executable
 
 - Release publishing now bundles the .NET runtime, WPF and editor in a compressed x64 executable. Debug symbols stay in the build directories.

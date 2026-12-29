@@ -38,6 +38,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Equipment | Choose **Edit → Equipment** to [edit weapons, armor, talismans, Ashes of War and affinities](#edit-equipment). |
 | Spells | Choose **Edit → Spells** to [add or remove spells and manage memorized magic](#edit-spells). |
 | Spirit Ashes | Choose **Edit → Spirit Ashes** to [add summons, set levels and collect legendary ashes](#edit-spirit-ashes). |
+| Maps and fog | [Reveal fragments or clear fog by region](#reveal-map-fragments-and-clear-fog) in an export. |
 | Sites of Grace | Choose **Edit → Sites of Grace** to [unlock travel destinations in an export](#unlock-sites-of-grace). |
 | Copy | Choose **More → Copy character…** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
@@ -94,6 +95,16 @@ Open **Edit → Inventory** on an occupied v260 slot. ERSM supports 201 stackabl
 4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
 
 ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
+
+### Reveal map fragments and clear fog
+
+Choose **Edit → Maps and fog** on a v260 character with a supported map menu. Filter by layer or search by name. Choose **Fragments** to reveal map art, expand the visible bounds and clear fog over that region. Underground and Shadow selections also enable their map tabs. This changes map visibility without granting inventory items or unlocking Graces.
+
+Choose **Fog only** to clear the region’s fog without changing map art, bounds or access flags. Surface and underground share a grid. Region rectangles overlap, so adjacent areas can also clear. Selecting all covers the listed footprints only. DLC regions require the expansion marker.
+
+Select individual rows or all available results, review the draft and export a disposable copy. Test the map offline after loading and after saving and reloading. Direct Steam writes are disabled for these unverified edits.
+
+References include [map piece data](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/map_pieces.py) and [fog grid and bounds](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/editors/map_unlock.py).
 
 ### Unlock Sites of Grace
 

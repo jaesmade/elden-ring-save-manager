@@ -182,6 +182,12 @@
                                 <TextBlock Text="Sites of Grace"/>
                             </StackPanel>
                         </Button>
+                        <Button x:Name="EditMaps" Style="{StaticResource Destination}" AutomationProperties.Name="Maps and fog">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE909;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Maps and fog"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -343,7 +349,7 @@
                                 <TextBlock x:Name="SpiritSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
                             <DockPanel Margin="0,8,0,0">
-                                <TextBlock Text="Sites of Grace" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock Text="World progress" Width="145" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="GraceSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </DockPanel>
                         </StackPanel>
