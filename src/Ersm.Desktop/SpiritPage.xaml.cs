@@ -4,7 +4,7 @@ using Ersm.Core;
 
 namespace Ersm.Desktop;
 
-public partial class SpiritWindow : Window
+public partial class SpiritPage : EditorPage
 {
     private sealed record Row(SpiritAsh Ash, SpiritEntry? Held, SpiritEntry? Stored)
     {
@@ -29,15 +29,12 @@ public partial class SpiritWindow : Window
 
     private readonly CharacterEditPreview _initial;
     private readonly Stack<CharacterEditPreview> _undo = new();
-    public CharacterEditPreview Draft { get; private set; }
     private Row? Selected => Catalog.SelectedItem as Row;
     private SpiritEntry? Copy => Bag.SelectedIndex == 1 ? Selected?.Stored : Selected?.Held;
 
-    public SpiritWindow(CharacterEditPreview preview)
+    public SpiritPage(CharacterEditPreview preview)
     {
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height;
-        MaxWidth = SystemParameters.WorkArea.Width;
         Draft = _initial = preview;
         Level.ItemsSource = BatchLevel.ItemsSource = Enumerable.Range(0, 11).Select(i => $"+{i}").ToArray();
         BatchLevel.SelectedIndex = 0;
@@ -124,6 +121,7 @@ public partial class SpiritWindow : Window
         Undo.IsEnabled = _undo.Count > 0;
         Reset.IsEnabled = Draft.SpiritChanges > 0;
         Apply.IsEnabled = !_initial.Spirits.SequenceEqual(Draft.Spirits);
+        NotifyDraft();
         RefreshList();
     }
 
@@ -159,5 +157,4 @@ public partial class SpiritWindow : Window
         Draft = _undo.Pop();
         Refresh();
     }
-    private void Accept(object sender, RoutedEventArgs e) => DialogResult = true;
 }

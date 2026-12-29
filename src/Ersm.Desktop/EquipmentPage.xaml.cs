@@ -6,7 +6,7 @@ using Ersm.Core;
 
 namespace Ersm.Desktop;
 
-public partial class EquipmentWindow : Window
+public partial class EquipmentPage : EditorPage
 {
     private sealed record Choice(EquipmentSlot Slot)
     {
@@ -16,15 +16,12 @@ public partial class EquipmentWindow : Window
     private readonly CharacterEditPreview _original;
     private readonly Stack<CharacterEditPreview> _undo = new();
     private bool _updating;
-    public CharacterEditPreview Draft { get; private set; }
     private EquipmentDraft Gear => Draft.Equipment;
     private EquipmentPiece? Selected => Pieces.SelectedItem as EquipmentPiece;
 
-    public EquipmentWindow(CharacterEditPreview preview)
+    public EquipmentPage(CharacterEditPreview preview)
     {
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height;
-        MaxWidth = SystemParameters.WorkArea.Width;
         Draft = _original = preview;
         AddGear.IsEnabled = preview.InventoryError == null && Gear.Catalog.Count > 0;
         AddGear.ToolTip = preview.InventoryError ?? "Add a weapon, armor piece or talisman to carried inventory";
@@ -88,6 +85,7 @@ public partial class EquipmentWindow : Window
         Review.IsEnabled = ResetGear.IsEnabled = Gear.Changes != 0;
         UndoGear.IsEnabled = _undo.Count > 0;
         Apply.IsEnabled = !Gear.Pieces.SequenceEqual(_original.Equipment.Pieces);
+        NotifyDraft();
         Feedback.SetResourceReference(ForegroundProperty, Gear.Peak > Gear.SavedPeak ? "Warning" : "Muted");
         Feedback.Text = Gear.Changes switch { 0 => "No equipment changes", 1 => "1 item changed", _ => $"{Gear.Changes} items changed" };
         if (Gear.LegendaryCount > Gear.SavedLegendaryCount)
@@ -186,7 +184,7 @@ public partial class EquipmentWindow : Window
 
     private void AddItem(object sender, RoutedEventArgs e)
     {
-        var picker = new AddGearWindow(Gear) { Owner = this };
+        var picker = new AddGearWindow(Gear) { Owner = Window.GetWindow(this) };
         if (picker.ShowDialog() != true) return;
         if (picker.IncludeMissing && picker.Choice?.Kind == EquipmentKind.Talisman)
             Edit(Draft.WithMissingLegendaryTalismans, adding: true);
@@ -217,7 +215,7 @@ public partial class EquipmentWindow : Window
     private void ReplaceTalisman(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } item) return;
-        var picker = new AddGearWindow(Gear, item) { Owner = this };
+        var picker = new AddGearWindow(Gear, item) { Owner = Window.GetWindow(this) };
         if (picker.ShowDialog() == true && picker.Choice is { } choice)
             Edit(() => Draft.WithTalisman(item.EditKey, choice.Id));
     }
@@ -238,11 +236,6 @@ public partial class EquipmentWindow : Window
     {
         Search.Clear();
         View.SelectedIndex = 6;
-    }
-
-    private void ApplyChanges(object sender, RoutedEventArgs e)
-    {
-        if (Apply.IsEnabled) DialogResult = true;
     }
 
     private void HandleKeys(object sender, KeyEventArgs e)

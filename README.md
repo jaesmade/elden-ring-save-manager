@@ -9,10 +9,20 @@ ERSM edits character rosters in Windows Steam saves. Create, rename, copy, move,
 Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the files in its publish folder together.
 
 - Select a Steam account under **Save sources**. ERSM scans `%APPDATA%\EldenRing` for numbered account folders containing `ER0000.sl2`.
-- Choose **Open save** (Ctrl+O) to work on a local `.sl2` or `.bak` file, including a previous export.
-- Choose **Refresh** (F5) to rescan and reload the roster. If a file changes after preview, refresh and review the edit again.
+- Choose **File → Open save** (Ctrl+O) to work on a local `.sl2` or `.bak` file, including a previous export.
+- Choose **File → Refresh** (F5) to rescan and reload the roster. If a file changes after preview, refresh and review the edit again.
 
 **Checksums valid** means all twelve PC save entries match their stored checksums. The roster uses the load-screen summaries described in the [community save format reference](https://elden-ring-save-manager.readthedocs.io/en/stable/technical/save-format/elden-ring/).
+
+## Navigate the editor
+
+**Settings** lets you enable **Compact tables** and **Light theme** independently. **Show playtime seconds** controls the roster and character header. Display options last until you close ERSM. **Help** includes shortcuts and offline editing guidance.
+
+Choose **Edit** on the roster. Use the left sidebar to switch tools. On narrower windows, use **Tools** to open the sidebar and Esc to close it. **Ctrl+F** focuses the search box on list pages.
+
+- Switching pages stages your edits in one character draft. Searches and filters follow each tool. Correct invalid inventory values or use **Cancel** to discard changes made on the current visit. Undo history is local to a page visit.
+- Choose **Review changes** (Ctrl+R) to see the combined draft and save actions. **Review draft** on a tool page goes to the same review. Return to a tool to make corrections. Navigating and reviewing never writes the file.
+- **‹ Characters** returns to the roster. ERSM asks before discarding pending edits. Finish or discard the character draft before opening another save.
 
 ## Edit the roster
 
@@ -21,31 +31,31 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Action | How to use it |
 | --- | --- |
 | Create | Choose **Create…** on an empty slot and [review a verified start](#create-a-character). |
-| Rename | Choose **Edit…** on an occupied slot. [Review the name](#rename-a-character) before saving. |
-| Held runes | Choose **Edit…** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
-| Attributes and level | Choose **Edit…** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
-| Inventory | Choose **Edit… → Inventory…** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
-| Equipment | Choose **Edit… → Equipment…** to [edit weapons, armor, talismans, Ashes of War and affinities](#edit-equipment). |
-| Spells | Choose **Edit… → Spells…** to [add or remove spells and manage memorized magic](#edit-spells). |
-| Spirit Ashes | Choose **Edit… → Spirit Ashes…** to [add summons, set levels and collect legendary ashes](#edit-spirit-ashes). |
-| Sites of Grace | Choose **Edit… → Sites of Grace…** to [unlock travel destinations in an export](#unlock-sites-of-grace). |
-| Copy | Choose **Copy** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
+| Rename | Choose **Edit** on an occupied slot. [Review the name](#rename-a-character) before saving. |
+| Held runes | Choose **Edit** to [set the balance or add runes](#edit-held-runes). A name change can be included in the same review. |
+| Attributes and level | Choose **Edit → Attributes** to [assign points or choose a target level](#edit-attributes-and-level). Review HP, FP, stamina and rune totals before saving. |
+| Inventory | Choose **Edit → Inventory** to [add, change or remove stacks](#edit-inventory) in the carried inventory and storage chest. |
+| Equipment | Choose **Edit → Equipment** to [edit weapons, armor, talismans, Ashes of War and affinities](#edit-equipment). |
+| Spells | Choose **Edit → Spells** to [add or remove spells and manage memorized magic](#edit-spells). |
+| Spirit Ashes | Choose **Edit → Spirit Ashes** to [add summons, set levels and collect legendary ashes](#edit-spirit-ashes). |
+| Sites of Grace | Choose **Edit → Sites of Grace** to [unlock travel destinations in an export](#unlock-sites-of-grace). |
+| Copy | Choose **More → Copy character…** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
 | Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
-| Export a character | Choose **Export…** beside a character to write a new `.ersmchar` package. It contains that slot, its load-screen profile, Steam ID and format metadata. Keep it private. |
+| Export a character | Choose **More → Export character…** beside a character to write a new `.ersmchar` package. It contains that slot, its load-screen profile, Steam ID and format metadata. Keep it private. |
 | Import a character | Choose **Import character** and open a trusted version 1 `.ersmchar` package from the same account. Review the proposed slot. Package checksums detect corruption but cannot authenticate the author. |
-| Delete | Choose the trash icon and review the proposed roster. **Delete Steam slot** immediately marks the indicated slot empty. Inactive character data and the profile remain until reuse. |
+| Delete | Choose **More → Delete slot…** and review the proposed roster. **Delete Steam slot** immediately marks the indicated slot empty. Inactive character data and the profile remain until reuse. |
 
 Copies and imports suggest an empty slot when available. A full roster requires an explicit choice. Check the character name and number on the preview before using **Replace Steam slot**.
 
-- **Save to Steam**, **Create in Steam slot**, **Rename in Steam slot**, **Update Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. There is no extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
+- **Save to Steam**, **Create in Steam slot**, **Rename in Steam slot**, **Update Steam slot**, **Replace Steam slot** and **Delete Steam slot** write to the selected account's `ER0000.sl2` immediately. Hover over the button for the path. Character edits ask for confirmation of the Steam destination. Other roster actions use their existing review buttons without an extra prompt. The roster refreshes automatically after a successful edit. ERSM leaves the game's `.bak` alone.
 - **Export new save** writes a separate file. Choose an unused `.sl2` filename outside the EldenRing directory. Files opened through **Open save** always use this mode.
 
 If ERSM reports a verification failure after replacement, close the dialog, avoid launching the game and inspect the indicated `.previous` file and the current save. A successful edit removes the temporary previous file.
 
 ### Rename a character
 
-Choose **Edit…** and type a new name. Compare **Current** and **Proposed** and check the slot number. The limit is 16 UTF-16 units. Some characters use two units. Blank names and control characters are rejected. **Reset** restores the old name and **Cancel** closes without saving.
+Choose **Edit** and type a new name. Compare **Current** and **Proposed** and check the slot number. The limit is 16 UTF-16 units. Some characters use two units. Blank names and control characters are rejected. **Reset** restores the old name and **‹ Characters** lets you discard the draft.
 
 Test **Export new save…** offline first. Check the name on the load screen and in game, then save and reload. In-game confirmation is pending. On a selected Steam profile, **Rename in Steam slot** applies the preview immediately.
 
@@ -53,7 +63,7 @@ The character and save must both be v260. ERSM checks the owner, version history
 
 ### Edit held runes
 
-Choose **Edit…** on an occupied v260 character. Enter digits without separators. **Set balance** uses the final amount. **Add runes** adds the typed amount to the original save. Switching modes resets the amount. Review **Held runes** and **Lifetime earned** on both sides. Each **Reset** button affects only its own field.
+Choose **Edit** on an occupied v260 character. Enter digits without separators. **Set balance** uses the final amount. **Add runes** adds the typed amount to the original save. Switching modes resets the amount. Review **Held runes** and **Lifetime earned** on both sides. Each **Reset** button affects only its own field.
 
 With 500 runes held, adding 200 or setting the balance to 700 increases lifetime earnings by 200. Setting the balance to 300 leaves lifetime earnings unchanged. The editor checks the [held limit of 999,999,999](https://www.gamebyte.com/elden-ring-player-makes-unfortunate-discovery-after-55-hours-of-rune-farming/) and rejects lifetime totals above the unsigned 32-bit limit. It leaves bloodstains, inventory, attributes and level untouched.
 
@@ -61,7 +71,7 @@ ERSM verifies the [two player fields and their checksums](https://elden-ring-sav
 
 ### Edit attributes and level
 
-Choose **Edit…** beside an occupied v260 slot. ERSM shows the starting class, each class minimum, the saved points and the proposed points. Use either approach.
+Choose **Edit → Attributes** beside an occupied v260 slot. ERSM shows the starting class, each class minimum, the saved points and the proposed points. Use either approach.
 
 - Leave **Target level** blank and change any of the eight values. The proposed level follows the [attribute total](https://github.com/oisis/EldenRing-SaveForge/blob/main/spec/26-parameter-reference.md). To redistribute points at the same level, enter the current level as the target.
 - Enter a **Target level** from the class starting level through 713. Assign or remove the indicated points yourself, or choose **Spread evenly**. This button adds or removes one point per attribute in display order, repeating as needed and skipping limits. The editor requires the final points to match the target.
@@ -76,51 +86,51 @@ Level changes leave held runes alone. When raising a level, ERSM increases lifet
 
 ### Edit inventory
 
-Open **Edit… → Inventory…** on an occupied v260 slot. ERSM supports 201 stackable base-game goods, including Golden Runes, upgrade materials, boluses, crafting materials, greases and throwables. Rune items are separate from the held rune balance. Equipment, ammunition, key items, quest items, shared-container recipes and DLC-only goods are outside this catalogue.
+Open **Edit → Inventory** on an occupied v260 slot. ERSM supports 201 stackable base-game goods, including Golden Runes, upgrade materials, boluses, crafting materials, greases and throwables. Rune items are separate from the held rune balance. Equipment, ammunition, key items, quest items, shared-container recipes and DLC-only goods are outside this catalogue.
 
 1. Use **My items** to edit existing stacks or **Add items** to find missing ones. Search by name, category or ID with **Ctrl+F**. Filter by **Carried** or **Storage**. A stack in each location has its own quantity and limit.
 2. Type the new quantity or choose **Max**. **Remove** sets the quantity to zero. Unequip linked items in game before removing them. **Reset** restores one saved quantity and **Reset all** restores every inventory change, including hidden rows.
-3. Choose **Review changes** and check each location. **Apply to draft** returns to the character editor without writing a file. **Cancel** discards changes made since opening the inventory dialog. Name, rune and attribute changes can be saved at the same time.
+3. Choose **Review changes** and check each location. **Review draft** returns to the character editor without writing a file. **Cancel** discards changes made since opening the inventory page. Name, rune and attribute changes can be saved at the same time.
 4. **In-game verification is pending.** Use **Export new save…** and test a copy offline first. Check the chest, quick items, pouch and a second character. Rest at a grace, save and reload to check auto-refill. **Update Steam slot** writes the reviewed changes directly to the selected Steam save.
 
 ERSM checks [inventory counts, equipment links and acquisition history](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#inventory). New stacks use [item-specific limits](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data/items/Goods) and [initial refill settings](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/auto_refill_defaults.json). Existing refill preferences survive removal and reacquisition. Ambiguous stacks are excluded. If the inventory structure cannot be verified, other character edits remain available.
 
 ### Unlock Sites of Grace
 
-Choose **Edit… → Sites of Grace…** on an occupied v260 character. Search by name, area or flag ID. The catalogue includes 314 base-game destinations and another 105 when the save has the expansion marker.
+Choose **Edit → Sites of Grace** on an occupied v260 character. Search by name, area or flag ID. The catalogue includes 314 base-game destinations and another 105 when the save has the expansion marker.
 
 1. Choose **Select site** for one destination. **Select available** adds all eligible results in the current search and region. Clear the search and choose **All regions** for the full set.
 2. Review **To unlock**. Selections persist across filters. Remove individual entries or clear the selection. Previously unlocked Graces stay unlocked.
-3. Choose **Apply to draft** and export to a new file. A draft containing Grace changes is export-only. Test travel offline on a disposable copy, quit, reload and check the map again. Early travel can bypass story events.
+3. Choose **Review draft** and export to a new file. A draft containing Grace changes is export-only. Test travel offline on a disposable copy, quit, reload and check the map again. Early travel can bypass story events.
 
 The editor uses [Grace IDs and region mappings](https://github.com/Hapfel1/er-save-manager/tree/main/src/er_save_manager/data) and the [event flag block table](https://github.com/Hapfel1/er-save-manager/blob/main/src/resources/eventflag_bst.txt). It adds missing play regions for selected sites. It leaves boss, quest, map fragment and fog flags alone. Known boss prerequisites must already be met. Both versions of Leyndell remain read-only pending verification of the capital transition. Travel availability in game is unverified.
 
 ### Edit Spirit Ashes
 
-Choose **Edit… → Spirit Ashes…** on an occupied v260 slot. Search by name or base ID. The [catalogue](https://github.com/oisis/EldenRing-SaveForge/blob/main/backend/db/data/ashes.go) includes 64 base-game and 20 expansion summons. New expansion summons require the save’s expansion marker.
+Choose **Edit → Spirit Ashes** on an occupied v260 slot. Search by name or base ID. The [catalogue](https://github.com/oisis/EldenRing-SaveForge/blob/main/backend/db/data/ashes.go) includes 64 base-game and 20 expansion summons. New expansion summons require the save’s expansion marker.
 
 - Choose **Carried inventory** or **Storage chest**. Select +0 through +10, then choose **Add copy** or **Set level**. **Max** selects +10. Changing the level leaves the other copy alone and spends no runes or Glovewort.
 - Level changes preserve verified quick-item and pouch links. To **Remove** a linked copy, unequip it in game first. The editor skips ambiguous records.
 - Under **Legendary Ashen Remains**, choose a separate level and select **Add missing**. The batch adds missing copies to carried inventory and skips summons already in either location. The six are Black Knife Tiche, Mimic Tear Ashes, Cleanrot Knight Finlay, Ancient Dragon Knight Kristoff, Redmane Knight Ogha and Lhutel the Headless.
-- **Undo** reverses one action, including a whole batch. **Reset Spirit Ashes** restores the original copies and levels. Filter by **Review changes** before choosing **Apply to draft**.
+- **Undo** reverses one action, including a whole batch. **Reset Spirit Ashes** restores the original copies and levels. Filter by **Review changes** before choosing **Review draft**.
 
 The recorded count tracks [legendary acquisitions](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34). Removing an ash keeps its history. Edits leave the separate character summon level, Revered Spirit Ash Blessing and quest flags alone. Test an exported copy offline before replacing a live save. In-game behavior and Steam achievements await verification.
 
 ### Edit spells
 
-Choose **Edit… → Spells…** on an occupied v260 slot. Search by name or ID and filter by school, legendary status, ownership or pending inventory edits. The [catalogue and memory costs](https://github.com/oisis/EldenRing-SaveForge/blob/main/backend/db/data/spell_memory_slots_generated.go) cover 171 base-game spells and 42 expansion spells. Expansion additions require the save’s expansion marker.
+Choose **Edit → Spells** on an occupied v260 slot. Search by name or ID and filter by school, legendary status, ownership or pending inventory edits. The [catalogue and memory costs](https://github.com/oisis/EldenRing-SaveForge/blob/main/backend/db/data/spell_memory_slots_generated.go) cover 171 base-game spells and 42 expansion spells. Expansion additions require the save’s expansion marker.
 
 - **Add to inventory** gives the character one copy. **Add and memorize** also places it at the end of the memorized list when enough slots are free.
 - **Add missing legendary spells** adds the missing members of the [seven-spell collection](https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/data/legendary_items.py) to carried inventory. The batch leaves memorized spells alone. One **Undo** reverses the batch.
 - **Memorize** uses one to three slots. Capacity starts at two and includes Memory Stones and an equipped Moon of Nokstella. Free enough memory before removing that talisman. The editor leaves stones and casting requirements unchanged.
 - **Up**, **Down** and **Activate** change the order and active spell. **Forget** frees memory while keeping the spell in inventory. To discard a copy, forget it first and then choose **Remove from bag**.
-- **Reset spells** restores the original ownership and loadout. **Apply to draft** returns to character review. Saving an acquisition updates [legendary spell progress](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34) and preserves spirit ash progress. Removing an existing copy leaves its acquisition history intact.
+- **Reset spells** restores the original ownership and loadout. **Review draft** returns to character review. Saving an acquisition updates [legendary spell progress](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34) and preserves spirit ash progress. Removing an existing copy leaves its acquisition history intact.
 
 In-game persistence and Steam achievement unlocks are unverified. Test an exported copy offline before applying changes to Steam.
 
 ### Edit equipment
 
-Choose **Edit… → Equipment…** on an occupied v260 character. Start in **Equipped** or switch to **All owned gear** to find spare weapons and armor. **Ctrl+F** searches by name, ID, skill or slot. The position number distinguishes copies of an item.
+Choose **Edit → Equipment** on an occupied v260 character. Start in **Equipped** or switch to **All owned gear** to find spare weapons and armor. **Ctrl+F** searches by name, ID, skill or slot. The position number distinguishes copies of an item.
 
 - **Add gear…** Search by name or ID, filter by category and choose **Add to inventory**. ERSM selects the new copy in the draft. Weapons start at +0. You can upgrade, customize and equip the new piece before saving.
 - **Legendary armaments.** Choose this category in **Add gear…** to see all nine. Use **Add to inventory** for one copy or clear the search and choose **Add missing** to complete the set. The batch skips equipped, carried, stored and pending copies at any upgrade level. One **Undo** reverses the batch. All nine use Somber upgrades to +10 and keep their fixed skills.
@@ -133,7 +143,7 @@ Choose **Edit… → Equipment…** on an occupied v260 character. Start in **Eq
 - **Equip or swap.** Pick a carried weapon, shield, staff or seal and choose one of six hand slots. **Equip** returns the displaced item to inventory. **Swap** exchanges two equipped items. Armor fits only its own body slot. Arrows and bolts have separate slots.
 - **Upgrade.** Select a level or **Max** on a supported weapon. Standard upgrades go to +25 and Somber upgrades to +10. Stored weapons can be upgraded in place. No runes or materials are spent. Existing affinities and Ashes of War are preserved.
 - **Alter armor.** Switch between matching regular and altered variants for 81 supported pairs. The piece keeps its position and equipped slot. Both variants remain in acquisition history.
-- **Review changes.** Check new items, skills and locations. An upgrade can raise the saved [matchmaking weapon level](https://elden-ring-save-manager.readthedocs.io/en/main/user-guide/character-editor/). Lowering an upgrade later leaves this peak intact. **Undo** reverses the last action in the current equipment dialog. **Reset equipment** restores the saved gear without discarding inventory or character changes. **Apply to draft** returns to the character editor.
+- **Review changes.** Check new items, skills and locations. An upgrade can raise the saved [matchmaking weapon level](https://elden-ring-save-manager.readthedocs.io/en/main/user-guide/character-editor/). Lowering an upgrade later leaves this peak intact. **Undo** reverses the last action in the current equipment page. **Reset equipment** restores the saved gear without discarding inventory or character changes. **Review draft** returns to the character editor.
 
 **Legendary progress.** Adding a legendary weapon or obtaining a legendary talisman through addition or replacement records it in the [character’s trophy data](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#trophyequipdata-0x34). The two counts are independent and include items previously sold or discarded. **Add missing** can replace those items. A second copy leaves the count unchanged. In-game behavior and Steam achievement unlocks are unverified.
 
@@ -145,7 +155,7 @@ Compatibility and upgrade paths use the [weapon and Ash tables](https://github.c
 
 ### Migrate a v251 character
 
-1. Back up the v260 save outside the game folder. In **Save sources**, choose **Migrate from v251** on the v260 profile or **Migrate to v260** on the older profile. If several saves match, choose the other file from the menu. To browse manually, use **Copy** or **Copy here** on the destination and choose **Other save**.
+1. Back up the v260 save outside the game folder. In **Save sources**, choose **Migrate from v251** on the v260 profile or **Migrate to v260** on the older profile. If several saves match, choose the other file from the menu. To browse manually, use **More → Copy character…** or **Copy here** on the destination and choose **Other save**.
 2. Click the source character on the left. Hover over unavailable characters to see why ERSM skipped them. A v251 file can still contain v210 characters.
 3. Check the suggested empty slot on the right or click a different destination. For transfers between two accounts you own, verify both Steam IDs and check the ownership box. This is the only checkbox.
 4. Choose **Export new save** or use the Steam button. ERSM leaves the source untouched and keeps the destination at v260. It preserves the copied character's v251 data and version history for the game to upgrade.
@@ -204,6 +214,7 @@ dotnet run --file tests/DropdownSmoke.cs -c Release
 dotnet run --file tests/AttributeSmoke.cs -c Release
 dotnet run --file tests/InventorySmoke.cs -c Release
 dotnet run --file tests/EquipmentSmoke.cs -c Release
+dotnet run --file tests/WorkspaceSmoke.cs -c Release
 dotnet run --project src/Ersm.Desktop -c Release --no-build
 ~~~
 
@@ -216,6 +227,8 @@ dotnet publish src/Ersm.Desktop -c Release -o artifacts/ERSM
 The automated tests create temporary synthetic saves. The dropdown check uses an interactive Windows desktop and sends mouse events to offscreen creation and swap windows with synthetic data. See [CHANGELOG.md](CHANGELOG.md) for completed changes, [PLAN.md](PLAN.md) for upcoming milestones and [AGENTS.md](AGENTS.md) for the commit workflow.
 
 Close the game for `AttributeSmoke.cs` and `InventorySmoke.cs`. Both generate temporary Vagabonds. The first checks input validation, level distribution, resets and the narrow layout. The second checks search, carried and stored items, protected stacks, review, cancellation and independent resets. For an optional check on a disposable v260 save, run `dotnet run --file tests/CharacterEditSmoke.cs -c Release -- sample.sl2` to reopen a temporary combined name and rune export for each occupied slot. The script verifies the source hash and removes its exports.
+
+`WorkspaceSmoke.cs` checks changing theme and density with a mixed draft, returning to filtered tools, reviewing changes and using the narrow layout.
 
 `EquipmentSmoke.cs` uses a generated starting loadout to check new gear, both legendary collections, talisman replacement and removal from slots, weapon upgrades, swaps, armor variants, skill and affinity selection, undo, search, review and reset without accessing a player save.
 

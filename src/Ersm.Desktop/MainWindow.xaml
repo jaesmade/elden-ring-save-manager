@@ -4,72 +4,34 @@
         xmlns:local="clr-namespace:Ersm.Desktop"
         Title="ERSM  •  Elden Ring Save Editor" Width="1100" Height="788"
         MinWidth="830" MinHeight="530" WindowStartupLocation="CenterScreen"
-        Background="#111617" Foreground="#F1ECE1" FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Light}" FontFamily="Segoe UI" FontSize="14"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <ResourceDictionary Source="Theme.xaml"/>
     </Window.Resources>
-    <Grid Background="#111617">
+    <Grid Background="{DynamicResource CanvasBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="40"/>
         </Grid.RowDefinitions>
-        <Border Background="#171D1E" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-            <DockPanel Margin="25,0,28,0" LastChildFill="False" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Viewbox Height="52" Margin="0,0,13,0">
-                        <Canvas Width="44" Height="58">
-                            <Ellipse Canvas.Left="4" Canvas.Top="11" Width="36" Height="36" Stroke="#9A8057"/>
-                            <Path Stroke="{StaticResource Gold}" Data="M22,2 L35,29 22,56 9,29 Z M0,29 H44 M22,0 V58"/>
-                            <Path Fill="{StaticResource Gold}" Data="M22,8 Q23,28 38,29 Q23,30 22,50 Q21,30 6,29 Q21,28 22,8"/>
-                        </Canvas>
-                    </Viewbox>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="ELDEN RING" FontFamily="Georgia" Foreground="{StaticResource Gold}" FontSize="21"/>
-                        <TextBlock Text="Save Editor" FontSize="14" Foreground="#CBCDC4" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel x:Name="Actions" Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button Click="Refresh" ToolTip="Rescan profiles and reload the current save (F5)" AutomationProperties.Name="Refresh">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" Margin="0,0,9,0"/>
-                            <TextBlock Text="Refresh"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Click="Browse" Margin="12,0,0,0" BorderBrush="{StaticResource Gold}" Background="{StaticResource Gold}"
-                            Foreground="#211D15" ToolTip="Open a local save (Ctrl+O)" AutomationProperties.Name="Open save">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Stroke="#211D15" StrokeLineJoin="Round" StrokeThickness="1.3" Margin="0,0,9,0"
-                                  VerticalAlignment="Center" Data="M1,13 V2 H7 L9,4 H15 V7 M1,13 L4,7 H18 L15,13 Z"/>
-                            <TextBlock Text="Open save"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,24,0" TextElement.Foreground="{StaticResource Muted}">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" Margin="0,0,8,0"/>
-                    <TextBlock x:Name="GameStatus" VerticalAlignment="Center" FontSize="13"/>
-                    <Rectangle Width="1" Height="16" Fill="#434A48" Margin="18,0"/>
-                    <TextBlock Text="Offline editor" VerticalAlignment="Center" FontSize="13"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
+        <local:AppBar x:Name="Actions"/>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="268"/>
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <Border Background="#151B1C" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="17,8,17,12"
                                 DataContext="{Binding SelectedItem, ElementName=Profiles}">
                         <TextBlock x:Name="EditHint" Text="{Binding EditHint, FallbackValue='Select a save to start editing.'}" TextWrapping="Wrap"
-                                   Foreground="{StaticResource Muted}" FontSize="13" Margin="2,0,0,12"/>
+                                   Foreground="{DynamicResource Muted}" FontSize="13" Margin="2,0,0,12"/>
                         <Button x:Name="MigrateButton" Click="Migrate" Visibility="Collapsed" Margin="0,0,0,8"
-                                Background="{StaticResource Gold}" Foreground="#211D15" AutomationProperties.AcceleratorKey="Ctrl+M"/>
+                                Background="{DynamicResource Gold}" Foreground="{DynamicResource Ink}" AutomationProperties.AcceleratorKey="Ctrl+M"/>
                         <Button x:Name="ImportButton" Content="Import character…" Click="ImportCharacter"
                                 Visibility="{Binding CanCopy, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
-                                IsEnabled="{Binding CanCopy, FallbackValue=False}" Foreground="{StaticResource Gold}"
+                                IsEnabled="{Binding CanCopy, FallbackValue=False}" Foreground="{DynamicResource Gold}"
                                 ToolTip="Import a .ersmchar file from this Steam account"/>
                         <Button x:Name="SwapButton" Content="Swap slots…" Click="ShowSwap" Margin="0,8,0,0"
                                 Visibility="{Binding CanCopy, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
@@ -77,7 +39,7 @@
                     </StackPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="17,0,17,0">
                         <TextBlock DockPanel.Dock="Top" Text="SAVE SOURCES" Style="{StaticResource Label}" Margin="11,18,0,12"/>
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding DiscoveryError}" FontSize="13" Foreground="#EBA790" TextWrapping="Wrap">
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding DiscoveryError}" FontSize="13" Foreground="{DynamicResource Warning}" TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Style.Triggers>
@@ -92,15 +54,6 @@
                                  AutomationProperties.Name="Save sources" Background="Transparent" BorderThickness="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False" VerticalAlignment="Top"/>
                     </DockPanel>
-                    <Grid ClipToBounds="True" IsHitTestVisible="False">
-                        <Grid.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="Transparent" Offset="0"/>
-                                <GradientStop Color="Black" Offset=".25"/>
-                            </LinearGradientBrush>
-                        </Grid.OpacityMask>
-                        <local:Landscape VerticalAlignment="Bottom" Height="315"/>
-                    </Grid>
                 </DockPanel>
             </Border>
             <Grid Grid.Column="1" Margin="32,0,32,18" DataContext="{Binding SelectedItem, ElementName=Profiles}">
@@ -118,7 +71,7 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <Path Stroke="{StaticResource Gold}" StrokeLineJoin="Round" StrokeThickness="1.5" HorizontalAlignment="Center"
+                    <Path Stroke="{DynamicResource Gold}" StrokeLineJoin="Round" StrokeThickness="1.5" HorizontalAlignment="Center"
                           Data="M1,31 V3 H14 L20,9 H34 V16 M1,31 L7,16 H40 L34,31 Z"/>
                     <TextBlock FontFamily="Georgia" FontSize="25" TextAlignment="Center" Margin="0,18,0,10">
                         <TextBlock.Style>
@@ -132,8 +85,10 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock Text="{Binding Error, FallbackValue='Select a profile or choose Open save to get started.'}"
-                               TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="{Binding Error, FallbackValue='Choose a Steam profile or open a local save.'}"
+                               TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                    <Button Content="Open save…" Click="Browse" Background="{DynamicResource Gold}" Foreground="{DynamicResource Ink}"
+                            Margin="0,18,0,0" HorizontalAlignment="Center"/>
                 </StackPanel>
                 <Grid Grid.IsSharedSizeScope="True">
                     <Grid.Style>
@@ -152,14 +107,14 @@
                     </Grid.RowDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Characters" FontFamily="Georgia" FontSize="30"/>
-                        <TextBlock Text="{Binding Account}" Foreground="{StaticResource Muted}" Margin="1,6,0,0" FontSize="13"/>
+                        <TextBlock Text="{Binding Account}" Foreground="{DynamicResource Muted}" Margin="1,6,0,0" FontSize="13"/>
                         <TextBlock Text="Drag to move or swap slots." FontSize="12"
-                                   Foreground="{StaticResource Gold}" Margin="1,3,0,0"
+                                   Foreground="{DynamicResource Gold}" Margin="1,3,0,0"
                                    Visibility="{Binding CanSwap, Converter={StaticResource BoolToVisibility}}"/>
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="Occupied character slots in game order">
-                        <TextBlock HorizontalAlignment="Right" Foreground="{StaticResource Muted}" Margin="0,0,2,9" FontSize="13">
-                            <Run Text="{Binding Used, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Gold}"/> / 10 slots used
+                        <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource Muted}" Margin="0,0,2,9" FontSize="13">
+                            <Run Text="{Binding Used, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/> / 10 slots used
                         </TextBlock>
                         <ItemsControl ItemsSource="{Binding Slots}">
                             <ItemsControl.ItemsPanel>
@@ -170,10 +125,10 @@
                                     <Rectangle Width="13" Height="4" Margin="2,0" RadiusX="1" RadiusY="1">
                                         <Rectangle.Style>
                                             <Style TargetType="Rectangle">
-                                                <Setter Property="Fill" Value="{StaticResource Gold}"/>
+                                                <Setter Property="Fill" Value="{DynamicResource Gold}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Empty}" Value="True">
-                                                        <Setter Property="Fill" Value="#424948"/>
+                                                        <Setter Property="Fill" Value="{DynamicResource Subtle}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -183,14 +138,14 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Border Grid.Row="1" Background="#202727" CornerRadius="5,5,0,0" Padding="20,0">
+                    <Border Grid.Row="1" Background="{DynamicResource Raised}" CornerRadius="5,5,0,0" Padding="20,0">
                         <Grid VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="40"/>
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="Playtime"/>
-                                <ColumnDefinition Width="1.1*" MinWidth="190" MaxWidth="220"/>
+                                <ColumnDefinition Width="1.1*" MinWidth="158" MaxWidth="162"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource Label}" Text="SLOT"/>
                             <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="CHARACTER"/>
@@ -206,25 +161,25 @@
                                       MouseLeftButtonUp="DropSlot" LostMouseCapture="SlotCaptureLost"
                                       Button.Click="SlotAction">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
                     </ScrollViewer>
                     <Canvas Grid.Row="2" IsHitTestVisible="False" ClipToBounds="True">
-                        <Border x:Name="DragBadge" Visibility="Collapsed" CornerRadius="5" Background="#302A21"
-                                BorderBrush="{StaticResource Gold}" BorderThickness="1" Padding="12,6">
-                            <TextBlock x:Name="DragLabel" Foreground="{StaticResource Gold}" FontWeight="SemiBold"
+                        <Border x:Name="DragBadge" Visibility="Collapsed" CornerRadius="5" Background="{DynamicResource Selected}"
+                                BorderBrush="{DynamicResource Gold}" BorderThickness="1" Padding="12,6">
+                            <TextBlock x:Name="DragLabel" Foreground="{DynamicResource Gold}" FontWeight="SemiBold"
                                        MaxWidth="430" TextTrimming="CharacterEllipsis"/>
                         </Border>
                     </Canvas>
                 </Grid>
-                <Border x:Name="Loading" Background="#111617">
+                <Border x:Name="Loading" Background="{DynamicResource CanvasBrush}">
                     <TextBlock x:Name="LoadingMessage" Text="Reading saves…" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Border>
             </Grid>
         </Grid>
-        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Background="#141A1B" Padding="25,0"
-                DataContext="{Binding SelectedItem, ElementName=Profiles}" TextElement.FontSize="12" TextElement.Foreground="{StaticResource Muted}">
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Background="{DynamicResource PanelBrush}" Padding="25,0"
+                DataContext="{Binding SelectedItem, ElementName=Profiles}" TextElement.FontSize="12" TextElement.Foreground="{DynamicResource Muted}">
             <DockPanel VerticalAlignment="Center">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="18,0,0,0">
                     <StackPanel.Style>
@@ -238,12 +193,12 @@
                     </StackPanel.Style>
                     <TextBlock Text="{Binding Timestamp}"/>
                     <TextBlock Text="{Binding Format}" Margin="22,0"/>
-                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="#9BC5AA" Margin="0,0,7,0"/>
-                    <TextBlock Text="Checksums valid" Foreground="#9BC5AA"/>
+                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="{DynamicResource Success}" Margin="0,0,7,0"/>
+                    <TextBlock Text="Checksums valid" Foreground="{DynamicResource Success}"/>
                 </StackPanel>
                 <Grid>
                     <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
-                    <TextBlock x:Name="Result" Visibility="Collapsed" Background="#141A1B" Foreground="#9BC5AA"
+                    <TextBlock x:Name="Result" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource Success}"
                                TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </Grid>

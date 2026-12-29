@@ -97,6 +97,8 @@ public sealed record SlotView(SaveSlot Slot, string? SourceIssue = null)
     // Keep the level and full time together when a long name wraps in a narrow slot picker.
     public string Summary => ChoiceDetail.Length == 0 ? $"{Number} · {Name}"
         : $"{Number} · {Name} · {ChoiceDetail.Replace(' ', '\u00a0')}";
-    public string Playtime => Slot.Character?.Playtime is TimeSpan time
-        ? $"{(int)time.TotalHours}h {time.Minutes:D2}m {time.Seconds:D2}s" : "—";
+    public string Minutes => Slot.Character?.Playtime is TimeSpan time
+        ? $"{(int)time.TotalHours}h {time.Minutes:D2}m" : "—";
+    public string Seconds => Slot.Character?.Playtime is TimeSpan time ? $" {time.Seconds:D2}s" : "";
+    public string Playtime => Minutes + Seconds;
 }

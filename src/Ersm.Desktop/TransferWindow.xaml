@@ -1,14 +1,35 @@
 <Window x:Class="Ersm.Desktop.TransferWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ersm.Desktop"
         Title="ERSM  •  Edit character" Width="730" Height="570" MinWidth="620" MinHeight="450"
-        WindowStartupLocation="CenterOwner" Background="#111617" Foreground="#F1ECE1"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Light}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Destination" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Margin" Value="0,2"/>
+                <Setter Property="Padding" Value="12,6"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource Hover}"/>
+                    </Trigger>
+                    <Trigger Property="Tag" Value="Current">
+                        <Setter Property="Foreground" Value="{DynamicResource Gold}"/>
+                        <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
             <Style x:Key="SlotPicker" TargetType="ComboBox" BasedOn="{StaticResource Picker}">
                 <Setter Property="Margin" Value="0,6,0,16"/>
                 <Setter Property="TextSearch.TextPath" Value="Summary"/>
@@ -21,13 +42,13 @@
                 </Setter>
             </Style>
             <Style x:Key="SlotChoice" TargetType="ListBoxItem">
-                <Setter Property="Foreground" Value="{StaticResource Light}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Light}"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="AutomationProperties.Name" Value="{Binding Summary}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ListBoxItem">
-                            <Border x:Name="Box" Background="#171D1E" BorderBrush="#252D2D"
+                            <Border x:Name="Box" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource Line}"
                                     BorderThickness="1" Height="36" Padding="10,0">
                                 <Grid VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions>
@@ -39,24 +60,24 @@
                                     <TextBlock x:Name="Character" Grid.Column="1" FontWeight="SemiBold" Margin="0,0,5,0"
                                                Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="2" Text="{Binding ChoiceDetail}" VerticalAlignment="Center"
-                                               FontSize="12" Foreground="#BBC0BA"/>
+                                               FontSize="12" Foreground="{DynamicResource Light}"/>
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <DataTrigger Binding="{Binding Empty}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                                     <Setter TargetName="Character" Property="FontWeight" Value="Normal"/>
                                 </DataTrigger>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Box" Property="Background" Value="#273031"/>
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/>
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="Box" Property="Background" Value="#393229"/>
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Gold}"/>
-                                    <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource Selected}"/>
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Gold}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Gold}"/>
                                 </Trigger>
                                 <Trigger Property="IsKeyboardFocused" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="White"/>
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Gold}"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="Box" Property="Opacity" Value="0.55"/>
@@ -87,171 +108,262 @@
             </Style>
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel x:Name="Panel" Background="#111617">
-        <StackPanel DockPanel.Dock="Bottom" Margin="26,8,26,22">
-            <CheckBox x:Name="ConfirmAccount" Foreground="{StaticResource Light}" VerticalContentAlignment="Center"
-                      Visibility="Collapsed" Margin="0,0,0,12">
-                <TextBlock x:Name="AccountLabel" TextWrapping="Wrap"/>
-            </CheckBox>
-            <TextBlock x:Name="Status" Foreground="{StaticResource Gold}" TextWrapping="Wrap" FontWeight="SemiBold"
-                       AutomationProperties.LiveSetting="Polite" Margin="0,0,0,12"/>
-            <DockPanel LastChildFill="False">
-                <Button x:Name="Cancel" IsCancel="True" Content="Cancel"/>
-                <Button x:Name="Apply" DockPanel.Dock="Right" Click="ApplyToSteam" Content="Save to Steam" Margin="12,0,0,0"
-                        Visibility="Collapsed" IsEnabled="False" Background="{StaticResource Gold}" Foreground="#211D15"/>
-                <Button x:Name="Export" DockPanel.Dock="Right" Click="CreateCopy" Content="Export new save…"
-                        IsEnabled="False"/>
-            </DockPanel>
-        </StackPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="26,22,26,4">
-                <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="28" Text="Edit character"/>
-                <TextBlock x:Name="Source" Margin="0,6,0,16" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
-                <DockPanel x:Name="CopySourcePanel" Visibility="Collapsed" Margin="0,0,0,16">
-                    <Button x:Name="ThisSave" Content="This save" Padding="12,6"/>
-                    <Button x:Name="OlderSave" Content="Use v251 save" Margin="8,0,0,0" Padding="12,6"
-                            Visibility="Collapsed" Foreground="{StaticResource Gold}"/>
-                    <Button x:Name="OtherSave" Content="Other save…" Margin="8,0,12,0" Padding="12,6"
-                            ToolTip="Choose a v260 save from this account or migrate from a v251 save"/>
+    <DockPanel x:Name="Panel" Background="{DynamicResource CanvasBrush}">
+        <StackPanel x:Name="CharacterBar" DockPanel.Dock="Top" Visibility="Collapsed">
+            <local:AppBar x:Name="EditorMenu"/>
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="16,12">
+                <DockPanel>
+                    <Button x:Name="Tools" Visibility="Collapsed" Content="☰  Tools" Margin="0,0,10,0"/>
+                    <Button x:Name="Back" Content="‹  Characters" Padding="12,8" Margin="0,0,18,0"/>
+                    <Button x:Name="ReviewDraft" DockPanel.Dock="Right" Background="{DynamicResource Gold}"
+                            Foreground="{DynamicResource Ink}" ToolTip="Review all changes (Ctrl+R)"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="CopyPath" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="CopyDetails" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </DockPanel>
-                <UniformGrid x:Name="CopyPickers" Rows="1" Visibility="Collapsed">
-                    <StackPanel Margin="0,0,6,0">
-                        <TextBlock x:Name="FromLabel" Style="{StaticResource Label}" Text="SOURCE CHARACTER" Margin="0,0,0,8"/>
-                        <ListBox x:Name="CopySources" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource CopySourceSlot}"
-                                 AutomationProperties.Name="Source character" TextSearch.TextPath="Name"/>
-                    </StackPanel>
-                    <StackPanel Margin="6,0,0,0">
-                        <TextBlock Style="{StaticResource Label}" Text="DESTINATION SLOT   ·   v260" Margin="0,0,0,8"/>
-                        <ListBox x:Name="CopyTargets" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource SlotChoice}"
-                                 AutomationProperties.Name="Destination slot" TextSearch.TextPath="Name"/>
-                    </StackPanel>
-                </UniformGrid>
-                <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
-                           Foreground="{StaticResource Gold}" FontSize="16" FontWeight="SemiBold"/>
-                <DockPanel xmlns:local="clr-namespace:Ersm.Desktop">
-                <local:AttributeEditor x:Name="StatEditor" DockPanel.Dock="Right" Visibility="Collapsed"
-                                       Margin="18,0,0,0" VerticalAlignment="Top"/>
-                <StackPanel>
-                <StackPanel x:Name="CharacterFields" Visibility="Collapsed" Margin="0,0,0,18">
-                    <DockPanel Margin="0,0,0,6">
-                        <TextBlock x:Name="NameLength" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="CHARACTER NAME" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" x:Name="ResetName" Content="Reset" Margin="10,0,0,0"
-                                AutomationProperties.Name="Reset name"/>
-                        <TextBox x:Name="EditedName" AutomationProperties.Name="Character name" Padding="8,5"
-                                 VerticalContentAlignment="Center" FontSize="16"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,16,0,6">
-                        <TextBlock x:Name="RuneLimit" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="HELD RUNES" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DockPanel x:Name="RuneFields">
-                        <Button DockPanel.Dock="Right" x:Name="ResetRunes" Content="Reset" Margin="10,0,0,0"
-                                AutomationProperties.Name="Reset held runes"/>
-                        <ComboBox x:Name="RuneMode" Style="{StaticResource Picker}" Width="155" Margin="0,0,10,0"
-                                  AutomationProperties.Name="Rune operation"/>
-                        <TextBox x:Name="RuneAmount" AutomationProperties.Name="Rune amount" Padding="8,5"
-                                 VerticalContentAlignment="Center" FontSize="16"/>
-                    </DockPanel>
-                    <TextBlock x:Name="RuneHint" Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="StatsIssue" Visibility="Collapsed" Foreground="{StaticResource Warning}"
-                               Margin="0,8,0,0" TextWrapping="Wrap"/>
-                    <DockPanel Margin="0,14,0,0">
-                        <Button x:Name="EditInventory" Content="Inventory…" Foreground="{StaticResource Gold}"
-                                Margin="0,0,12,0" AutomationProperties.Name="Edit inventory"/>
-                        <TextBlock x:Name="InventorySummary" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{StaticResource Muted}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,8,0,0">
-                        <Button x:Name="EditEquipment" Content="Equipment…" Foreground="{StaticResource Gold}"
-                                Margin="0,0,12,0" AutomationProperties.Name="Edit weapons, armor and equipment"/>
-                        <TextBlock x:Name="EquipmentSummary" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{StaticResource Muted}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,8,0,0">
-                        <Button x:Name="EditSpells" Content="Spells…" Foreground="{StaticResource Gold}"
-                                Margin="0,0,12,0" AutomationProperties.Name="Edit sorceries and incantations"/>
-                        <TextBlock x:Name="SpellSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,8,0,0">
-                        <Button x:Name="EditSpirits" Content="Spirit Ashes…" Foreground="{StaticResource Gold}"
-                                Margin="0,0,12,0" AutomationProperties.Name="Edit Spirit Ashes"/>
-                        <TextBlock x:Name="SpiritSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,8,0,0">
-                        <Button x:Name="EditGraces" Content="Sites of Grace…" Foreground="{StaticResource Gold}"
-                                Margin="0,0,12,0" AutomationProperties.Name="Edit Sites of Grace"/>
-                        <TextBlock x:Name="GraceSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    </DockPanel>
-                </StackPanel>
-                <UniformGrid x:Name="SlotPickers" Rows="1">
-                    <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
-                        <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>
-                        <ComboBox x:Name="FirstSlot" Style="{StaticResource SlotPicker}" AutomationProperties.Name="First slot"/>
-                    </StackPanel>
-                    <StackPanel>
-                        <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT"/>
-                        <ComboBox x:Name="Targets" Style="{StaticResource SlotPicker}" AutomationProperties.Name="Destination slot"/>
-                    </StackPanel>
-                </UniformGrid>
-                <Grid x:Name="SlotCards" Background="#171D1E">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="16">
-                        <StackPanel>
-                            <TextBlock x:Name="CurrentTitle" Style="{StaticResource Label}"/>
-                            <TextBlock x:Name="CurrentName" FontFamily="Georgia" FontSize="22" Margin="0,8,0,4" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="CurrentStats"/>
-                            <TextBlock x:Name="CurrentDetail" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="Identity" FontWeight="SemiBold" FontSize="16"/>
+                            <TextBlock x:Name="PlayMinutes" Margin="15,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                            <TextBlock x:Name="PlaySeconds" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"
+                                       Visibility="{DynamicResource SecondsVisibility}"/>
                         </StackPanel>
-                    </Border>
-                    <StackPanel Grid.Column="1" Margin="16">
-                        <TextBlock x:Name="IncomingTitle" Style="{StaticResource Label}"/>
-                        <TextBlock x:Name="IncomingName" Foreground="{StaticResource Gold}" FontFamily="Georgia"
-                                   FontSize="22" Margin="0,8,0,4" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="IncomingStats"/>
-                        <TextBlock x:Name="IncomingDetail" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="FileLabel" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
-                </Grid>
-                </StackPanel>
                 </DockPanel>
-                <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
-                    <UniformGrid Rows="1" Background="#202727">
-                        <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT SAVE"/>
-                        <TextBlock x:Name="AfterLabel" Style="{StaticResource Label}" Margin="12,7" Text="PROPOSED SAVE"/>
-                    </UniformGrid>
-                    <ItemsControl x:Name="CopyRows" Background="#171D1E">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <UniformGrid Rows="1" TextElement.FontSize="13">
-                                    <UniformGrid.Style>
-                                        <Style TargetType="UniformGrid">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Changed}" Value="True">
-                                                    <Setter Property="Background" Value="#393229"/>
-                                                    <Setter Property="TextElement.Foreground" Value="{StaticResource Gold}"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </UniformGrid.Style>
-                                    <TextBlock Margin="12,4" Text="{Binding Before}" TextWrapping="Wrap"/>
-                                    <TextBlock Margin="12,4" Text="{Binding After}" TextWrapping="Wrap"/>
-                                </UniformGrid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+            </Border>
+            <TextBlock x:Name="DraftIssue" Visibility="Collapsed" Margin="16,0,16,6"
+                       Foreground="{DynamicResource Warning}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" x:Name="Rail" Width="196" Visibility="Collapsed" Panel.ZIndex="2"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Background="{DynamicResource RailBrush}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,4,10,14">
+                        <TextBlock Text="CHARACTER" Style="{StaticResource Label}" Margin="12,19,0,7"/>
+                        <Button x:Name="EditOverview" Style="{StaticResource Destination}" AutomationProperties.Name="Overview">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE80F;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Overview"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="EditAttributes" Style="{StaticResource Destination}" AutomationProperties.Name="Attributes">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Attributes"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="ITEMS &amp; SKILLS" Style="{StaticResource Label}" Margin="12,19,0,7"/>
+                        <Button x:Name="EditInventory" Style="{StaticResource Destination}" AutomationProperties.Name="Inventory">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7B8;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Inventory"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="EditEquipment" Style="{StaticResource Destination}" AutomationProperties.Name="Equipment">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Equipment"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="EditSpells" Style="{StaticResource Destination}" AutomationProperties.Name="Spells">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8F1;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Spells"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="EditSpirits" Style="{StaticResource Destination}" AutomationProperties.Name="Spirit Ashes">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7C1;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Spirit Ashes"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="WORLD" Style="{StaticResource Label}" Margin="12,19,0,7"/>
+                        <Button x:Name="EditGraces" Style="{StaticResource Destination}" AutomationProperties.Name="Sites of Grace">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE707;" Margin="0,0,12,0"/>
+                                <TextBlock Text="Sites of Grace"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <ContentControl x:Name="ToolPage" Grid.Column="1" Visibility="Collapsed" HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" Focusable="False"/>
+            <DockPanel x:Name="Details" Grid.Column="1">
+                <StackPanel x:Name="SaveActions" DockPanel.Dock="Bottom" Margin="26,8,26,22">
+                    <CheckBox x:Name="ConfirmAccount" Foreground="{DynamicResource Light}" VerticalContentAlignment="Center"
+                              Visibility="Collapsed" Margin="0,0,0,12">
+                        <TextBlock x:Name="AccountLabel" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <TextBlock x:Name="Status" Foreground="{DynamicResource Gold}" TextWrapping="Wrap" FontWeight="SemiBold"
+                               AutomationProperties.LiveSetting="Polite" Margin="0,0,0,12"/>
+                    <DockPanel LastChildFill="False">
+                        <Button x:Name="Cancel" IsCancel="True" Content="Cancel"/>
+                        <Button x:Name="Apply" DockPanel.Dock="Right" Click="ApplyToSteam" Content="Save to Steam" Margin="12,0,0,0"
+                                Visibility="Collapsed" IsEnabled="False" Background="{DynamicResource Gold}" Foreground="{DynamicResource Ink}"/>
+                        <Button x:Name="Export" DockPanel.Dock="Right" Click="CreateCopy" Content="Export new save…"
+                                IsEnabled="False"/>
+                    </DockPanel>
                 </StackPanel>
-                <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,14,0,0" FontSize="13"
-                           Foreground="{StaticResource Muted}"/>
-            </StackPanel>
-        </ScrollViewer>
+                <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="26,22,26,4">
+                        <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="28" Text="Edit character"/>
+                        <TextBlock x:Name="Source" Margin="0,6,0,16" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        <DockPanel x:Name="CopySourcePanel" Visibility="Collapsed" Margin="0,0,0,16">
+                            <Button x:Name="ThisSave" Content="This save" Padding="12,6"/>
+                            <Button x:Name="OlderSave" Content="Use v251 save" Margin="8,0,0,0" Padding="12,6"
+                                    Visibility="Collapsed" Foreground="{DynamicResource Gold}"/>
+                            <Button x:Name="OtherSave" Content="Other save…" Margin="8,0,12,0" Padding="12,6"
+                                    ToolTip="Choose a v260 save from this account or migrate from a v251 save"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="CopyPath" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="CopyDetails" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <UniformGrid x:Name="CopyPickers" Rows="1" Visibility="Collapsed">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock x:Name="FromLabel" Style="{StaticResource Label}" Text="SOURCE CHARACTER" Margin="0,0,0,8"/>
+                                <ListBox x:Name="CopySources" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource CopySourceSlot}"
+                                         AutomationProperties.Name="Source character" TextSearch.TextPath="Name"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Style="{StaticResource Label}" Text="DESTINATION SLOT   ·   v260" Margin="0,0,0,8"/>
+                                <ListBox x:Name="CopyTargets" Style="{StaticResource SlotList}" ItemContainerStyle="{StaticResource SlotChoice}"
+                                         AutomationProperties.Name="Destination slot" TextSearch.TextPath="Name"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock x:Name="DeletionSummary" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,14"
+                                   Foreground="{DynamicResource Gold}" FontSize="16" FontWeight="SemiBold"/>
+                        <DockPanel>
+                        <local:AttributeEditor x:Name="StatEditor" DockPanel.Dock="Right" Visibility="Collapsed"
+                                               Margin="18,0,0,0" VerticalAlignment="Top"/>
+                        <StackPanel>
+                        <StackPanel x:Name="CharacterFields" Visibility="Collapsed" Margin="0,0,0,18">
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock x:Name="NameLength" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Style="{StaticResource Label}" Text="CHARACTER NAME" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" x:Name="ResetName" Content="Reset" Margin="10,0,0,0"
+                                        AutomationProperties.Name="Reset name"/>
+                                <TextBox x:Name="EditedName" AutomationProperties.Name="Character name" Padding="8,5"
+                                         VerticalContentAlignment="Center" FontSize="16"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,16,0,6">
+                                <TextBlock x:Name="RuneLimit" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Style="{StaticResource Label}" Text="HELD RUNES" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <DockPanel x:Name="RuneFields">
+                                <Button DockPanel.Dock="Right" x:Name="ResetRunes" Content="Reset" Margin="10,0,0,0"
+                                        AutomationProperties.Name="Reset held runes"/>
+                                <ComboBox x:Name="RuneMode" Style="{StaticResource Picker}" Width="155" Margin="0,0,10,0"
+                                          AutomationProperties.Name="Rune operation"/>
+                                <TextBox x:Name="RuneAmount" AutomationProperties.Name="Rune amount" Padding="8,5"
+                                         VerticalContentAlignment="Center" FontSize="16"/>
+                            </DockPanel>
+                            <TextBlock x:Name="RuneHint" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="StatsIssue" Visibility="Collapsed" Foreground="{DynamicResource Warning}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <UniformGrid x:Name="SlotPickers" Rows="1">
+                            <StackPanel x:Name="FirstPicker" Visibility="Collapsed" Margin="0,0,8,0">
+                                <TextBlock x:Name="FirstLabel" Style="{StaticResource Label}" Text="FIRST SLOT"/>
+                                <ComboBox x:Name="FirstSlot" Style="{StaticResource SlotPicker}" AutomationProperties.Name="First slot"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="TargetLabel" Style="{StaticResource Label}" Text="DESTINATION SLOT"/>
+                                <ComboBox x:Name="Targets" Style="{StaticResource SlotPicker}" AutomationProperties.Name="Destination slot"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <Grid x:Name="SlotCards" Background="{DynamicResource PanelBrush}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="16">
+                                <StackPanel>
+                                    <TextBlock x:Name="CurrentTitle" Style="{StaticResource Label}"/>
+                                    <TextBlock x:Name="CurrentName" FontFamily="Georgia" FontSize="22" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="CurrentStats"/>
+                                    <TextBlock x:Name="CurrentDetail" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="16">
+                                <TextBlock x:Name="IncomingTitle" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="IncomingName" Foreground="{DynamicResource Gold}" FontFamily="Georgia"
+                                           FontSize="22" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="IncomingStats"/>
+                                <TextBlock x:Name="IncomingDetail" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                        </StackPanel>
+                        </DockPanel>
+                        <StackPanel x:Name="RosterComparison" Visibility="Collapsed">
+                            <UniformGrid Rows="1" Background="{DynamicResource Raised}">
+                                <TextBlock Style="{StaticResource Label}" Margin="12,7" Text="CURRENT SAVE"/>
+                                <TextBlock x:Name="AfterLabel" Style="{StaticResource Label}" Margin="12,7" Text="PROPOSED SAVE"/>
+                            </UniformGrid>
+                            <ItemsControl x:Name="CopyRows" Background="{DynamicResource PanelBrush}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <UniformGrid Rows="1" TextElement.FontSize="13">
+                                            <UniformGrid.Style>
+                                                <Style TargetType="UniformGrid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Changed}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                                                            <Setter Property="TextElement.Foreground" Value="{DynamicResource Gold}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </UniformGrid.Style>
+                                            <TextBlock Margin="12,4" Text="{Binding Before}" TextWrapping="Wrap"/>
+                                            <TextBlock Margin="12,4" Text="{Binding After}" TextWrapping="Wrap"/>
+                                        </UniformGrid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel x:Name="CategoryList" Visibility="Collapsed">
+                            <TextBlock Text="EDITING TOOLS" Style="{StaticResource Label}" Margin="0,18,0,2"/>
+                            <DockPanel Margin="0,14,0,0">
+                                <TextBlock Text="Inventory" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="InventorySummary" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock Text="Equipment" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="EquipmentSummary" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock Text="Spells" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="SpellSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock Text="Spirit Ashes" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="SpiritSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock Text="Sites of Grace" Width="145" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="GraceSummary" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </StackPanel>
+                        <ItemsControl x:Name="ReviewRows" Visibility="Collapsed" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="{DynamicResource TablePadding}">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Group}" Width="125" Foreground="{DynamicResource Gold}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Change}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="Notice" TextWrapping="Wrap" Margin="0,14,0,0" FontSize="13"
+                                   Foreground="{DynamicResource Muted}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
     </DockPanel>
 </Window>

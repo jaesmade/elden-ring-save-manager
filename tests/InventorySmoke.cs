@@ -57,18 +57,13 @@ internal static class InventorySmoke
         if (!launch.IsVisible || !launch.IsEnabled || export.IsEnabled)
             throw new InvalidOperationException("Expected editable inventory and a clean character draft.");
 
-        void Edit(Action<InventoryWindow> check)
+        void Edit(Action<InventoryPage> check)
         {
-            // Run inside ShowDialog's dispatcher loop. Close even if an assertion fails.
-            var operation = window.Dispatcher.InvokeAsync(() =>
-            {
-                var dialog = Application.Current.Windows.OfType<InventoryWindow>().Single();
-                try { check(dialog); }
-                finally { if (dialog.IsVisible) dialog.Close(); }
-            }, DispatcherPriority.ContextIdle);
             Click(launch);
-            if (!operation.Task.IsCompleted) throw new InvalidOperationException("Inventory dialog did not open.");
-            operation.Task.GetAwaiter().GetResult();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            if (((ContentControl)window.FindName("ToolPage")).Content is not InventoryPage page || !page.IsVisible)
+                throw new InvalidOperationException("Wrong workspace page.");
+            check(page);
         }
 
         Edit(dialog =>
@@ -85,7 +80,7 @@ internal static class InventorySmoke
             }
             Click(RowButton(rows, "Max"));
             if (amount.Text != "99" || !apply.IsEnabled) throw new InvalidOperationException("Max failed.");
-            dialog.DialogResult = false;
+            Click((Button)dialog.FindName("Discard"));
         });
         if (summary.Text != initial || export.IsEnabled)
             throw new InvalidOperationException("Cancelled changes reached the parent draft.");
@@ -123,7 +118,7 @@ internal static class InventorySmoke
                 throw new InvalidOperationException("Review did not preserve all three changes.");
             Click(apply);
             var edits = dialog.Draft.Inventory;
-            if (dialog.DialogResult != true || dialog.Draft.InventoryChanges != 3
+            if (dialog.Draft.InventoryChanges != 3
                 || edits.Single(s => s.Item.Id == 830).Quantity != 7
                 || edits.Single(s => s.Item.Id == 190 && !s.Stored).Quantity != 3
                 || edits.Single(s => s.Item.Id == 190 && s.Stored).Quantity != 600)

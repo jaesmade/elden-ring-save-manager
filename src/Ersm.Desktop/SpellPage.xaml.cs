@@ -4,19 +4,16 @@ using Ersm.Core;
 
 namespace Ersm.Desktop;
 
-public partial class SpellWindow : Window
+public partial class SpellPage : EditorPage
 {
     private sealed record Row(Spell Item, string Name, string Detail);
     private readonly CharacterEditPreview _initial;
     private readonly Stack<CharacterEditPreview> _undo = new();
-    public CharacterEditPreview Draft { get; private set; }
     private Spell? Selected => (Catalog.SelectedItem as Row)?.Item;
 
-    public SpellWindow(CharacterEditPreview preview)
+    public SpellPage(CharacterEditPreview preview)
     {
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height;
-        MaxWidth = SystemParameters.WorkArea.Width;
         Draft = _initial = preview;
         Filter.SelectionChanged += (_, _) => RefreshCatalog();
         Search.TextChanged += (_, _) => RefreshCatalog();
@@ -72,6 +69,7 @@ public partial class SpellWindow : Window
         Reset.IsEnabled = Draft.SpellsChanged;
         Undo.IsEnabled = _undo.Count > 0;
         Apply.IsEnabled = !ReferenceEquals(Draft, _initial);
+        NotifyDraft();
         Feedback.Text = $"Legendary spells   {Draft.SavedLegendarySpellCount} → {Draft.LegendarySpellCount}/7 recorded" +
             $"     ·     {Draft.SpellChanges} inventory edits     ·     {Draft.Memorized.Count} memorized";
         RefreshCatalog();
@@ -146,5 +144,4 @@ public partial class SpellWindow : Window
         Draft = _undo.Pop();
         Refresh();
     }
-    private void Accept(object sender, RoutedEventArgs e) => DialogResult = true;
 }

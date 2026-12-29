@@ -6,7 +6,7 @@ See the [usage guide](README.md) for available controls. Track completed work in
 
 **Current priority — Phase 4, world progress.** Verify Sites of Grace before enabling Steam writes. Phase 3 in-game checks and expanded item coverage remain open. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
-**UI redesign proposal** — [Compare three interactive layouts](docs/navigation-study.html) and [read the navigation plan](docs/ui-overhaul.md). The proposal places File, Settings and Help in a compact menu bar and groups character tools in one workspace. The desktop interface is unchanged.
+**Character workspace implemented** — The [gilded sidebar](README.md#navigate-the-editor) combines the tools in one draft with optional compact tables and a light theme. The [design study](docs/navigation-study.html) and [original plan](docs/ui-overhaul.md) record the alternatives. Follow up with high-DPI checks and direct links from review rows to the affected tool.
 
 ## 1. Roster editing · implemented for version 260
 
@@ -82,7 +82,7 @@ Record the exact in-game label, displayed values, slot numbers, build and DLC. N
 
 ## 3. Edit an existing character · verification pending
 
-**Implemented — name and held rune editing.** Choose **Edit…** on an occupied v260 slot. The dialog compares the original and proposed name, held balance and lifetime earnings. Reset either field independently and export or apply the reviewed changes together. The reader walks variable-length sections to verify the character and owner. The writer checks the exact allowed ranges for each edit. An unchanged draft produces byte-identical output.
+**Implemented — name and held rune editing.** Choose **Edit** on an occupied v260 slot. The workspace compares the original and proposed name, held balance and lifetime earnings. Reset either field independently and export or apply the reviewed changes together. The reader walks variable-length sections to verify the character and owner. The writer checks the exact allowed ranges for each edit. An unchanged draft produces byte-identical output.
 
 **Implemented — [attributes and level](README.md#edit-attributes-and-level).** All twelve classes support manual allocation, redistribution and a target level. Generated starts cover all class minimums, every legal target level, derived stats, dependent checksums and combined changes. No sample folder is needed. Verify an exported character in game, including level changes in both directions, redistribution at a fixed level, partially depleted bars, lifetime earnings and a second untouched slot. Expand support for equipment effects only when their calculations are known.
 

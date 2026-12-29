@@ -3,7 +3,7 @@ using Ersm.Core;
 
 namespace Ersm.Desktop;
 
-public partial class GraceWindow : Window
+public partial class GracePage : EditorPage
 {
     private sealed record Row(Grace Site, bool Selected)
     {
@@ -14,13 +14,10 @@ public partial class GraceWindow : Window
     }
 
     private readonly HashSet<int> _selected;
-    public CharacterEditPreview Draft { get; private set; }
 
-    public GraceWindow(CharacterEditPreview draft)
+    public GracePage(CharacterEditPreview draft)
     {
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height;
-        MaxWidth = SystemParameters.WorkArea.Width;
         Draft = draft;
         _selected = draft.PendingGraces.Select(g => g.Id).ToHashSet();
         Area.Items.Add("All regions");
@@ -52,9 +49,16 @@ public partial class GraceWindow : Window
             Refresh();
         };
         Reset.Click += (_, _) => { _selected.Clear(); Refresh(); };
-        Apply.Click += (_, _) => { Draft = draft.WithGraces(_selected); DialogResult = true; };
         Loaded += (_, _) => Search.Focus();
         Refresh();
+    }
+
+    internal int ChangeCount => _selected.Count;
+
+    internal override bool TryStage()
+    {
+        Draft = Draft.WithGraces(_selected);
+        return true;
     }
 
     private void Refresh()
@@ -93,5 +97,6 @@ public partial class GraceWindow : Window
         Total.Text = $"TO UNLOCK  ·  {_selected.Count}";
         Remove.IsEnabled = Reset.IsEnabled = _selected.Count > 0;
         Apply.IsEnabled = !_selected.SetEquals(Draft.PendingGraces.Select(g => g.Id));
+        NotifyDraft();
     }
 }

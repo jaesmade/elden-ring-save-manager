@@ -79,7 +79,7 @@ public sealed partial class CharacterEditPreview
     public string? SpellError => _magic.Error ?? Equipment.Error;
     private IEnumerable<InventoryStack> SpellRows => Goods.Inventory.Where(s => Spell.All.ContainsKey(s.Item.Id));
     public int SpellChanges => SpellRows.Count(s => s.OriginalQuantity != s.Quantity);
-    private bool MemoryChanged => ActiveSpell != _magic.Active || !Memorized.SequenceEqual(_magic.Original);
+    public bool MemoryChanged => ActiveSpell != _magic.Active || !Memorized.SequenceEqual(_magic.Original);
     public bool SpellsChanged => MemoryChanged || SpellChanges > 0;
     public IReadOnlyList<Spell> SpellCatalog => Goods.Inventory.Concat(Goods.AvailableItems)
         .Where(s => Spell.All.ContainsKey(s.Item.Id)).Select(s => Spell.All[s.Item.Id])

@@ -50,6 +50,8 @@ internal static class AttributeSmoke
         window.Left = window.Top = -10000;
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+        ((Button)window.FindName("EditAttributes")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
         var editor = (AttributeEditor)window.FindName("StatEditor");
         var target = (TextBox)editor.FindName("TargetLevel");
         var spread = (Button)editor.FindName("Spread");

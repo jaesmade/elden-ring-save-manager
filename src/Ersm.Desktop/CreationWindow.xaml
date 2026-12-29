@@ -3,17 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Create character" WindowStartupLocation="CenterOwner"
         Width="760" Height="615" MinWidth="680" MinHeight="415"
-        Background="#111617" Foreground="#F1ECE1" FontSize="14">
+        Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Light}" FontSize="14">
     <Window.Resources>
         <ResourceDictionary Source="Theme.xaml"/>
     </Window.Resources>
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="23" Foreground="{StaticResource Gold}"/>
+            <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="23" Foreground="{DynamicResource Gold}"/>
             <DockPanel Margin="0,10,0,18">
                 <Button DockPanel.Dock="Right" x:Name="ChooseFolder" Click="ChooseStarts" Content="Use sample folder…" Margin="14,0,0,0"/>
                 <Button DockPanel.Dock="Right" x:Name="UseNative" Click="UseNativeStarts" Content="Use native" Margin="14,0,0,0" Visibility="Collapsed"/>
-                <TextBlock x:Name="SourceInfo" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
+                <TextBlock x:Name="SourceInfo" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"
                            Text="Native generation · v260 with DLC"/>
             </DockPanel>
         </StackPanel>
@@ -21,9 +21,9 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Close" IsCancel="True" Margin="0,0,10,0"/>
                 <Button x:Name="CopyDraft" Click="CopySummary" Content="Copy build" Margin="0,0,10,0"/>
-                <Button x:Name="Review" Click="ReviewCreation" Content="Review creation…" Background="{StaticResource Gold}" Foreground="#211D15"/>
+                <Button x:Name="Review" Click="ReviewCreation" Content="Review creation…" Background="{DynamicResource Gold}" Foreground="{DynamicResource Ink}"/>
             </StackPanel>
-            <TextBlock x:Name="Feedback" Foreground="{StaticResource Gold}" TextWrapping="Wrap"
+            <TextBlock x:Name="Feedback" Foreground="{DynamicResource Gold}" TextWrapping="Wrap"
                        Margin="0,0,12,0" VerticalAlignment="Center"/>
         </DockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -58,10 +58,10 @@
                     <ComboBox x:Name="Keepsake" AutomationProperties.Name="Keepsake"/>
                     <Button x:Name="Customize" Content="Customize looks…" Click="CustomizeLooks" Visibility="Collapsed"/>
                 </StackPanel>
-                <Border Grid.Column="1" Margin="22,0,0,0" Background="#1B2222" Padding="18" CornerRadius="6">
+                <Border Grid.Column="1" Margin="22,0,0,0" Background="{DynamicResource PanelBrush}" Padding="18" CornerRadius="6">
                     <StackPanel DataContext="{Binding SelectedItem, ElementName=Origin}">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Level, StringFormat=Level {0}}" Foreground="{StaticResource Gold}"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Level, StringFormat=Level {0}}" Foreground="{DynamicResource Gold}"/>
                             <TextBlock Text="{Binding Name}" FontSize="19" FontFamily="Georgia"/>
                         </DockPanel>
                         <UniformGrid Columns="2" Margin="0,12" TextElement.FontSize="15">
@@ -85,7 +85,7 @@
                                     <Setter Property="Height" Value="18"/>
                                     <Setter Property="CornerRadius" Value="4"/>
                                     <Setter Property="BorderThickness" Value="1"/>
-                                    <Setter Property="BorderBrush" Value="{StaticResource Muted}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Muted}"/>
                                     <Setter Property="Margin" Value="0,0,6,0"/>
                                 </Style>
                             </WrapPanel.Resources>
@@ -96,7 +96,7 @@
                             <Border x:Name="EyeColor"/>
                             <TextBlock Text="Eyes"/>
                         </WrapPanel>
-                        <TextBlock x:Name="StartSummary" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{StaticResource Muted}"/>
+                        <TextBlock x:Name="StartSummary" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource Muted}"/>
                     </StackPanel>
                 </Border>
             </Grid>

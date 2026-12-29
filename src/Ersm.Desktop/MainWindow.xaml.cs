@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Actions.OpenSave.Click += Browse;
+        Actions.Reload.Click += Refresh;
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         SizeChanged += (_, _) => EditHint.Visibility = ActualHeight < 620 ? Visibility.Collapsed : Visibility.Visible;
@@ -94,7 +96,7 @@ public partial class MainWindow : Window
         try
         {
             var game = await Task.Run(GameProcess.Check);
-            GameStatus.Text = game switch
+            Actions.GameStatus.Text = game switch
             {
                 GameState.Closed => "Game closed",
                 GameState.Running => "Game running",
@@ -156,14 +158,36 @@ public partial class MainWindow : Window
         await ShowEditAsync(new TransferWindow(view.Editor, view));
     }
 
-    private async void SlotAction(object sender, RoutedEventArgs e)
+    private void SlotAction(object sender, RoutedEventArgs e)
     {
         if (_loading || e.OriginalSource is not Button { DataContext: SlotView slot } button
-            || Profiles.SelectedItem is not SaveView { CanCopy: true, Sha256: { } hash } view) return;
+            || Profiles.SelectedItem is not SaveView { CanCopy: true } view) return;
+        if (button.Name != "More")
+        {
+            RunSlotAction(button.Name, slot, view);
+            return;
+        }
 
+        var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        void Add(string label, string action)
+        {
+            var item = new MenuItem { Header = label };
+            item.Click += (_, _) => RunSlotAction(action, slot, view);
+            menu.Items.Add(item);
+        }
+        Add("_Copy character…", "Copy");
+        Add("_Export character…", "ExportPackage");
+        menu.Items.Add(new Separator());
+        Add($"_Delete slot {slot.Number}…", "DeletionPreview");
+        menu.IsOpen = true;
+    }
+
+    private async void RunSlotAction(string action, SlotView slot, SaveView view)
+    {
+        if (_loading || !ReferenceEquals(Profiles.SelectedItem, view) || view.Sha256 is not { } hash) return;
         var editor = view.Editor;
         int number = slot.Slot.Number;
-        switch (button.Name)
+        switch (action)
         {
             case "CreateCharacter" when slot.Empty:
                 var creation = new CreationWindow(number, editor.SteamId) { Owner = this };
@@ -249,6 +273,7 @@ public partial class MainWindow : Window
     {
         dialog.Owner = this;
         dialog.ShowDialog();
+        Actions.Sync();
         if (dialog.RefreshRequired && IsLoaded) await ReloadAsync(steamPath: dialog.DestinationPath);
         if (IsLoaded && dialog.ResultMessage is string message) ShowResult(message);
     }

@@ -8,7 +8,7 @@ using Ersm.Core;
 
 namespace Ersm.Desktop;
 
-public partial class InventoryWindow : Window
+public partial class InventoryPage : EditorPage
 {
     private sealed class Row(InventoryStack stack, Action update) : INotifyPropertyChanged
     {
@@ -45,13 +45,10 @@ public partial class InventoryWindow : Window
 
     private readonly Row[] _rows;
     private bool _resetting;
-    public CharacterEditPreview Draft { get; private set; }
 
-    public InventoryWindow(CharacterEditPreview preview)
+    public InventoryPage(CharacterEditPreview preview)
     {
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height;
-        MaxWidth = SystemParameters.WorkArea.Width;
         Draft = preview;
         Character.Text = $"Slot {preview.Proposed.Number:00}  ·  {preview.Proposed.Character!.Name}";
         _rows = preview.Inventory.Concat(preview.AvailableItems)
@@ -107,6 +104,7 @@ public partial class InventoryWindow : Window
         int changes = _rows.Count(r => r.Changed);
         ResetItems.IsEnabled = changes > 0;
         Apply.IsEnabled = invalid == null && _rows.Any(r => r.Value != r.Stack.Quantity);
+        NotifyDraft();
         Feedback.SetResourceReference(TextBlock.ForegroundProperty, invalid != null ? "Warning" : changes > 0 ? "Gold" : "Muted");
         Feedback.Text = invalid != null ? $"{invalid.Label} — {invalid.Range}" : changes switch
         {
@@ -160,9 +158,12 @@ public partial class InventoryWindow : Window
         if (e.Key == Key.Enter && Search.IsKeyboardFocused) e.Handled = true;
     }
 
-    private void ApplyChanges(object sender, RoutedEventArgs e)
+    internal int ChangeCount => _rows.Count(r => r.Changed);
+    internal override bool HasInvalidInput => _rows.Any(r => !r.Valid);
+
+    internal override bool TryStage()
     {
-        if (!Apply.IsEnabled) return;
+        if (!Apply.IsEnabled) return !HasInvalidInput;
         try
         {
             var draft = Draft;
@@ -170,12 +171,13 @@ public partial class InventoryWindow : Window
             foreach (var row in _rows.Where(r => r.Value != r.Stack.Quantity).OrderBy(r => r.Value != 0))
                 draft = draft.WithItemQuantity(row.Stack.Item.Id, row.Stack.Stored, row.Value);
             Draft = draft;
-            DialogResult = true;
+            return true;
         }
         catch (InvalidDataException error)
         {
             Feedback.SetResourceReference(TextBlock.ForegroundProperty, "Warning");
             Feedback.Text = error.Message;
+            return false;
         }
     }
 }

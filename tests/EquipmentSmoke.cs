@@ -39,7 +39,7 @@ internal static class EquipmentSmoke
         }
     }
 
-    private static void Click(Window window, string name)
+    private static void Click(FrameworkElement window, string name)
     {
         var button = (Button)window.FindName(name);
         if (!button.IsEnabled || !button.IsVisible) throw new InvalidOperationException($"{name} unavailable.");
@@ -54,16 +54,13 @@ internal static class EquipmentSmoke
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
         var export = (Button)window.FindName("Export");
-        void Graces(Action<GraceWindow> check)
+        void Graces(Action<GracePage> check)
         {
-            var operation = window.Dispatcher.InvokeAsync(() =>
-            {
-                var dialog = Application.Current.Windows.OfType<GraceWindow>().Single();
-                try { check(dialog); }
-                finally { if (dialog.IsVisible) dialog.Close(); }
-            }, DispatcherPriority.ContextIdle);
             Click(window, "EditGraces");
-            operation.Task.GetAwaiter().GetResult();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            if (((ContentControl)window.FindName("ToolPage")).Content is not GracePage page || !page.IsVisible)
+                throw new InvalidOperationException("Wrong workspace page.");
+            check(page);
         }
         Graces(dialog =>
         {
@@ -97,16 +94,13 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Grace reset left changes.");
         Console.WriteLine("Grace search, gates, region selection, review and reset passed.");
-        void Spells(Action<SpellWindow> check)
+        void Spells(Action<SpellPage> check)
         {
-            var operation = window.Dispatcher.InvokeAsync(() =>
-            {
-                var dialog = Application.Current.Windows.OfType<SpellWindow>().Single();
-                try { check(dialog); }
-                finally { if (dialog.IsVisible) dialog.Close(); }
-            }, DispatcherPriority.ContextIdle);
             Click(window, "EditSpells");
-            operation.Task.GetAwaiter().GetResult();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            if (((ContentControl)window.FindName("ToolPage")).Content is not SpellPage page || !page.IsVisible)
+                throw new InvalidOperationException("Wrong workspace page.");
+            check(page);
         }
         Spells(dialog =>
         {
@@ -142,16 +136,13 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Spell reset left changes.");
         Console.WriteLine("Spell ownership, both schools, legendary set, memory, review and reset passed.");
-        void Spirits(Action<SpiritWindow> check)
+        void Spirits(Action<SpiritPage> check)
         {
-            var operation = window.Dispatcher.InvokeAsync(() =>
-            {
-                var dialog = Application.Current.Windows.OfType<SpiritWindow>().Single();
-                try { check(dialog); }
-                finally { if (dialog.IsVisible) dialog.Close(); }
-            }, DispatcherPriority.ContextIdle);
             Click(window, "EditSpirits");
-            operation.Task.GetAwaiter().GetResult();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            if (((ContentControl)window.FindName("ToolPage")).Content is not SpiritPage page || !page.IsVisible)
+                throw new InvalidOperationException("Wrong workspace page.");
+            check(page);
         }
         Spirits(dialog =>
         {
@@ -192,23 +183,19 @@ internal static class EquipmentSmoke
         });
         if (export.IsEnabled) throw new InvalidOperationException("Spirit Ash reset left changes.");
         Console.WriteLine("Spirit Ash search, storage, upgrades, legendary set, undo, review and reset passed.");
-        void Edit(Action<EquipmentWindow> check)
+        void Edit(Action<EquipmentPage> check)
         {
-            var operation = window.Dispatcher.InvokeAsync(() =>
-            {
-                var dialog = Application.Current.Windows.OfType<EquipmentWindow>().Single();
-                try { check(dialog); }
-                finally { if (dialog.IsVisible) dialog.Close(); }
-            }, DispatcherPriority.ContextIdle);
             Click(window, "EditEquipment");
-            if (!operation.Task.IsCompleted) throw new InvalidOperationException("No equipment dialog.");
-            operation.Task.GetAwaiter().GetResult();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            if (((ContentControl)window.FindName("ToolPage")).Content is not EquipmentPage page || !page.IsVisible)
+                throw new InvalidOperationException("Wrong workspace page.");
+            check(page);
         }
 
         Edit(dialog =>
         {
             Click(dialog, "Max");
-            dialog.DialogResult = false;
+            Click(dialog, "Discard");
         });
         if (export.IsEnabled) throw new InvalidOperationException("Cancelled gear changes were retained.");
         Edit(dialog =>
@@ -252,6 +239,7 @@ internal static class EquipmentSmoke
             Click(dialog, "Apply");
         });
         if (!export.IsEnabled) throw new InvalidOperationException("Reset discarded held runes.");
+        Click(window, "EditOverview");
         Click(window, "ResetRunes");
         if (export.IsEnabled) throw new InvalidOperationException("A reset left changes behind.");
         Edit(dialog =>

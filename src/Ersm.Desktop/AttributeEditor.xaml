@@ -8,10 +8,10 @@
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="Number" TargetType="TextBox">
-                <Setter Property="Background" Value="#242B2B"/>
-                <Setter Property="Foreground" Value="{StaticResource Light}"/>
-                <Setter Property="CaretBrush" Value="{StaticResource Light}"/>
-                <Setter Property="BorderBrush" Value="#515A58"/>
+                <Setter Property="Background" Value="{DynamicResource InputBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Light}"/>
+                <Setter Property="CaretBrush" Value="{DynamicResource Light}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="TextAlignment" Value="Center"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -20,17 +20,17 @@
                 <Setter Property="MinHeight" Value="32"/>
                 <Style.Triggers>
                     <Trigger Property="IsKeyboardFocused" Value="True">
-                        <Setter Property="BorderBrush" Value="{StaticResource Light}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Light}"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Background="#171D1E" Padding="16,14" CornerRadius="6">
+    <Border Background="{DynamicResource PanelBrush}" Padding="16,14" CornerRadius="6">
         <StackPanel>
             <DockPanel>
                 <Button x:Name="ResetStats" Content="Reset stats" Click="ResetAll" DockPanel.Dock="Right" Padding="10,5"/>
-                <TextBlock x:Name="Origin" FontFamily="Georgia" FontSize="19" Foreground="{StaticResource Gold}"
+                <TextBlock x:Name="Origin" FontFamily="Georgia" FontSize="19" Foreground="{DynamicResource Gold}"
                            VerticalAlignment="Center"/>
             </DockPanel>
             <DockPanel Margin="0,14,0,5">
@@ -41,7 +41,7 @@
                          Margin="10,0,0,0" AutomationProperties.Name="Target level"
                          ToolTip="Leave blank for automatic leveling, or set a target and assign the points."/>
             </DockPanel>
-            <TextBlock x:Name="Allocation" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="Allocation" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Muted}"/>
             <Grid Margin="0,15,0,5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
@@ -67,7 +67,7 @@
                                 <ColumnDefinition Width="70"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{Binding Label}" TextAlignment="Left" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Minimum}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Minimum}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="{Binding Saved}" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="3" AutomationProperties.Name="{Binding Label}"
                                      Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
@@ -75,14 +75,14 @@
                                     <Style TargetType="TextBox" BasedOn="{StaticResource Number}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Changed}" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource Gold}"/>
-                                                <Setter Property="Background" Value="#393229"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Gold}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Gold}"/>
+                                                <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding Valid}" Value="False">
-                                                <Setter Property="Foreground" Value="{StaticResource Warning}"/>
-                                                <Setter Property="Background" Value="#412822"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Warning}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                                                <Setter Property="Background" Value="{DynamicResource ErrorFill}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Warning}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

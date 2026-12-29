@@ -4,6 +4,12 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-29 · Gilded character workspace
+
+- Added File, Settings and Help menus, a simpler character roster and session display options for compact tables, light mode and playtime seconds.
+- Moved character tools into a sidebar with a combined draft review. Narrow windows use a Tools menu. Returning to the roster asks before discarding changes.
+- Added Steam destination confirmation for existing character edits. Grace changes and local saves remain export-only.
+
 ### 2026-12-29 · Export Sites of Grace unlocks
 
 - Added searchable destinations with region and status filters, bulk selection and a separate list of pending unlocks.
