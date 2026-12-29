@@ -81,6 +81,23 @@ public sealed record MapReveal(int Id, string Name, string Area, bool Revealed)
         return result.AsReadOnly();
     }
 
+    internal static void RevealAll(CharacterPayload payload, ulong owner)
+    {
+        var entry = payload.Entry.AsSpan();
+        var layout = CharacterLayout.Read(entry, owner, payload.Slot.Character, 260);
+        bool dlc = entry[layout.OwnerOffset + 0x29] == 1;
+        var maps = Read(entry, layout, dlc);
+        if (maps.Count == 0) throw new InvalidDataException("Unsupported starting map layout.");
+        var menu = entry.Slice(Menu(layout), 0x1000);
+        Apply(menu, entry[Grace.Events(layout)..], maps.Where(m => !m.FogOnly).ToArray());
+
+        // Clear gaps between fragment rectangles too. The grids share a boundary byte.
+        int end = dlc ? FogBits : 1681;
+        for (int bit = 0; bit < end; bit++)
+            menu[Fog + bit / 8] |= (byte)(1 << (bit % 8));
+        System.Security.Cryptography.MD5.HashData(entry[16..], entry[..16]);
+    }
+
     internal static void Apply(Span<byte> menu, Span<byte> events, IReadOnlyList<MapReveal> changes)
     {
         foreach (var change in changes)

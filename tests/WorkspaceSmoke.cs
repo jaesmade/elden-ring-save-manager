@@ -38,6 +38,14 @@ internal static class WorkspaceSmoke
             window.Show();
             void Wait() => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
             Wait();
+            var create = new CreationWindow(3, view.Editor.SteamId);
+            var reveal = (CheckBox)create.FindName("RevealMap");
+            var summary = (TextBlock)create.FindName("StartSummary");
+            if (reveal.IsChecked != false) throw new InvalidOperationException("Map reveal default");
+            reveal.IsChecked = true;
+            reveal.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            if (!summary.Text.Contains("Export only")) throw new InvalidOperationException("Map reveal summary");
+            create.Close();
             var menu = (AppBar)window.FindName("EditorMenu");
             var host = (ContentControl)window.FindName("ToolPage");
             var review = (Button)window.FindName("ReviewDraft");

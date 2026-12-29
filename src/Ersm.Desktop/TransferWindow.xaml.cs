@@ -33,7 +33,7 @@ public partial class TransferWindow : Window
         }
         else
         {
-            Notice.Text = exportOnly ? "Custom looks are export-only. Check the new character offline in game."
+            Notice.Text = exportOnly ? "This creation is export-only. Check the new character offline in game."
                 : "Export creates a new file and leaves the original untouched.";
             Export.SetResourceReference(BackgroundProperty, "Gold");
             Export.SetResourceReference(ForegroundProperty, "Ink");
@@ -75,7 +75,7 @@ public partial class TransferWindow : Window
     }
 
     public TransferWindow(SaveEditor editor, CreationPreview preview)
-        : this(editor, preview.Destination, exportOnly: !preview.Draft.Looks.IsEmpty)
+        : this(editor, preview.Destination, exportOnly: preview.ExportOnly)
     {
         var draft = preview.Draft;
         Title = "ERSM  •  Create character";
@@ -92,6 +92,7 @@ public partial class TransferWindow : Window
         string summary = preview.Template.IsNative
             ? $"Native start · v260 with DLC · Slot {draft.Slot:D2} · 0s playtime"
             : $"Uses the world and playtime from {Path.GetFileName(preview.Template.FilePath)}, slot {preview.Template.SourceSlot:D2}. Experimental. Test an export offline first.";
+        if (preview.RevealMap) summary += " · All map fragments revealed and fog cleared";
         SetEdit(new(summary,
             path => editor.ExportCreation(preview, path, confirmed: true),
             () => editor.ApplyCreation(preview, confirmed: true)), $"Create in Steam slot {draft.Slot:D2}");

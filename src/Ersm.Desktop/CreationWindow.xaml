@@ -56,6 +56,12 @@
                     <ComboBox x:Name="Appearance" AutomationProperties.Name="Appearance preset"/>
                     <TextBlock Text="Keepsake"/>
                     <ComboBox x:Name="Keepsake" AutomationProperties.Name="Keepsake"/>
+                    <CheckBox x:Name="RevealMap" Margin="0,8,0,12" Foreground="{DynamicResource Light}"
+                              AutomationProperties.Name="Unlock all map fragments and clear fog of war"
+                              ToolTip="Export only. Includes supported DLC regions. Sites of Grace stay unchanged.">
+                        <TextBlock Width="188" TextWrapping="Wrap" Foreground="{DynamicResource Light}"
+                                   Text="Unlock all map fragments and clear fog of war"/>
+                    </CheckBox>
                     <Button x:Name="Customize" Content="Customize looks…" Click="CustomizeLooks" Visibility="Collapsed"/>
                 </StackPanel>
                 <Border Grid.Column="1" Margin="22,0,0,0" Background="{DynamicResource PanelBrush}" Padding="18" CornerRadius="6">

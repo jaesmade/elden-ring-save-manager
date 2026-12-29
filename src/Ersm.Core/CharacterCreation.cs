@@ -126,11 +126,14 @@ public sealed class CreationPreview
     public SaveRoster Proposed { get; }
     public CharacterDraft Draft { get; }
     public CreationTemplate Template { get; }
+    public bool RevealMap { get; }
+    public bool ExportOnly => RevealMap || !Draft.Looks.IsEmpty;
     internal string Before { get; }
 
     internal CreationPreview(string path, string hash, SaveRoster current, CreationTemplate template, int slot, string name,
-        AppearanceEdits looks)
+        AppearanceEdits looks, bool revealMap = false)
     {
+        RevealMap = revealMap;
         Destination = path;
         Before = hash;
         Current = current;
@@ -142,13 +145,24 @@ public sealed class CreationPreview
         Proposed = current with { Slots = Array.AsReadOnly(slots) };
     }
 
-    internal CharacterPayload CreatePayload() => Template.Create(Draft.Slot, Draft.Name, Current.SteamId, _header, Draft.Looks);
+    internal CharacterPayload CreatePayload()
+    {
+        var payload = Template.Create(Draft.Slot, Draft.Name, Current.SteamId, _header, Draft.Looks);
+        if (RevealMap)
+        {
+            // Validate the pristine world before intentionally changing its map state.
+            CreationComparison.CheckBlocks(payload.Entry.AsSpan(16), payload.Profile, StartCheck.World,
+                preset: Draft.Appearance, creationOwner: Current.SteamId, reviewed: Draft);
+            MapReveal.RevealAll(payload, Current.SteamId);
+        }
+        return payload;
+    }
 }
 
 public sealed partial class SaveEditor
 {
     public CreationPreview PreviewCreation(string expectedHash, int slot, CreationTemplate template, string name,
-        AppearanceEdits? looks = null)
+        AppearanceEdits? looks = null, bool revealMap = false)
     {
         if (slot is < 1 or > SlotCount || template.Owner != SteamId)
             throw new InvalidDataException("Choose a valid slot and a starting save from this Steam account.");
@@ -157,7 +171,7 @@ public sealed partial class SaveEditor
         var target = current.Slots[slot - 1];
         if (target.Character != null) throw new InvalidDataException("Creation requires an empty slot.");
         CharacterCopy.ValidateRosterSlot(CharacterCopy.ReadEntry(file, target), SteamId, false);
-        return new(_profile.FilePath, expectedHash, current, template, slot, name, looks ?? AppearanceEdits.Empty);
+        return new(_profile.FilePath, expectedHash, current, template, slot, name, looks ?? AppearanceEdits.Empty, revealMap);
     }
 
     public void ExportCreation(CreationPreview preview, string output, bool confirmed) =>
@@ -172,8 +186,8 @@ public sealed partial class SaveEditor
         if (!confirmed || preview.Destination != _profile.FilePath || preview.Current.SteamId != SteamId)
             throw new InvalidDataException("Confirm creation in the selected save.");
         var draft = preview.Draft;
-        if (output == null && !draft.Looks.IsEmpty)
-            throw new InvalidDataException("Custom looks are available for export only.");
+        if (output == null && preview.ExportOnly)
+            throw new InvalidDataException("Map reveals and custom looks are available for export only.");
         WriteVerified(preview.Before, output, game, (current, temp) =>
         {
             if (current.Slots[draft.Slot - 1].Character != null)
@@ -184,7 +198,14 @@ public sealed partial class SaveEditor
             string hash = CharacterCopy.Stage(payload, SteamId, _profile.FilePath, draft.Slot, temp, creating: true);
             if (CreationComparison.VerifyRoster(_profile.FilePath, temp, draft.Slot) != 0)
                 throw new InvalidDataException("Unexpected global changes after the profile table.");
-            CreationComparison.VerifyDraft(temp, draft);
+            if (preview.RevealMap)
+            {
+                using var stagedFile = File.OpenRead(temp);
+                var entry = CharacterCopy.ReadEntry(stagedFile, preview.Proposed.Slots[draft.Slot - 1]);
+                if (!entry.AsSpan().SequenceEqual(payload.Entry))
+                    throw new InvalidDataException("The exported character differs from the revealed map preview.");
+            }
+            else CreationComparison.VerifyDraft(temp, draft);
             return hash;
         }, staged);
     }

@@ -4,6 +4,8 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+- Character creation now offers an optional full map reveal and fog removal for exported saves.
+
 - Removed the Swap slots sidebar button. Drag slots or press Ctrl+Shift+S to move or swap characters.
 
 ### Map fragments and fog of war

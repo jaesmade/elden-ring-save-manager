@@ -187,6 +187,8 @@ Native generation starts with your existing v260 save and an empty slot. No `Cre
 3. Choose **Review creation…** to compare both rosters. Check the account and slot number.
 4. For a selected Steam profile, **Create in Steam slot** writes the character immediately and refreshes the roster. **Export new save…** creates a separate file and is the only action for files opened through **Open save**.
 
+Check **Unlock all map fragments and clear fog of war** to reveal every supported region and clear the entire fog grid, including gaps between fragments. This option leaves Sites of Grace unchanged and requires **Export new save…** pending in-game verification. Leave it unchecked for a normal start.
+
 Native starts have zero playtime, fresh random header words and fixed starting parameters per class. ERSM builds the inventory, appearance, map, world and slot tail in memory. It sets the owner from the destination, computes the [player checksums](https://elden-ring-save-manager.readthedocs.io/en/main/technical/save-format/elden-ring/#playergamedatahash-0x80) and leaves unused storage zeroed. Both modes update the profile, occupied flag, selected slot index and entry checksums.
 
 **Optional sample mode.** Choose **Use sample folder…** to select trusted fresh v260 saves from this Steam account. The form shows verified combinations present in those saves. The new character inherits the selected start's world, menu, recorded playtime and unknown fields. Choose **Use native** to return to independent generation.

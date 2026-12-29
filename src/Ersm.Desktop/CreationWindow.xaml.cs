@@ -22,6 +22,7 @@ public partial class CreationWindow : Window
     public CreationWindow(int slot, ulong owner)
     {
         InitializeComponent();
+        RevealMap.Click += (_, _) => ValidateDraft();
         _slot = slot;
         _owner = owner;
         Heading.Text = $"Create character   ·   Slot {slot:D2}";
@@ -153,6 +154,8 @@ public partial class CreationWindow : Window
             !Looks.IsEmpty ? "Custom looks · Export only. Reset all sliders to use the preset." :
             source.IsNative ? "New start · 0s playtime. Review the roster before saving." :
             $"Inherits the starting world and {source.Playtime.TotalSeconds:0}s playtime from {Path.GetFileName(source.FilePath)}, slot {source.SourceSlot:D2}.";
+        if (source != null && RevealMap.IsChecked == true)
+            StartSummary.Text = "All map fragments revealed and fog cleared · Export only. Sites of Grace stay unchanged.";
         StartSummary.ToolTip = source?.FilePath;
         Review.IsEnabled = CopyDraft.IsEnabled = error == null && _draft != null;
         PreviewAppearance(_draft);
@@ -190,7 +193,7 @@ public partial class CreationWindow : Window
         if (_draft == null || !CopyDraft.IsEnabled) return;
         try
         {
-            Clipboard.SetText(_draft.Summary);
+            Clipboard.SetText(_draft.Summary + (RevealMap.IsChecked == true ? Environment.NewLine + "All fragments revealed and fog cleared" : ""));
             Feedback.Text = "Build copied to clipboard.";
         }
         catch (System.Runtime.InteropServices.ExternalException)

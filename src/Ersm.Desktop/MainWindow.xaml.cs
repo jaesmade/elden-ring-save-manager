@@ -195,8 +195,9 @@ public partial class MainWindow : Window
                 {
                     string name = creation.CharacterName;
                     var looks = creation.Looks;
+                    bool revealMap = creation.RevealMap.IsChecked == true;
                     await RunEditAsync(async () => new TransferWindow(editor,
-                        await Task.Run(() => editor.PreviewCreation(hash, number, template, name, looks))));
+                        await Task.Run(() => editor.PreviewCreation(hash, number, template, name, looks, revealMap))));
                 }
                 break;
             case "EditCharacter" when !slot.Empty:

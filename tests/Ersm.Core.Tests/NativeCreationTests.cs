@@ -190,6 +190,30 @@ public sealed class NativeGenerationTests
 public sealed class NativeCreationTests : EditorFixture
 {
     [Fact]
+    public void RevealMapClearsTheWholeGridWithoutChangingGraces()
+    {
+        var editor = new SaveEditor(Profile, Path.Combine(Root.FullName, "game"));
+        var option = CreationTemplate.NativeStarts(Profile.SteamId).First();
+        var normal = editor.PreviewCreation(CurrentHash, 10, option, "Map");
+        Assert.False(normal.ExportOnly);
+        var preview = editor.PreviewCreation(CurrentHash, 10, option, "Map", revealMap: true);
+        Assert.True(preview.ExportOnly);
+        Assert.Throws<InvalidDataException>(() => editor.WriteCreation(preview, null, true, Closed));
+        editor.WriteCreation(preview, Destination, true, Closed);
+        Assert.Equal(preview.Before, CurrentHash);
+        var saved = new SaveEditor(new SteamProfile(Profile.SteamId, Destination))
+            .PreviewCharacterEdit(Hash(Destination), 10);
+        Assert.Equal(48, saved.Maps.Count);
+        Assert.All(saved.Maps, m => Assert.True(m.Revealed));
+        var original = normal.CreatePayload().Entry;
+        Assert.Equal(Grace.Read(original, saved.Layout, true), saved.Graces);
+        var entry = File.ReadAllBytes(Destination).AsSpan(Entry(10), CharacterSize);
+        int fog = MapReveal.Menu(saved.Layout) + 0x7F0;
+        Assert.False(entry.Slice(fog, 0x1A0).ContainsAnyExcept((byte)255));
+        Assert.True(entry.Slice(fog + 0x1A0, 8).SequenceEqual(original.AsSpan(fog + 0x1A0, 8)));
+    }
+
+    [Fact]
     public void AppliesTheSameNativeCharacterAsTheReviewedExport()
     {
         var editor = new SaveEditor(Profile, Path.Combine(Root.FullName, "game"));
