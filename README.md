@@ -42,7 +42,7 @@ Close Elden Ring and wait for Steam Cloud to finish. **Keep your own copy of `ER
 | Sites of Grace | Choose **Edit → Sites of Grace** to [unlock travel destinations in an export](#unlock-sites-of-grace). |
 | Copy | Choose **More → Copy character…** or **Copy here**. Pick **This save** or select **Other save** for another v260 save from the same Steam account. Click the character on the left and the destination on the right. |
 | Migrate | With both saves listed, select either one and press **Ctrl+M** or use the sidebar migration button. |
-| Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. **Swap slots** provides the same choices by keyboard. |
+| Move or swap | Drag a character onto an empty slot to move it or onto another character to swap them. Press Esc to cancel. Press **Ctrl+Shift+S** to choose both slots by keyboard. |
 | Export a character | Choose **More → Export character…** beside a character to write a new `.ersmchar` package. It contains that slot, its load-screen profile, Steam ID and format metadata. Keep it private. |
 | Import a character | Choose **Import character** and open a trusted version 1 `.ersmchar` package from the same account. Review the proposed slot. Package checksums detect corruption but cannot authenticate the author. |
 | Delete | Choose **More → Delete slot…** and review the proposed roster. **Delete Steam slot** immediately marks the indicated slot empty. Inactive character data and the profile remain until reuse. |

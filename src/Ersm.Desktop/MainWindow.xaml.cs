@@ -152,7 +152,7 @@ public partial class MainWindow : Window
         });
     }
 
-    private async void ShowSwap(object sender, RoutedEventArgs e)
+    private async void ShowSwap()
     {
         if (_loading || Profiles.SelectedItem is not SaveView { CanSwap: true } view) return;
         await ShowEditAsync(new TransferWindow(view.Editor, view));
@@ -307,6 +307,11 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             Browse(this, e);
+        }
+        else if (e.Key == Key.S && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) ShowSwap();
         }
         else base.OnKeyDown(e);
     }

@@ -4,6 +4,8 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+- Removed the Swap slots sidebar button. Drag slots or press Ctrl+Shift+S to move or swap characters.
+
 ### Map fragments and fog of war
 
 - Added export-only fragment reveals and independent fog clearing with region search, bulk selection and draft review. Surface and underground share fog. In-game verification remains open.
