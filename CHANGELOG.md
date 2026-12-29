@@ -4,6 +4,10 @@ This is the record of completed changes to ERSM. See the [usage guide](README.md
 
 ## Unreleased
 
+### 2026-12-29 · Remember display settings
+
+- Light theme, compact tables and playtime seconds now persist per Windows account. Missing or unreadable settings fall back to the defaults.
+
 ### 2026-12-29 · Gilded character workspace
 
 - Added File, Settings and Help menus, a simpler character roster and session display options for compact tables, light mode and playtime seconds.

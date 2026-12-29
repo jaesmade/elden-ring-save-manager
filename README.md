@@ -16,7 +16,7 @@ Start `ERSM.exe` with the .NET 10 Desktop Runtime installed. Keep the files in i
 
 ## Navigate the editor
 
-**Settings** lets you enable **Compact tables** and **Light theme** independently. **Show playtime seconds** controls the roster and character header. Display options last until you close ERSM. **Help** includes shortcuts and offline editing guidance.
+**Settings** lets you enable **Compact tables** and **Light theme** independently. **Show playtime seconds** controls the roster and character header. ERSM saves these three options automatically in `%LOCALAPPDATA%\ERSM\settings.json` and restores them at startup. **Help** includes shortcuts and offline editing guidance.
 
 Choose **Edit** on the roster. Use the left sidebar to switch tools. On narrower windows, use **Tools** to open the sidebar and Esc to close it. **Ctrl+F** focuses the search box on list pages.
 

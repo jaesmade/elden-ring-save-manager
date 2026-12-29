@@ -8,11 +8,20 @@ public partial class AppBar : UserControl
     public AppBar()
     {
         InitializeComponent();
-        Compact.Click += (_, _) => DisplayResources.SetDensity(Compact.IsChecked);
-        LightMode.Click += (_, _) => DisplayResources.SetPalette(LightMode.IsChecked);
-        Seconds.Click += (_, _) => DisplayResources.ShowSeconds(Seconds.IsChecked);
+        Compact.Click += ChangeSetting;
+        LightMode.Click += ChangeSetting;
+        Seconds.Click += ChangeSetting;
         Sync();
         Exit.Click += (_, _) => Window.GetWindow(this)?.Close();
+    }
+
+    private void ChangeSetting(object sender, RoutedEventArgs e)
+    {
+        if (sender == Compact) DisplayResources.SetDensity(Compact.IsChecked);
+        else if (sender == LightMode) DisplayResources.SetPalette(LightMode.IsChecked);
+        else if (sender == Seconds) DisplayResources.ShowSeconds(Seconds.IsChecked);
+        if (!DisplayResources.SavePreferences())
+            Show("Settings", "This change applies now, but ERSM could not save it for next time.");
     }
 
     internal void Sync()
@@ -39,7 +48,7 @@ public partial class AppBar : UserControl
         "Keep a backup outside the game folder. Close Elden Ring and wait for Steam Cloud before editing.\n\nReview the slot and destination. Export creates a separate file. Saving to Steam replaces the selected save. Test experimental changes on an offline copy.");
 
     private void About(object sender, RoutedEventArgs e) => Show("About ERSM",
-        "Elden Ring Save Editor\nOffline editor for Windows Steam saves.\n\nDisplay settings last until you close ERSM.");
+        "Elden Ring Save Editor\nOffline editor for Windows Steam saves.\n\nDisplay settings are saved for your Windows account.");
 
     private void Show(string title, string text) =>
         MessageBox.Show(Window.GetWindow(this), text, title, MessageBoxButton.OK, MessageBoxImage.Information);

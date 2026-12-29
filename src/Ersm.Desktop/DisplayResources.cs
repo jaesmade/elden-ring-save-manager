@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 
 namespace Ersm.Desktop;
@@ -19,6 +21,47 @@ public sealed class DisplayResources : ResourceDictionary
     }
 
     public DisplayResources() => MergedDictionaries.Add(Shared);
+
+    private sealed record Preferences(bool LightTheme = false, bool CompactTables = false, bool ShowSeconds = true);
+    private static string? _directory;
+
+    public static void LoadPreferences(string directory)
+    {
+        _directory = directory;
+        Preferences preferences;
+        try
+        {
+            var file = Path.Combine(directory, "settings.json");
+            preferences = JsonSerializer.Deserialize<Preferences>(File.ReadAllBytes(file)) ?? new();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            preferences = new();
+        }
+        SetPalette(preferences.LightTheme);
+        SetDensity(preferences.CompactTables);
+        ShowSeconds(preferences.ShowSeconds);
+    }
+
+    internal static bool SavePreferences()
+    {
+        // Standalone UI checks do not initialize a settings directory.
+        if (_directory == null) return Application.Current is not App;
+        string temp = Path.Combine(_directory, $"{Guid.NewGuid():N}.tmp");
+        try
+        {
+            Directory.CreateDirectory(_directory);
+            File.WriteAllBytes(temp, JsonSerializer.SerializeToUtf8Bytes(new Preferences(IsLight, Compact, Seconds)));
+            File.Move(temp, Path.Combine(_directory, "settings.json"), overwrite: true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            try { File.Delete(temp); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { }
+            return false;
+        }
+    }
 
     internal static void SetPalette(bool light)
     {

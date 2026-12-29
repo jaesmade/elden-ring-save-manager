@@ -10,7 +10,7 @@ See the [usage guide](README.md) for available controls. Track completed work in
 
 ## 1. Roster editing · implemented for version 260
 
-- Edits run without application storage. In-place editing uses a single labeled Steam action in the preview. Local files remain export-only.
+- ERSM stores only display preferences between sessions. In-place editing uses a labeled Steam action in the preview. Local files remain export-only.
 - Use the selected Steam save or a file opened from disk as the starting point. Support repeated edits by reopening an exported file.
 - Keep same-account character copy, swap, move and single-character package import and export directly on the roster. Offer empty slots first. Name the affected slot on replacement and deletion buttons. Identify duplicates by file and slot number.
 

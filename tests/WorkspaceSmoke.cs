@@ -24,6 +24,7 @@ internal static class WorkspaceSmoke
         {
             string path = Path.Combine(root.FullName, "ER0000.sl2");
             var save = new SampleSave(76561198000000001);
+            DisplayResources.LoadPreferences(root.FullName);
             save.SetNativeCharacter(1, "Aria");
             save.SetNativeCharacter(2, "Rowan");
             save.Write(path);
@@ -71,6 +72,8 @@ internal static class WorkspaceSmoke
             Toggle("Compact");
             Toggle("LightMode");
             Toggle("Seconds");
+            string settings = Path.Combine(root.FullName, "settings.json");
+            var saved = File.ReadAllBytes(settings);
             var light = window.Background;
             if (Equals(dark, light) || ((Thickness)spirit.FindResource("TablePadding")).Top >= padding.Top ||
                 ((TextBlock)window.FindName("PlaySeconds")).IsVisible || !ReferenceEquals(spirit, host.Content))
@@ -104,6 +107,20 @@ internal static class WorkspaceSmoke
             Toggle("Compact");
             Toggle("Seconds");
             window.Close();
+            File.WriteAllBytes(settings, saved);
+            DisplayResources.LoadPreferences(root.FullName);
+            var restored = new AppBar();
+            if (!((MenuItem)restored.FindName("Compact")).IsChecked ||
+                !((MenuItem)restored.FindName("LightMode")).IsChecked ||
+                ((MenuItem)restored.FindName("Seconds")).IsChecked)
+                throw new InvalidOperationException("Display preferences did not survive reload.");
+            File.WriteAllText(settings, "{");
+            DisplayResources.LoadPreferences(root.FullName);
+            var defaults = new AppBar();
+            if (((MenuItem)defaults.FindName("Compact")).IsChecked ||
+                ((MenuItem)defaults.FindName("LightMode")).IsChecked ||
+                !((MenuItem)defaults.FindName("Seconds")).IsChecked)
+                throw new InvalidOperationException("Damaged settings did not restore defaults.");
             if (SaveView.Load(path).Sha256 != view.Sha256) throw new InvalidOperationException("Source changed.");
             Console.WriteLine("Workspace menu, density, theme, seconds, filters, mixed review and narrow navigation passed.");
         }
