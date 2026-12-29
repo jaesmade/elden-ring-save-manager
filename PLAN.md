@@ -6,6 +6,8 @@ See the [usage guide](README.md) for available controls. Track completed work in
 
 **Current priority — Phase 4, world progress.** Verify Sites of Grace before enabling Steam writes. Phase 3 in-game checks and expanded item coverage remain open. In-game slider mapping, additional appearance presets and more class combinations are low priority.
 
+**UI redesign proposal** — [Compare three interactive layouts](docs/navigation-study.html) and [read the navigation plan](docs/ui-overhaul.md). The proposal places File, Settings and Help in a compact menu bar and groups character tools in one workspace. The desktop interface is unchanged.
+
 ## 1. Roster editing · implemented for version 260
 
 - Edits run without application storage. In-place editing uses a single labeled Steam action in the preview. Local files remain export-only.
