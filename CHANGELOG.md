@@ -2,7 +2,7 @@
 
 This is the record of completed changes to ERSM. See the [usage guide](README.md) for current controls and the [implementation plan](PLAN.md) for upcoming work.
 
-## Unreleased
+## v0.4.0-beta.1 — The World Update
 
 - Character creation now offers an optional full map reveal and fog removal for exported saves.
 
